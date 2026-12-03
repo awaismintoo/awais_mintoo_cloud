@@ -57,7 +57,9 @@ public class MainActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
-            v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
+            v.setPadding(bars.left, 0, bars.right, Math.max(bars.bottom, ime.bottom)); /* 629 owner: app now runs edge to edge under the status bar like Binance; the page pads its own header */
+            sat629 = Math.round(bars.top / getResources().getDisplayMetrics().density);
+            try { if (WebHolder.alive()) { WebHolder.get(MainActivity.this).evaluateJavascript("document.documentElement.style.setProperty('--sat','" + sat629 + "px');window.__sat629=" + sat629 + ";", null); } } catch (Throwable ignored) { }
             return WindowInsetsCompat.CONSUMED;
         });
         createChannel();
@@ -124,6 +126,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /* build 381: a tapped notification carries its title and text; the page asks for them and opens that coin's chart */
+    static int sat629 = 24;
     private String notifJson;
 
     void grabNotif(Intent in) {

@@ -100,6 +100,7 @@ final class WebHolder {
 
             @Override
             public void onPageFinished(WebView view, String url) {
+                try { view.evaluateJavascript("document.documentElement.style.setProperty('--sat','" + MainActivity.sat629 + "px');window.__sat629=" + MainActivity.sat629 + ";", null); } catch (Throwable ignored) { }
                 if (url != null && url.startsWith("https://" + HOST + "/")) { view.evaluateJavascript("window.__mwTok='" + TOKEN + "';", null); }
             }
         });
