@@ -627,6 +627,8 @@ final class Bridge {
     public String pumpLog(String tok) { if (!ok(tok)) { return "[]"; } try { android.content.SharedPreferences ps = PumpAlert.sp(ctx); String v = ps.getString("log563", "[]"); ps.edit().putString("log563", "[]").apply(); return v; } catch (Exception e) { return "[]"; } }
     @JavascriptInterface
     public void pumpStop(String tok) { if (ok(tok)) { PumpAlert.stopRing(); } }
+    @JavascriptInterface
+    public void onChart(String tok, String base) { if (ok(tok)) { PumpAlert.onChart626 = base == null ? "" : base.toUpperCase().replace("USDT", ""); } }
 
     /* build 589: in-app pump card rings through Android's alarm sound too (the page's own beep is silent until you have touched the screen, and on a muted phone) */
     @JavascriptInterface

@@ -120,6 +120,7 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         WebHolder.fg(true);
         AdsHelper.resume();
+        try { PumpAlert.stopRing(); } catch (Throwable ignored) { } /* 626 owner: beep kept ringing after he opened the app */
     }
 
     /* build 381: a tapped notification carries its title and text; the page asks for them and opens that coin's chart */
@@ -135,6 +136,7 @@ public class MainActivity extends AppCompatActivity {
             o.put("b", b == null ? "" : b);
             String k = in.getStringExtra("mw_k"); if (k != null) { o.put("k", k); in.removeExtra("mw_k"); } /* 625: the exact exchange and coin of a pump / dump alert (names like "O" were too short to find in the text) */
             notifJson = o.toString();
+            try { PumpAlert.stopRing(); } catch (Throwable ignored) { }
             in.removeExtra("mw_t");
             in.removeExtra("mw_b");
         } catch (Exception ignored) { }

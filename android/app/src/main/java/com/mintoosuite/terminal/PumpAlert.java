@@ -52,8 +52,14 @@ public class PumpAlert extends BroadcastReceiver {
     static int fl() { int f = PendingIntent.FLAG_UPDATE_CURRENT; if (Build.VERSION.SDK_INT >= 23) { f |= PendingIntent.FLAG_IMMUTABLE; } return f; }
 
     /* up = pump, key = "MEXC:ROG" */
+    static final java.util.HashMap<String, Long> SEEN626 = new java.util.HashMap<>();
+    static volatile String onChart626 = "";
     static void fire(Context c0, boolean up, String key, String title, String body) {
         Context c = c0.getApplicationContext();
+        /* 626 owner: the same coin came three times (Binance, Bitget, Bybit) and alerts came for the coin already open on screen */
+        try { String base = key == null ? "" : (key.indexOf(':') >= 0 ? key.substring(key.indexOf(':') + 1) : key).toUpperCase().replace("USDT", "");
+            if (base.length() > 0 && base.equals(onChart626)) { return; }
+            long now = System.currentTimeMillis(); String sk = base + (up ? "+" : "-"); Long last = SEEN626.get(sk); if (last != null && now - last < 180000L) { return; } SEEN626.put(sk, now); } catch (Throwable ignored) { }
         try {
             channel(c);
             int id = 7000 + (key.hashCode() & 0x3ff);
@@ -84,10 +90,10 @@ public class PumpAlert extends BroadcastReceiver {
                 /* build 546: a real loud beep (or siren) on the alarm volume, repeating, instead of a ringtone */
                 final boolean siren = "siren".equals(tone);
                 tg = new android.media.ToneGenerator(sp(c).getBoolean("loud", true) ? android.media.AudioManager.STREAM_ALARM : android.media.AudioManager.STREAM_NOTIFICATION, 100);
-                final boolean loop = sp(c).getBoolean("loop", true);
+                final boolean loop = sp(c).getBoolean("loop", false); /* 626: beep no longer rings on and on by default */
                 beepTask = new Runnable() { int n = 0; @Override public void run() { try { if (tg == null) { return; } tg.startTone(siren ? android.media.ToneGenerator.TONE_CDMA_HIGH_L : android.media.ToneGenerator.TONE_PROP_BEEP2, siren ? 900 : 400); n++; if (loop || n < 3) { H.postDelayed(this, siren ? 1100 : 900); } else { stopRing(); } } catch (Throwable e) { } } };
                 H.post(beepTask);
-                H.postDelayed(new Runnable() { @Override public void run() { stopRing(); } }, 10L * 60000L);
+                H.postDelayed(new Runnable() { @Override public void run() { stopRing(); } }, 20000L); /* 626 owner: beep went on for minutes; it now stops after 20 s at most */
                 return;
             }
             Uri u = RingtoneManager.getDefaultUri("notif".equals(sp(c).getString("tone", "beep")) ? RingtoneManager.TYPE_NOTIFICATION : RingtoneManager.TYPE_ALARM);
@@ -95,9 +101,9 @@ public class PumpAlert extends BroadcastReceiver {
             mp = new MediaPlayer();
             mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(sp(c).getBoolean("loud", true) ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
             mp.setDataSource(c, u);
-            mp.setLooping(sp(c).getBoolean("loop", true));
+            mp.setLooping(sp(c).getBoolean("loop", false));
             mp.prepare(); mp.start();
-            H.postDelayed(new Runnable() { @Override public void run() { stopRing(); } }, 10L * 60000L);
+            H.postDelayed(new Runnable() { @Override public void run() { stopRing(); } }, 20000L); /* 626 owner: beep went on for minutes; it now stops after 20 s at most */
         } catch (Throwable e) { stopRing(); }
     }
 
@@ -144,8 +150,9 @@ public class PumpAlert extends BroadcastReceiver {
             row.addView(dis, lp); row.addView(op, new LinearLayout.LayoutParams(0, (int) (54 * d), 1f)); box.addView(row);
             root.addView(box, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
             setContentView(root);
+            root.postDelayed(() -> { try { stopRing(); finish(); } catch (Throwable ignored) { } }, 45000L); /* 626 owner: the lock-screen card stayed until dismissed; it now goes by itself after 45 s (the notification stays in the panel) */
             dis.setOnClickListener(v -> { stopRing(); cancel(k); finish(); });
-            op.setOnClickListener(v -> { stopRing(); cancel(k); Intent o = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("mw_t", in.getStringExtra("t")).putExtra("mw_b", in.getStringExtra("b")).putExtra("mw_k", in.getStringExtra("k")); startActivity(o); finish(); });
+            op.setOnClickListener(v -> { stopRing(); cancel(k); Intent o = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("mw_t", in.getStringExtra("t")).putExtra("mw_b", in.getStringExtra("b")).putExtra("mw_k", in.getStringExtra("k")); startActivity(o); finish(); });
         }
         void cancel(String k) { try { ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).cancel("pump545", 7000 + ((k == null ? "" : k).hashCode() & 0x3ff)); } catch (Throwable ignored) { } }
         TextView tv(String s, int sz, boolean bold, int col) { TextView v = new TextView(this); v.setText(s); v.setTextSize(sz); v.setTextColor(col); if (bold) { v.setTypeface(Typeface.DEFAULT_BOLD); } v.setPadding(0, 6, 0, 6); return v; }
