@@ -90,7 +90,7 @@ public class BotService extends Service {
                 .setContentIntent(openPi)
                 .setDeleteIntent(repostPi)
                 .addAction(R.drawable.ic_stat, paused ? "Resume bot" : "Pause bot", pausePi)
-                .addAction(R.drawable.ic_stat, "Stop bots", stopPi);
+                .addAction(R.drawable.ic_stat, "Stop other bots (MSAATB keeps running)", stopPi);
         if (Build.VERSION.SDK_INT < 26) { b.setPriority(Notification.PRIORITY_LOW); }
         return b.build();
     }
@@ -132,12 +132,9 @@ public class BotService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         String a = intent == null ? null : intent.getAction();
         if (A_STOP.equals(a)) {
-            sp(this).edit().putBoolean("on", false).apply();
-            WebHolder.js("window.__mwSvcCmd&&window.__mwSvcCmd('svcoff');");
-            wake(false);
-            stopForeground(true);
-            stopSelf();
-            return START_NOT_STICKY;
+            /* 662 owner: "Stop other bots" stops the practice bots but MSAATB keeps running (and this service keeps the app alive for it) until he stops MSAATB himself in the app */
+            WebHolder.js("try{var _a=window.__autobot&&window.__autobot.D&&window.__autobot.D();var _on=_a&&_a.on;window.__mwSvcCmd&&window.__mwSvcCmd('svcoff');if(_on&&window.__autobot.D){window.__autobot.D().on=1;}}catch(e){}");
+            return START_STICKY;
         }
         if (A_PAUSE.equals(a)) {
             boolean now = !sp(this).getBoolean("paused", false);

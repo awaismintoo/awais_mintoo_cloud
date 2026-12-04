@@ -74,7 +74,7 @@ public class PumpAlert extends BroadcastReceiver {
             NotificationCompat.Builder b = new NotificationCompat.Builder(c, CH).setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(body)
                     .setStyle(new NotificationCompat.BigTextStyle().bigText(body)).setPriority(NotificationCompat.PRIORITY_MAX).setCategory(NotificationCompat.CATEGORY_ALARM)
                     .setColor(up ? 0xFF16A34A : 0xFFDC2626).setColorized(true).setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setAutoCancel(true)
-                    .setContentIntent(po).addAction(0, "Dismiss", ps).addAction(0, "Open chart", po).setDeleteIntent(ps).setTimeoutAfter(30L * 60000L);
+                    .setContentIntent(po).addAction(0, "Dismiss", ps).addAction(0, "Open chart", po).setDeleteIntent(ps).setTimeoutAfter(60L * 60000L).setOnlyAlertOnce(true);
             if (sp(c).getBoolean("full", true)) { b.setFullScreenIntent(full, true); }
             ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).notify("pump545", id, b.build());
             if (sp(c).getBoolean("beep", true)) { ring(c, key); }
@@ -150,7 +150,7 @@ public class PumpAlert extends BroadcastReceiver {
             row.addView(dis, lp); row.addView(op, new LinearLayout.LayoutParams(0, (int) (54 * d), 1f)); box.addView(row);
             root.addView(box, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
             setContentView(root);
-            root.postDelayed(() -> { try { stopRing(); finish(); } catch (Throwable ignored) { } }, 45000L); /* 626 owner: the lock-screen card stayed until dismissed; it now goes by itself after 45 s (the notification stays in the panel) */
+            root.postDelayed(() -> { try { stopRing(); finish(); } catch (Throwable ignored) { } }, 600000L); /* 662 owner: lock-screen card stays 10 min (move still running), notification stays up to 60 min or until tapped; 626: the lock-screen card stayed until dismissed; it now goes by itself after 45 s (the notification stays in the panel) */
             dis.setOnClickListener(v -> { stopRing(); cancel(k); finish(); });
             op.setOnClickListener(v -> { stopRing(); cancel(k); Intent o = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("mw_t", in.getStringExtra("t")).putExtra("mw_b", in.getStringExtra("b")).putExtra("mw_k", in.getStringExtra("k")); startActivity(o); finish(); });
         }
