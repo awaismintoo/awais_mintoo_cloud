@@ -147,7 +147,7 @@ final class WebHolder {
 
     /* native freeze watchdog: asks the page a trivial question every 6 s; if the page has not answered for 25 s while it is on screen, reload it (at most 3 times in 10 minutes) */
     private static boolean wdOn = false;
-    private static volatile boolean fgOn = true;
+    private static volatile boolean fgOn = false; /* 678 owner: after the app was closed, the bot service rebuilt the page and alerts went to the invisible page (beep, nothing to see): the app counts as on screen only after it is really opened */
     static boolean isFg() { return fgOn; }
 
     /* the watchdog only counts silence while the app is on the screen (not while you are in another app or the recorder) */

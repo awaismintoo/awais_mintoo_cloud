@@ -626,6 +626,9 @@ final class Bridge {
     @JavascriptInterface
     public String pumpLog(String tok) { if (!ok(tok)) { return "[]"; } try { android.content.SharedPreferences ps = PumpAlert.sp(ctx); String v = ps.getString("log563", "[]"); ps.edit().putString("log563", "[]").apply(); return v; } catch (Exception e) { return "[]"; } }
     @JavascriptInterface
+    public String fgState(String tok) { return ok(tok) ? (WebHolder.isFg() ? "1" : "0") : ""; }
+
+    @JavascriptInterface
     public void pumpFire(String tok, boolean up, String key, String title, String body) { if (ok(tok)) { try { PumpAlert.fire(ctx, up, key == null ? "JS:" : key, title == null ? "" : title, body == null ? "" : body); } catch (Throwable ignored) { } } }
 
     @JavascriptInterface
@@ -986,7 +989,7 @@ final class Bridge {
         final boolean[] yes = { false };
         final android.app.AlertDialog[] dlg = { null };
         if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) { return false; } /* never block the UI thread */
-        WebHolder.fg(false); /* final review: the page waits for this answer, so the freeze watchdog must not rebuild it meanwhile */
+        final boolean wasFg678 = WebHolder.isFg(); WebHolder.fg(false); /* final review: the page waits for this answer, so the freeze watchdog must not rebuild it meanwhile */
         a.runOnUiThread(new Runnable() { @Override public void run() {
             try {
                 dlg[0] = new android.app.AlertDialog.Builder(a).setTitle(title).setMessage(msg).setCancelable(true)
@@ -999,7 +1002,7 @@ final class Bridge {
         boolean ok = false;
         try { ok = done.await(120, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { ok = false; }
         if (!ok) { a.runOnUiThread(new Runnable() { @Override public void run() { try { if (dlg[0] != null) { dlg[0].dismiss(); } } catch (Throwable ignored) { } } }); yes[0] = false; }
-        WebHolder.fg(true);
+        WebHolder.fg(wasFg678);
         return yes[0];
     }
 

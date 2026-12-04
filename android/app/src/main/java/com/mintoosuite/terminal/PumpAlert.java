@@ -77,7 +77,10 @@ public class PumpAlert extends BroadcastReceiver {
                     .setContentIntent(po).addAction(0, "Dismiss", ps).addAction(0, "Open chart", po).setDeleteIntent(ps).setTimeoutAfter(60L * 60000L).setOnlyAlertOnce(true);
             if (sp(c).getBoolean("full", true)) { b.setFullScreenIntent(full, true); }
             ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).notify("pump545", id, b.build());
-            if (sp(c).getBoolean("beep", true)) { ring(c, key); }
+            /* 678 owner: beeps with nothing on screen: never beep when the phone blocks the notification (then there is nothing to tap to stop it) */
+            boolean shown678 = true; try { shown678 = androidx.core.app.NotificationManagerCompat.from(c).areNotificationsEnabled(); if (shown678 && Build.VERSION.SDK_INT >= 26) { android.app.NotificationChannel ch = ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).getNotificationChannel(CH); if (ch != null && ch.getImportance() == NotificationManager.IMPORTANCE_NONE) { shown678 = false; } } } catch (Throwable ignored) { }
+            sp(c).edit().putBoolean("blocked678", !shown678).apply();
+            if (shown678 && sp(c).getBoolean("beep", true)) { ring(c, key); }
         } catch (Throwable ignored) { }
     }
 
