@@ -53,7 +53,7 @@ public class MainActivity extends AppCompatActivity {
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightNavigationBars(!night);
 
         root = new FrameLayout(this);
-        root.setBackgroundColor(night ? 0xFF000000 : 0xFFF2F2F7);
+        root.setBackgroundColor(night ? 0xFF000000 : 0xFFF4F6FB); /* 659 owner: strip under the bottom bar = exact page colour, fully merged */
         setContentView(root);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
