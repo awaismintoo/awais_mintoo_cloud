@@ -93,10 +93,10 @@ public class PumpAlert extends BroadcastReceiver {
                 /* build 546: a real loud beep (or siren) on the alarm volume, repeating, instead of a ringtone */
                 final boolean siren = "siren".equals(tone);
                 tg = new android.media.ToneGenerator(sp(c).getBoolean("loud", true) ? android.media.AudioManager.STREAM_ALARM : android.media.AudioManager.STREAM_NOTIFICATION, 100);
-                final boolean loop = sp(c).getBoolean("loop", false); /* 626: beep no longer rings on and on by default */
+                final boolean loop = true; /* 683 owner: repeat until swiped / dismissed (90 s max) */ /* 626: beep no longer rings on and on by default */
                 beepTask = new Runnable() { int n = 0; @Override public void run() { try { if (tg == null) { return; } tg.startTone(siren ? android.media.ToneGenerator.TONE_CDMA_HIGH_L : android.media.ToneGenerator.TONE_PROP_BEEP2, siren ? 900 : 400); n++; if (loop || n < 3) { H.postDelayed(this, siren ? 1100 : 900); } else { stopRing(); } } catch (Throwable e) { } } };
                 H.post(beepTask);
-                H.postDelayed(new Runnable() { @Override public void run() { stopRing(); } }, 20000L); /* 626 owner: beep went on for minutes; it now stops after 20 s at most */
+                H.postDelayed(new Runnable() { @Override public void run() { stopRing(); } }, 600000L); /* 684 owner: beep until the notification is swiped away or the move dies down (safety cap 10 min) */ /* 626 owner: beep went on for minutes; it now stops after 20 s at most */
                 return;
             }
             Uri u = RingtoneManager.getDefaultUri("notif".equals(sp(c).getString("tone", "beep")) ? RingtoneManager.TYPE_NOTIFICATION : RingtoneManager.TYPE_ALARM);
@@ -104,9 +104,9 @@ public class PumpAlert extends BroadcastReceiver {
             mp = new MediaPlayer();
             mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(sp(c).getBoolean("loud", true) ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
             mp.setDataSource(c, u);
-            mp.setLooping(sp(c).getBoolean("loop", false));
+            mp.setLooping(true);
             mp.prepare(); mp.start();
-            H.postDelayed(new Runnable() { @Override public void run() { stopRing(); } }, 20000L); /* 626 owner: beep went on for minutes; it now stops after 20 s at most */
+            H.postDelayed(new Runnable() { @Override public void run() { stopRing(); } }, 600000L); /* 684 owner: beep until the notification is swiped away or the move dies down (safety cap 10 min) */ /* 626 owner: beep went on for minutes; it now stops after 20 s at most */
         } catch (Throwable e) { stopRing(); }
     }
 
