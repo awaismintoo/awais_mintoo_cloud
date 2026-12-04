@@ -125,7 +125,7 @@ final class NativeAlerts {
         if (tier > 0) {
             double sg = up ? 1 : -1;
             if (!Double.isNaN(d3) && d3 * sg < 0) { tier = 0; }
-            if (!Double.isNaN(d1) && d1 * sg < t1 * 0.25) { tier = 0; }
+            if (!Double.isNaN(d1) && d1 * sg <= 0) { tier = 0; } /* 682 review: with the 'scanner OFF' rule (1-min threshold high) this demanded a huge last-minute jump, so real pumps like RENDER never alerted; now the last minute only has to still go the same way */
             /* 579 owner: THE pumped +65% and no alert came: the 'too stretched' rule blocked the BIGGEST pumps. Removed; the late filter below (gave back over 40%) still stops alerts at the top. */
             /* 556 owner (INTER came at the top): skip if the coin has already given back over 40% of its 3-minute move */
             double mx = 0, mn = Double.MAX_VALUE; for (double[] q : r) { if (now - q[0] <= 180000L) { mx = Math.max(mx, q[1]); mn = Math.min(mn, q[1]); } }
