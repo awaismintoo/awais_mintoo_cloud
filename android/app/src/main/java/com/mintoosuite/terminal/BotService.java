@@ -37,7 +37,7 @@ public class BotService extends Service {
     static boolean isOn(Context c) { return sp(c).getBoolean("on", false); }
 
     static void start(Context c) {
-        sp(c).edit().putBoolean("on", true).apply();
+        sp(c).edit().putBoolean("on", true).putBoolean("wasOn", true).apply();
         Intent i = new Intent(c, BotService.class);
         if (Build.VERSION.SDK_INT >= 26) { c.startForegroundService(i); } else { c.startService(i); }
     }
