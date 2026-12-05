@@ -1,6 +1,6 @@
 import json, asyncio, sys
 sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
-exec(open('look.py').read().split('async def main')[0])
+exec(open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'look.py')).read().split('async def main')[0])
 LOG=[]
 async def main():
     async with async_playwright() as pw:

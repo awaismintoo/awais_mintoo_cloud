@@ -1,6 +1,19 @@
-s=open(__import__('sys').argv[1],encoding='utf-8').read()
-a="        var FAILN = 0;"; assert a in s
-s=s.replace(a,"        window.__S = function () { return S; }; window.__go = function (w, b) { gotoWin(w, b); }; window.__back = function () { return window.__mwBackStep && window.__mwBackStep(); };\n"+a,1)
-b="        window.__abRealN = function () {"; assert s.count(b)==1
-s=s.replace(b,"        window.__abT = { D: function () { return D; }, guardian: guardian, close: close, passInfo: passInfo, passedNow: passedNow, lossCool: lossCool, open: open, gStop: gStop, abStopAll: abStopAll, realClose: realClose, realSync: realSync };\n"+b,1)
-open(__import__('sys').argv[2],'w',encoding='utf-8').write(s); print('hook ok')
+"""Prepare a test copy of the app: maps the app's test access point (window.__mwApp)
+to the short names the checks use (__S, __go, __back, __abT). Works on the readable
+and the minified (shipped) index.html."""
+import sys
+src, dst = sys.argv[1], sys.argv[2]
+s = open(src, encoding='utf-8').read()
+assert '__mwApp' in s, 'app has no test access point'
+hook = ("<script>(function(){var W=window;function A(){return W.__mwApp||{};}"
+        "var SP=new Proxy(function(){return A().S&&A().S();},{get:function(t,k){var S=A().S&&A().S();return S?S[k]:undefined;},"
+        "set:function(t,k,v){var S=A().S&&A().S();if(S){S[k]=v;}return true;}});"
+        "Object.defineProperty(W,'__S',{configurable:true,get:function(){return SP;},set:function(){}});"
+        "Object.defineProperty(W,'__go',{configurable:true,get:function(){return A().go;},set:function(){}});"
+        "Object.defineProperty(W,'__back',{configurable:true,get:function(){return A().back;},set:function(){}});"
+        "Object.defineProperty(W,'__abT',{configurable:true,get:function(){return A().abT;},set:function(){}});})();</script>")
+i = s.find('<script')  # before the app's own scripts, so the names are reserved early
+assert i > 0, 'no </body>'
+s = s[:i] + hook + s[i:]
+open(dst, 'w', encoding='utf-8').write(s)
+print('hook ok')

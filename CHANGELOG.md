@@ -6,6 +6,11 @@ Internal build numbers are listed for reference.
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.0.2] - 2026-12-05
+
+### Fixed
+- Android builds: the automatic quality checks now run on the shipped (minified) app through a built-in test access point, use the standard Python setup on GitHub, and retry once; the Android app is produced again.
+
 ## [1.0.1] - 2026-12-05
 
 ### Changed

@@ -1,3 +1,12 @@
+# MintooSuite 1.0.2
+
+MintooSuite, developed by Muhammad Awais in collaboration with Claude by Anthropic.
+
+## Fixed
+- The Android app is built again: the automatic quality checks on GitHub could not prepare their test copy of the shipped app, so no app was made for 1.0.1. The checks now run on the shipped app itself (all 9 pass) and are retried once if a check fails.
+
+---
+
 # MintooSuite 1.0.1
 
 MintooSuite, developed by Muhammad Awais in collaboration with Claude by Anthropic.
