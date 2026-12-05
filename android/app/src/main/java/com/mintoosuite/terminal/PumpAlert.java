@@ -90,6 +90,9 @@ public class PumpAlert extends BroadcastReceiver {
     }
 
     static Runnable watch691 = null;
+    static boolean anyLeft(Context c) {
+        try { if (Build.VERSION.SDK_INT < 23) { return true; } for (android.service.notification.StatusBarNotification n : ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).getActiveNotifications()) { if ("pump545".equals(n.getTag())) { return true; } } return false; } catch (Throwable e) { return true; }
+    }
     /* 691 owner: the beep went on after the notification was swiped away: while ringing, check every second that the notification is still there */
     static void watch(final Context c, final String key) {
         try {
@@ -99,9 +102,7 @@ public class PumpAlert extends BroadcastReceiver {
             watch691 = new Runnable() { @Override public void run() {
                 try {
                     if (mp == null && tg == null) { return; }
-                    boolean there = false;
-                    for (android.service.notification.StatusBarNotification n : ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).getActiveNotifications()) { if (n.getId() == id && "pump545".equals(n.getTag())) { there = true; break; } }
-                    if (!there) { stopRing(); return; }
+                    if (!anyLeft(c)) { stopRing(); return; } /* 695 owner: the beep stops only when no pump / dump notification is left (swiped one by one or Clear all) */
                 } catch (Throwable ignored) { }
                 H.postDelayed(this, 1000);
             } };
@@ -148,8 +149,9 @@ public class PumpAlert extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent in) {
         if (in != null && STOP.equals(in.getAction())) {
-            stopRing();
             try { String k = in.getStringExtra("k"); ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel("pump545", 7000 + ((k == null ? "" : k).hashCode() & 0x3ff)); } catch (Throwable ignored) { }
+            final Context cc = c.getApplicationContext(); /* 695 owner: one swipe of several keeps the beep; it stops when none is left */
+            H.postDelayed(new Runnable() { @Override public void run() { if (!anyLeft(cc)) { stopRing(); } } }, 400);
         }
     }
 

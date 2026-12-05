@@ -17,6 +17,10 @@ android {
         if (adFile.exists()) { adFile.withInputStream { adProps.load(it) } }
         manifestPlaceholders = [admobAppId: adProps.getProperty('ADMOB_APP_ID', 'ca-app-pub-3940256099547665~3347511713')]
         resValue 'string', 'admob_banner_id', adProps.getProperty('ADMOB_BANNER_ID', 'ca-app-pub-3940256099547665/6300978111')
+        /* Beta channel: a separate test app ("MintooSuite Beta") that installs next to the stable app */
+        def beta = System.getenv('MW_CHANNEL') == 'beta'
+        if (beta) { applicationIdSuffix '.beta'; versionNameSuffix '-beta' }
+        manifestPlaceholders.put('appLabel', beta ? 'MintooSuite Beta' : 'MintooSuite')
     }
 
     signingConfigs {

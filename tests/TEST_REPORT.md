@@ -1,0 +1,15 @@
+# Test report
+
+| Test | Result | Detail |
+|---|---|---|
+| tguardian | PASS | ERRS [] |
+| tfull | PASS | ERRS [] |
+| thome | PASS | ERRS [] |
+| tpill | PASS | ERRS [] |
+| tkill615b | PASS | ERRS [] |
+| thold | PASS | ERR [] |
+| sweep525 | PASS | ERRS 0 [] |
+| one683t | PASS | one tap -> trades opened: 1 ERR [] |
+| chs681b | PASS | trade box True ERR [] |
+
+All checks passed.

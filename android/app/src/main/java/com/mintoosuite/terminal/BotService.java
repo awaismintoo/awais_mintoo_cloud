@@ -74,7 +74,7 @@ public class BotService extends Service {
         boolean paused = p.getBoolean("paused", false);
         boolean quiet = !isOn(c); /* 692 owner: bots off, only pump / dump alerts running: a silent, minimized notice (no status-bar icon); Android needs one to keep alerts running */
         if (quiet && Build.VERSION.SDK_INT >= 26) { try { NotificationManager nm0 = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE); if (nm0.getNotificationChannel("mw_quiet692") == null) { android.app.NotificationChannel q = new android.app.NotificationChannel("mw_quiet692", "Alerts running (silent)", NotificationManager.IMPORTANCE_MIN); q.setShowBadge(false); q.setSound(null, null); nm0.createNotificationChannel(q); } } catch (Throwable ignored) { } }
-        if (quiet) { title = "Pump alerts on"; text = "Bots are off. Tap to open MintooSuite."; }
+        if (quiet) { title = "MintooSuite"; text = "Tap to open"; } /* 695 owner: neutral notice; the explanation lives in help, the start guide and the AI helper */
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, quiet ? "mw_quiet692" : CH) : new Notification.Builder(c);
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent openPi = PendingIntent.getActivity(c, 10, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
@@ -141,14 +141,14 @@ public class BotService extends Service {
             wake(false);
             boolean alerts689 = false; try { alerts689 = PumpAlert.sp(this).getBoolean("on", false); } catch (Throwable ignored) { }
             if (alerts689) { /* 689 owner: Stop bots stopped the pump / dump lock-screen alerts too; bots stop, alerts keep running */
-                try { sp(this).edit().putString("title", "MintooSuite · pump alerts on").putString("text", "Bots stopped. Pump / dump alerts keep running. Turn them off in Alert centre.").putBoolean("paused", false).apply(); ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).notify(NID, build(this)); } catch (Throwable ignored) { }
+                try { sp(this).edit().putString("title", "MintooSuite").putString("text", "Tap to open").putBoolean("paused", false).apply(); ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).notify(NID, build(this)); } catch (Throwable ignored) { }
                 return START_STICKY;
             }
             stopForeground(true);
             stopSelf();
             return START_NOT_STICKY;
         }
-        if ("com.mintoosuite.terminal.ALERTS".equals(a)) { try { sp(this).edit().putString("title", "MintooSuite · pump alerts on").putString("text", "Bots are off. Pump / dump alerts keep running. Turn them off in Alert centre.").apply(); } catch (Throwable ignored) { } }
+        if ("com.mintoosuite.terminal.ALERTS".equals(a)) { try { sp(this).edit().putString("title", "MintooSuite").putString("text", "Tap to open").apply(); } catch (Throwable ignored) { } }
         if (A_PAUSE.equals(a)) {
             boolean now = !sp(this).getBoolean("paused", false);
             sp(this).edit().putBoolean("paused", now).apply();
