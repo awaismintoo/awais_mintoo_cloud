@@ -1,3 +1,14 @@
+# MintooSuite 1.1.4
+
+## Fixed
+- MSAATB now receives MEXC pump alerts from the pump & new-coin watch ("X is pumping on MEXC futures"); before, only the Binance alert stream reached MSAATB, so it never traded MEXC pumps.
+- MEXC real futures trading is no longer blocked: MEXC opened its Futures API to KYC-verified accounts (all pairs except the Innovation Zone).
+- Pro dark chart: the chart's own white background is now dark in Pro (checked with real candles).
+- Trading control centre: each exchange's error names that exchange (MEXC said "Binance refused"); the Binance key's LIVE/TEST mode is read from your real saved settings (it said TEST while on paper money); long messages stay inside their boxes.
+- Menu opens at the top after you close the app (away more than 15 s); a quick app switch keeps your place.
+- Pump & dump card shows "Skipped alerts (why)".
+- Lock-screen card: declared to show over the lock screen and turn the screen on; the report now says when "Full-screen alarm" is switched off.
+
 # MintooSuite 1.1.3
 
 Build server fix: the one-tap check counted only trades still open; on GitHub's slower machine the paper trade (confirmed opened) could already be closed again. It now also accepts the app's own confirmation and notes what happened.

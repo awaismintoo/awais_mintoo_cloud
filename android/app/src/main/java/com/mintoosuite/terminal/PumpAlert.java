@@ -83,7 +83,7 @@ public class PumpAlert extends BroadcastReceiver {
                 boolean may = Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(c);
                 String res = "skipped"; if (locked && may) { try { c.startActivity(card); res = "opened"; } catch (Throwable e) { res = "error " + e.getClass().getSimpleName(); } }
                 boolean fsOk = true; try { if (Build.VERSION.SDK_INT >= 34) { fsOk = ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).canUseFullScreenIntent(); } } catch (Throwable ignored) { }
-                diag(c, "locked=" + locked + " overlay=" + may + " fullscreen=" + fsOk + " card=" + res); } } catch (Throwable e) { diag(c, "card error " + e.getClass().getSimpleName()); }
+                diag(c, "locked=" + locked + " overlay=" + may + " fullscreen=" + fsOk + " card=" + res); } else { diag(c, "card off: Full-screen alarm is switched off in Settings"); } } catch (Throwable e) { diag(c, "card error " + e.getClass().getSimpleName()); }
             /* beeps with nothing on screen: never beep when the phone blocks the notification (then there is nothing to tap to stop it) */
             boolean shown678 = true; try { shown678 = androidx.core.app.NotificationManagerCompat.from(c).areNotificationsEnabled(); if (shown678 && Build.VERSION.SDK_INT >= 26) { android.app.NotificationChannel ch = ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).getNotificationChannel(CH); if (ch != null && ch.getImportance() == NotificationManager.IMPORTANCE_NONE) { shown678 = false; } } } catch (Throwable ignored) { }
             sp(c).edit().putBoolean("blocked678", !shown678).apply();

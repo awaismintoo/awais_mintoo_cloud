@@ -14,5 +14,6 @@
 | texch | PASS | exchanges traded: mexc+bitget ERR [] |
 | tpop704 | PASS | pop704: ok ERR [] |
 | tcap11 | PASS | cap11: ok ERR [] |
+| t114 | PASS | t114: ok ERR [] |
 
 All checks passed.

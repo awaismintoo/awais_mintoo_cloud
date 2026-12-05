@@ -6,6 +6,11 @@ Internal build numbers are listed for reference.
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.4] - 2026-12-06
+
+### Fixed
+- MEXC watch alerts feed MSAATB (window.__pa643alert from fire()); MEXC realAllowed block removed; Pro DK0 dark; bal581 exchange names, real cfg for Binance spot signing, wrap; menu scroll reset after 15 s away; skipped list in pump card; PumpActivity showWhenLocked/turnScreenOn, diag when full-screen alarm off. New t114 check. Build 704.
+
 ## [1.1.3] - 2026-12-06
 
 ### Fixed
