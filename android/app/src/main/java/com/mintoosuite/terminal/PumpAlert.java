@@ -77,6 +77,11 @@ public class PumpAlert extends BroadcastReceiver {
                     .setContentIntent(po).addAction(0, "Dismiss", ps).addAction(0, "Open chart", po).setDeleteIntent(ps).setTimeoutAfter(60L * 60000L).setOnlyAlertOnce(true);
             if (sp(c).getBoolean("full", true)) { b.setFullScreenIntent(full, true); }
             ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).notify("pump545", id, b.build());
+            /* 689 owner: lock screen gave only the beep: when the phone is locked or the screen is off, open the big card directly (allowed when "Display over other apps" is on) */
+            try { if (sp(c).getBoolean("full", true)) { android.app.KeyguardManager km = (android.app.KeyguardManager) c.getSystemService(Context.KEYGUARD_SERVICE); android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
+                boolean locked = (km != null && km.isKeyguardLocked()) || (pm != null && !pm.isInteractive());
+                boolean may = Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(c);
+                if (locked && may) { c.startActivity(card); } } } catch (Throwable ignored) { }
             /* 678 owner: beeps with nothing on screen: never beep when the phone blocks the notification (then there is nothing to tap to stop it) */
             boolean shown678 = true; try { shown678 = androidx.core.app.NotificationManagerCompat.from(c).areNotificationsEnabled(); if (shown678 && Build.VERSION.SDK_INT >= 26) { android.app.NotificationChannel ch = ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).getNotificationChannel(CH); if (ch != null && ch.getImportance() == NotificationManager.IMPORTANCE_NONE) { shown678 = false; } } } catch (Throwable ignored) { }
             sp(c).edit().putBoolean("blocked678", !shown678).apply();

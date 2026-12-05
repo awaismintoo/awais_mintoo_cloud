@@ -136,6 +136,11 @@ public class BotService extends Service {
             sp(this).edit().putBoolean("on", false).apply();
             WebHolder.js("try{var _a=window.__autobot&&window.__autobot.D&&window.__autobot.D();var _on=_a&&_a.on;window.__mwSvcCmd&&window.__mwSvcCmd('svcoff');if(_on){window.__autobot.D().on=1;}}catch(e){}");
             wake(false);
+            boolean alerts689 = false; try { alerts689 = PumpAlert.sp(this).getBoolean("on", false); } catch (Throwable ignored) { }
+            if (alerts689) { /* 689 owner: Stop bots stopped the pump / dump lock-screen alerts too; bots stop, alerts keep running */
+                try { sp(this).edit().putString("title", "MintooSuite · pump alerts on").putString("text", "Bots stopped. Pump / dump alerts keep running. Turn them off in Alert centre.").putBoolean("paused", false).apply(); ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).notify(NID, build(this)); } catch (Throwable ignored) { }
+                return START_STICKY;
+            }
             stopForeground(true);
             stopSelf();
             return START_NOT_STICKY;
