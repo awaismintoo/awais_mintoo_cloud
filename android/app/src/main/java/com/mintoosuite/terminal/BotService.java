@@ -136,7 +136,7 @@ public class BotService extends Service {
         String a = intent == null ? null : intent.getAction();
         if (A_STOP.equals(a)) {
             /* 665 owner: Stop bots really stops (needed for updates); MSAATB's own on/off is kept, so it carries on when the app is opened again */
-            sp(this).edit().putBoolean("on", false).apply();
+            sp(this).edit().putBoolean("on", false).putBoolean("wasOn", false).apply(); /* 693: bots you stopped stay stopped after an update */
             WebHolder.js("try{var _a=window.__autobot&&window.__autobot.D&&window.__autobot.D();var _on=_a&&_a.on;window.__mwSvcCmd&&window.__mwSvcCmd('svcoff');if(_on){window.__autobot.D().on=1;}}catch(e){}");
             wake(false);
             boolean alerts689 = false; try { alerts689 = PumpAlert.sp(this).getBoolean("on", false); } catch (Throwable ignored) { }
