@@ -26,7 +26,7 @@ public class BotService extends Service {
     private final Runnable beatRun = new Runnable() {
         @Override
         public void run() {
-            try { WebHolder.keepAlive(); } catch (Exception ignored) { }
+            try { if (isOn(BotService.this)) { WebHolder.keepAlive(); } } catch (Exception ignored) { } /* 691: alerts-only mode does not wake the page, so no bot trades while bots are stopped */
             try { if (wl != null && wl.isHeld()) { wl.acquire(30L * 60L * 1000L); } } catch (Exception ignored) { }
             beat.postDelayed(this, 45000L);
         }
@@ -145,6 +145,7 @@ public class BotService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
+        if ("com.mintoosuite.terminal.ALERTS".equals(a)) { try { sp(this).edit().putString("title", "MintooSuite · pump alerts on").putString("text", "Bots are off. Pump / dump alerts keep running. Turn them off in Alert centre.").apply(); } catch (Throwable ignored) { } }
         if (A_PAUSE.equals(a)) {
             boolean now = !sp(this).getBoolean("paused", false);
             sp(this).edit().putBoolean("paused", now).apply();

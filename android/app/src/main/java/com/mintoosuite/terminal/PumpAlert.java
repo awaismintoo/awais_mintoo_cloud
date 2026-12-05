@@ -89,10 +89,31 @@ public class PumpAlert extends BroadcastReceiver {
         } catch (Throwable ignored) { }
     }
 
+    static Runnable watch691 = null;
+    /* 691 owner: the beep went on after the notification was swiped away: while ringing, check every second that the notification is still there */
+    static void watch(final Context c, final String key) {
+        try {
+            if (key == null || "fg".equals(key) || Build.VERSION.SDK_INT < 23) { return; }
+            final int id = 7000 + (key.hashCode() & 0x3ff);
+            if (watch691 != null) { H.removeCallbacks(watch691); }
+            watch691 = new Runnable() { @Override public void run() {
+                try {
+                    if (mp == null && tg == null) { return; }
+                    boolean there = false;
+                    for (android.service.notification.StatusBarNotification n : ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).getActiveNotifications()) { if (n.getId() == id && "pump545".equals(n.getTag())) { there = true; break; } }
+                    if (!there) { stopRing(); return; }
+                } catch (Throwable ignored) { }
+                H.postDelayed(this, 1000);
+            } };
+            H.postDelayed(watch691, 1500);
+        } catch (Throwable ignored) { }
+    }
+
     static synchronized void ring(final Context c, String key) {
         try {
             ringKey = key;
-            if (mp != null || tg != null) { return; }
+            if (mp != null || tg != null) { watch(c, key); return; }
+            watch(c, key);
             String tone = sp(c).getString("tone", "beep");
             if ("beep".equals(tone) || "siren".equals(tone)) {
                 /* build 546: a real loud beep (or siren) on the alarm volume, repeating, instead of a ringtone */
@@ -118,7 +139,7 @@ public class PumpAlert extends BroadcastReceiver {
     static synchronized void stopRing() {
         try { if (mp != null) { mp.stop(); mp.release(); } } catch (Throwable ignored) { }
         try { if (beepTask != null) { H.removeCallbacks(beepTask); } if (tg != null) { tg.stopTone(); tg.release(); } } catch (Throwable ignored) { }
-        mp = null; tg = null; beepTask = null; ringKey = "";
+        mp = null; tg = null; beepTask = null; ringKey = ""; try { if (watch691 != null) { H.removeCallbacks(watch691); watch691 = null; } } catch (Throwable ignored) { }
     }
 
     /* the scanner calls this when a coin's move has faded, so the beep stops by itself */
