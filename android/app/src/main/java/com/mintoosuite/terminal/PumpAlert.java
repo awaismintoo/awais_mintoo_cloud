@@ -122,7 +122,7 @@ public class PumpAlert extends BroadcastReceiver {
                 final boolean loop = true; /* 683 owner: repeat until swiped / dismissed (90 s max) */ /* 626: beep no longer rings on and on by default */
                 beepTask = new Runnable() { int n = 0; @Override public void run() { try { if (tg == null) { return; } tg.startTone(siren ? android.media.ToneGenerator.TONE_CDMA_HIGH_L : android.media.ToneGenerator.TONE_PROP_BEEP2, siren ? 900 : 400); n++; if (loop || n < 3) { H.postDelayed(this, siren ? 1100 : 900); } else { stopRing(); } } catch (Throwable e) { } } };
                 H.post(beepTask);
-                H.postDelayed(new Runnable() { @Override public void run() { stopRing(); } }, 600000L); /* 684 owner: beep until the notification is swiped away or the move dies down (safety cap 10 min) */ /* 626 owner: beep went on for minutes; it now stops after 20 s at most */
+                H.postDelayed(new Runnable() { @Override public void run() { stopRing(); } }, 1800000L); /* 684 owner: beep until the notification is swiped away or the move dies down (safety cap 10 min) */ /* 626 owner: beep went on for minutes; it now stops after 20 s at most */
                 return;
             }
             Uri u = RingtoneManager.getDefaultUri("notif".equals(sp(c).getString("tone", "beep")) ? RingtoneManager.TYPE_NOTIFICATION : RingtoneManager.TYPE_ALARM);
@@ -132,7 +132,7 @@ public class PumpAlert extends BroadcastReceiver {
             mp.setDataSource(c, u);
             mp.setLooping(true);
             mp.prepare(); mp.start();
-            H.postDelayed(new Runnable() { @Override public void run() { stopRing(); } }, 600000L); /* 684 owner: beep until the notification is swiped away or the move dies down (safety cap 10 min) */ /* 626 owner: beep went on for minutes; it now stops after 20 s at most */
+            H.postDelayed(new Runnable() { @Override public void run() { stopRing(); } }, 1800000L); /* 684 owner: beep until the notification is swiped away or the move dies down (safety cap 10 min) */ /* 626 owner: beep went on for minutes; it now stops after 20 s at most */
         } catch (Throwable e) { stopRing(); }
     }
 
@@ -179,7 +179,7 @@ public class PumpAlert extends BroadcastReceiver {
             row.addView(dis, lp); row.addView(op, new LinearLayout.LayoutParams(0, (int) (54 * d), 1f)); box.addView(row);
             root.addView(box, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
             setContentView(root);
-            root.postDelayed(() -> { try { stopRing(); finish(); } catch (Throwable ignored) { } }, 600000L); /* 662 owner: lock-screen card stays 10 min (move still running), notification stays up to 60 min or until tapped; 626: the lock-screen card stayed until dismissed; it now goes by itself after 45 s (the notification stays in the panel) */
+            root.postDelayed(() -> { try { stopRing(); finish(); } catch (Throwable ignored) { } }, 1800000L); /* 662 owner: lock-screen card stays 10 min (move still running), notification stays up to 60 min or until tapped; 626: the lock-screen card stayed until dismissed; it now goes by itself after 45 s (the notification stays in the panel) */
             dis.setOnClickListener(v -> { stopRing(); cancel(k); finish(); });
             op.setOnClickListener(v -> { stopRing(); cancel(k); Intent o = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("mw_t", in.getStringExtra("t")).putExtra("mw_b", in.getStringExtra("b")).putExtra("mw_k", in.getStringExtra("k")); startActivity(o); finish(); });
         }

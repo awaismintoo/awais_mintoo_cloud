@@ -72,7 +72,10 @@ public class BotService extends Service {
         String title = p.getString("title", "MintooSuite is running");
         String text = p.getString("text", "Live prices and alerts are active");
         boolean paused = p.getBoolean("paused", false);
-        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH) : new Notification.Builder(c);
+        boolean quiet = !isOn(c); /* 692 owner: bots off, only pump / dump alerts running: a silent, minimized notice (no status-bar icon); Android needs one to keep alerts running */
+        if (quiet && Build.VERSION.SDK_INT >= 26) { try { NotificationManager nm0 = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE); if (nm0.getNotificationChannel("mw_quiet692") == null) { android.app.NotificationChannel q = new android.app.NotificationChannel("mw_quiet692", "Alerts running (silent)", NotificationManager.IMPORTANCE_MIN); q.setShowBadge(false); q.setSound(null, null); nm0.createNotificationChannel(q); } } catch (Throwable ignored) { } }
+        if (quiet) { title = "Pump alerts on"; text = "Bots are off. Tap to open MintooSuite."; }
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, quiet ? "mw_quiet692" : CH) : new Notification.Builder(c);
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent openPi = PendingIntent.getActivity(c, 10, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         PendingIntent repostPi = PendingIntent.getService(c, 11, new Intent(c, BotService.class).setAction(A_REPOST), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
@@ -89,8 +92,8 @@ public class BotService extends Service {
                 .setCategory(Notification.CATEGORY_SERVICE)
                 .setContentIntent(openPi)
                 .setDeleteIntent(repostPi)
-                .addAction(R.drawable.ic_stat, paused ? "Resume bot" : "Pause bot", pausePi)
-                .addAction(R.drawable.ic_stat, "Stop bots", stopPi);
+                ;
+        if (!quiet) { b.addAction(R.drawable.ic_stat, paused ? "Resume bot" : "Pause bot", pausePi).addAction(R.drawable.ic_stat, "Stop bots", stopPi); }
         if (Build.VERSION.SDK_INT < 26) { b.setPriority(Notification.PRIORITY_LOW); }
         return b.build();
     }
@@ -101,7 +104,7 @@ public class BotService extends Service {
         ensureChannel(this);
         MainActivity.alertChannel(this);
         try { show(); } catch (Exception ignored) { }
-        try { WebHolder.get(this); } catch (Exception ignored) { }
+        try { if (isOn(this)) { WebHolder.get(this); } } catch (Exception ignored) { } /* 692: alerts-only mode never starts the page (no bot trades while bots are off) */
     }
 
     private void show() {
