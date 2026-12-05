@@ -1,3 +1,10 @@
+# MintooSuite 1.1.2
+
+Everything in 1.1, plus:
+- My capital: "Start at half risk" switch (first 10 real trades at half risk; off = full risk from the first trade, the default). The old 50 trades at 0.25% start is gone.
+- Real money per strategy: "Allow now" (tap twice, at your own risk) lets a strategy use real money before it passes 30 paper trades at profit factor 1.3; Undo any time.
+- Build server: automatic checks now run fully offline (live price connections switched off in tests), as they do on the developer machine.
+
 # MintooSuite 1.1.1
 
 Everything in 1.1, plus: the build server's one-tap check no longer fails when a different font moves the screen (1.0.4 and 1.1 made no app because of it).

@@ -6,6 +6,14 @@ Internal build numbers are listed for reference.
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.2] - 2026-12-06
+
+### Added
+- Half-risk start option; per-strategy real-money override (own risk). Build 702.
+
+### Changed
+- 0.25% for 50 trades start removed. Tests run offline (WebSocket stub in make_hook and one683t); one683t prints a diagnosis line when it fails.
+
 ## [1.1.1] - 2026-12-06
 
 ### Fixed

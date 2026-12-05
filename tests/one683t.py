@@ -9,7 +9,7 @@ async def m():
       cdp=await pg.context.new_cdp_session(pg);await cdp.send('Emulation.setCPUThrottlingRate',{'rate':int(os.environ['SLOW'])})
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:150]))
     await pg.route('http*://**',lambda r: r.abort())
-    await pg.add_init_script(INIT0+";localStorage.setItem('mw_wtour','done')");await pg.goto('file://'+sys.argv[1]);await pg.wait_for_timeout(6000 if not __import__('os').environ.get('SLOW') else 15000)
+    await pg.add_init_script(INIT0+";localStorage.setItem('mw_wtour','done');window.WebSocket=function(){throw new Error('offline test')};window.__toasts=[];document.addEventListener('DOMContentLoaded',function(){new MutationObserver(function(){var t=document.getElementById('mwtoast');if(t&&t.textContent&&window.__toasts[window.__toasts.length-1]!==t.textContent)window.__toasts.push(t.textContent.slice(0,80))}).observe(document.body,{subtree:true,childList:true,characterData:true})})");await pg.goto('file://'+sys.argv[1]);await pg.wait_for_timeout(6000 if not __import__('os').environ.get('SLOW') else 15000)
     await pg.click('text=All in one',timeout=120000);await pg.wait_for_timeout(1000)
     await pg.evaluate("__S().tick['BTCUSDT']={p:50000,chg:1}");await pg.evaluate("window.__openChart625('BTCUSDT','bn')");await pg.wait_for_timeout(3000 if not __import__('os').environ.get('SLOW') else 8000)
     n0=await pg.evaluate("((window.__ptrade&&window.__ptrade.A().pos)||[]).length")
@@ -26,6 +26,7 @@ async def m():
         if await pg.evaluate("((window.__ptrade&&window.__ptrade.A().pos)||[]).length")>n0: break
     await pg.wait_for_timeout(1500)
     n1=await pg.evaluate("((window.__ptrade&&window.__ptrade.A().pos)||[]).length")
-    print('one tap -> trades opened:',n1-n0,'ERR',errs)
+    dg='' if n1-n0>=1 else ' | diag '+await pg.evaluate("JSON.stringify({toasts:(window.__toasts||[]).slice(-4),win:document.documentElement.getAttribute('data-win'),ask:!!document.getElementById('mwAsk'),tick:(__S().tick['BTCUSDT']||{}).p,f592:(window.__f592||[]).slice(-3)})")
+    print(('one tap -> trades opened: %d ERR %s' % (n1-n0, errs)) + dg)
     await b.close()
 asyncio.run(m())

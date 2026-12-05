@@ -5,7 +5,8 @@ import sys
 src, dst = sys.argv[1], sys.argv[2]
 s = open(src, encoding='utf-8').read()
 assert '__mwApp' in s, 'app has no test access point'
-hook = ("<script>(function(){var W=window;function A(){return W.__mwApp||{};}"
+hook = ("<script>try{window.WebSocket=function(){throw new Error('offline test')};}catch(e){}</script>"
+        "<script>(function(){var W=window;function A(){return W.__mwApp||{};}"
         "var SP=new Proxy(function(){return A().S&&A().S();},{get:function(t,k){var S=A().S&&A().S();return S?S[k]:undefined;},"
         "set:function(t,k,v){var S=A().S&&A().S();if(S){S[k]=v;}return true;}});"
         "Object.defineProperty(W,'__S',{configurable:true,get:function(){return SP;},set:function(){}});"
