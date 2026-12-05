@@ -10,7 +10,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 
 /* MintooSuiteVPN: a WireGuard tunnel run by the open-source WireGuard library (loaded by reflection, so the app still starts if the library is missing).
-   The user imports their own WireGuard config (e.g. ProtonVPN Free). The private key stays in the app's private storage and is never sent anywhere. */
+ The user imports their own WireGuard config (e.g. ProtonVPN Free). The private key stays in the app's private storage and is never sent anywhere. */
 final class VpnHelper {
     static final int REQ = 7731;
     private static Object backend, tunnel;
@@ -22,7 +22,7 @@ final class VpnHelper {
 
     private static android.content.SharedPreferences sp(Context c) { return c.getApplicationContext().getSharedPreferences("mw_vpn", Context.MODE_PRIVATE); }
 
-    /* build 497: the WireGuard config (it holds the private key) is stored encrypted with the Android Keystore (AES-256-GCM). Old plain copies still load and are re-saved encrypted. */
+    /* the WireGuard config (it holds the private key) is stored encrypted with the Android Keystore (AES-256-GCM). Old plain copies still load and are re-saved encrypted. */
     private static javax.crypto.SecretKey key() throws Exception {
         java.security.KeyStore ks = java.security.KeyStore.getInstance("AndroidKeyStore");
         ks.load(null);

@@ -13,8 +13,8 @@ import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
 
-/* mw-v108: foreground service. Keeps the app process (and its live prices, alerts and bot) alive with a permanent notification.
-   Swiping the notification away re-posts it. The only ways to stop it are the Stop button, the switch inside the app, or Force stop in Android settings. */
+/* foreground service. Keeps the app process (and its live prices, alerts and bot) alive with a permanent notification.
+ Swiping the notification away re-posts it. The only ways to stop it are the Stop button, the switch inside the app, or Force stop in Android settings. */
 public class BotService extends Service {
     static final String CH = "mintoo_bg";
     static final int NID = 7001;
@@ -26,7 +26,7 @@ public class BotService extends Service {
     private final Runnable beatRun = new Runnable() {
         @Override
         public void run() {
-            try { if (isOn(BotService.this)) { WebHolder.keepAlive(); } } catch (Exception ignored) { } /* 691: alerts-only mode does not wake the page, so no bot trades while bots are stopped */
+            try { if (isOn(BotService.this)) { WebHolder.keepAlive(); } } catch (Exception ignored) { } /*alerts-only mode does not wake the page, so no bot trades while bots are stopped */
             try { if (wl != null && wl.isHeld()) { wl.acquire(30L * 60L * 1000L); } } catch (Exception ignored) { }
             beat.postDelayed(this, 45000L);
         }
@@ -72,9 +72,9 @@ public class BotService extends Service {
         String title = p.getString("title", "MintooSuite is running");
         String text = p.getString("text", "Live prices and alerts are active");
         boolean paused = p.getBoolean("paused", false);
-        boolean quiet = !isOn(c); /* 692 owner: bots off, only pump / dump alerts running: a silent, minimized notice (no status-bar icon); Android needs one to keep alerts running */
+        boolean quiet = !isOn(c); /* bots off, only pump / dump alerts running: a silent, minimized notice (no status-bar icon); Android needs one to keep alerts running */
         if (quiet && Build.VERSION.SDK_INT >= 26) { try { NotificationManager nm0 = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE); if (nm0.getNotificationChannel("mw_quiet692") == null) { android.app.NotificationChannel q = new android.app.NotificationChannel("mw_quiet692", "Alerts running (silent)", NotificationManager.IMPORTANCE_MIN); q.setShowBadge(false); q.setSound(null, null); nm0.createNotificationChannel(q); } } catch (Throwable ignored) { } }
-        if (quiet) { title = "MintooSuite"; text = "Tap to open"; } /* 695 owner: neutral notice; the explanation lives in help, the start guide and the AI helper */
+        if (quiet) { title = "MintooSuite"; text = "Tap to open"; } /* neutral notice; the explanation lives in help, the start guide and the AI helper */
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, quiet ? "mw_quiet692" : CH) : new Notification.Builder(c);
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent openPi = PendingIntent.getActivity(c, 10, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
@@ -86,7 +86,7 @@ public class BotService extends Service {
                 .setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))
                 .setOngoing(true)
-                .setGroup("mw_running") /* build 533: own group, so Android never folds the alerts under this fixed notice (that greyed out "Clear") */
+                .setGroup("mw_running") /* own group, so Android never folds the alerts under this fixed notice (that greyed out "Clear") */
                 .setOnlyAlertOnce(true)
                 .setShowWhen(false)
                 .setCategory(Notification.CATEGORY_SERVICE)
@@ -104,7 +104,7 @@ public class BotService extends Service {
         ensureChannel(this);
         MainActivity.alertChannel(this);
         try { show(); } catch (Exception ignored) { }
-        try { if (isOn(this)) { WebHolder.get(this); } } catch (Exception ignored) { } /* 692: alerts-only mode never starts the page (no bot trades while bots are off) */
+        try { if (isOn(this)) { WebHolder.get(this); } } catch (Exception ignored) { } /*alerts-only mode never starts the page (no bot trades while bots are off) */
     }
 
     private void show() {
@@ -135,12 +135,12 @@ public class BotService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         String a = intent == null ? null : intent.getAction();
         if (A_STOP.equals(a)) {
-            /* 665 owner: Stop bots really stops (needed for updates); MSAATB's own on/off is kept, so it carries on when the app is opened again */
-            sp(this).edit().putBoolean("on", false).putBoolean("wasOn", false).apply(); /* 693: bots you stopped stay stopped after an update */
+            /* Stop bots really stops (needed for updates); MSAATB's own on/off is kept, so it carries on when the app is opened again */
+            sp(this).edit().putBoolean("on", false).putBoolean("wasOn", false).apply(); /*bots you stopped stay stopped after an update */
             WebHolder.js("try{var _a=window.__autobot&&window.__autobot.D&&window.__autobot.D();var _on=_a&&_a.on;window.__mwSvcCmd&&window.__mwSvcCmd('svcoff');if(_on){window.__autobot.D().on=1;}}catch(e){}");
             wake(false);
             boolean alerts689 = false; try { alerts689 = PumpAlert.sp(this).getBoolean("on", false); } catch (Throwable ignored) { }
-            if (alerts689) { /* 689 owner: Stop bots stopped the pump / dump lock-screen alerts too; bots stop, alerts keep running */
+            if (alerts689) { /* Stop bots stopped the pump / dump lock-screen alerts too; bots stop, alerts keep running */
                 try { sp(this).edit().putString("title", "MintooSuite").putString("text", "Tap to open").putBoolean("paused", false).apply(); ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).notify(NID, build(this)); } catch (Throwable ignored) { }
                 return START_STICKY;
             }

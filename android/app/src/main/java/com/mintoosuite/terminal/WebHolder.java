@@ -18,7 +18,7 @@ import android.webkit.WebViewClient;
 
 import androidx.webkit.WebViewAssetLoader;
 
-/* mw-v108: one WebView for the whole process. The screen (MainActivity) only shows it; the background service keeps it alive. */
+/* one WebView for the whole process. The screen (MainActivity) only shows it; the background service keeps it alive. */
 final class WebHolder {
     static final String HOST = "appassets.androidplatform.net";
     static final String TOKEN = java.util.UUID.randomUUID().toString();
@@ -48,7 +48,7 @@ final class WebHolder {
         s.setJavaScriptEnabled(true);
         s.setSupportZoom(true); s.setBuiltInZoomControls(true); s.setDisplayZoomControls(false); s.setUseWideViewPort(true);
         s.setDomStorageEnabled(true);
-        /* build 508: smoother scrolling: draw the parts just outside the screen in advance (like native lists) */
+        /* smoother scrolling: draw the parts just outside the screen in advance (like native lists) */
         try { if (android.os.Build.VERSION.SDK_INT >= 23) { s.setOffscreenPreRaster(true); } } catch (Throwable ignored) { }
         try { s.setUserAgentString(s.getUserAgentString() + " MintooSuite/10.8 (Android app)"); } catch (Exception ignored) { }
         try { if (android.os.Build.VERSION.SDK_INT >= 26) { w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false); } } catch (Exception ignored) { }
@@ -147,7 +147,7 @@ final class WebHolder {
 
     /* native freeze watchdog: asks the page a trivial question every 6 s; if the page has not answered for 25 s while it is on screen, reload it (at most 3 times in 10 minutes) */
     private static boolean wdOn = false;
-    private static volatile boolean fgOn = false; /* 678 owner: after the app was closed, the bot service rebuilt the page and alerts went to the invisible page (beep, nothing to see): the app counts as on screen only after it is really opened */
+    private static volatile boolean fgOn = false; /* after the app was closed, the bot service rebuilt the page and alerts went to the invisible page (beep, nothing to see): the app counts as on screen only after it is really opened */
     static boolean isFg() { return fgOn; }
 
     /* the watchdog only counts silence while the app is on the screen (not while you are in another app or the recorder) */
@@ -197,7 +197,7 @@ final class WebHolder {
         } catch (Exception ignored) { }
     }
 
-    /* build 439: rebuild the page engine inside the running app (no process kill, so the app stays on screen and comes back by itself) */
+    /* rebuild the page engine inside the running app (no process kill, so the app stays on screen and comes back by itself) */
     private static long lastRebuild = 0;
     static void rebuild() {
         MAIN.post(new Runnable() {
@@ -256,7 +256,7 @@ final class WebHolder {
         web = null;
     }
 
-    /* build 544: print or "Save as PDF" a page the app made (a saved bill, a shop poster) with Android's own print screen */
+    /* print or "Save as PDF" a page the app made (a saved bill, a shop poster) with Android's own print screen */
     private static WebView printer;
     static void print(final String html, final String title) {
         MAIN.post(new Runnable() {
@@ -293,8 +293,8 @@ final class WebHolder {
         });
     }
 
-    /* build 499: Android sometimes leaves the page thinking it is offline after Wi-Fi / mobile data / VPN changes.
-       Listen to the phone's own network state and tell the page at once (this is what sets navigator.onLine). */
+    /* Android sometimes leaves the page thinking it is offline after Wi-Fi / mobile data / VPN changes.
+ Listen to the phone's own network state and tell the page at once (this is what sets navigator.onLine). */
     private static boolean netOn;
     private static void tellNet(final boolean up) {
         MAIN.post(new Runnable() { public void run() {

@@ -21,13 +21,13 @@ import org.json.JSONObject;
 import java.util.Calendar;
 import java.util.Locale;
 
-/* build 518: 🕌 Namaz home-screen widget and Azan alarm.
-   The app saves the place and the calculation settings; this class works out the prayer times on the phone (same maths as the app,
-   no internet), shows today's times with the next prayer, wakes up at each prayer time to refresh itself and, when the user switched
-   Azan on in the app, posts the Azan notification with the bundled public-domain (CC0) Azan sound. It never trades and never reads keys. */
+/* 🕌 Namaz home-screen widget and Azan alarm.
+ The app saves the place and the calculation settings; this class works out the prayer times on the phone (same maths as the app,
+ no internet), shows today's times with the next prayer, wakes up at each prayer time to refresh itself and, when the user switched
+ Azan on in the app, posts the Azan notification with the bundled public-domain (CC0) Azan sound. It never trades and never reads keys. */
 public class PrayerWidget extends AppWidgetProvider {
     static final String TICK = "com.mintoosuite.terminal.PRAYER_TICK";
-    static final String CH = "mw_azan_v2"; /* build 521: vibration and light for deaf and hard-of-hearing users */
+    static final String CH = "mw_azan_v2"; /* vibration and light for deaf and hard-of-hearing users */
     static final String CH_SILENT = "mw_namaz_v2";
     static final String[] N = {"Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"};
 

@@ -44,7 +44,7 @@ final class TtsHelper {
             String lg = l == null || l.length() == 0 ? "en-US" : l;
             int r = tts.setLanguage(Locale.forLanguageTag(lg));
             if ((r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) && lg.startsWith("ur")) {
-                /* build 625 owner: Urdu voice installed but silent: try ur-PK, ur-IN and plain ur on the current engine, then switch to another installed engine that has Urdu */
+                /* build Urdu voice installed but silent: try ur-PK, ur-IN and plain ur on the current engine, then switch to another installed engine that has Urdu */
                 String[] alt = { "ur-PK", "ur-IN", "ur" };
                 for (String a : alt) { r = tts.setLanguage(Locale.forLanguageTag(a)); if (r >= TextToSpeech.LANG_AVAILABLE) { break; } }
                 if (r < TextToSpeech.LANG_AVAILABLE && !triedOther && ctx != null) {
@@ -68,7 +68,7 @@ final class TtsHelper {
         } catch (Throwable e) { return "fail"; }
     }
 
-    /* build 543: the Listen button shows Stop while reading */
+    /* the Listen button shows Stop while reading */
     static boolean busy() { try { return tts != null && tts.isSpeaking(); } catch (Throwable t) { return false; } }
     static synchronized void stop() { try { if (tts != null) { tts.stop(); } } catch (Throwable ignored) { } }
 }

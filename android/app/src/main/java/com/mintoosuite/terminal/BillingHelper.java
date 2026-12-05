@@ -11,8 +11,8 @@ import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/* Google Play Billing (build 365), subscription "mintoo_pro" (base plans such as monthly / yearly are made in Play Console).
-   Written with reflection so the app always compiles; if the billing library or Play is not there, everything just says "not available". */
+/* Google Play Billing (), subscription "mintoo_pro" (base plans such as monthly / yearly are made in Play Console).
+ Written with reflection so the app always compiles; if the billing library or Play is not there, everything just says "not available". */
 final class BillingHelper {
     private BillingHelper() { }
     static final String PRODUCT = "mintoo_pro", ELITE = "mintoo_elite";   /* two subscriptions in Play Console: Pro and Elite */
@@ -128,7 +128,7 @@ final class BillingHelper {
     private static void loadOffers() {
         try {
             List<Object> list = new ArrayList<Object>();
-            for (String id : new String[]{ PRODUCT }) { /* final review: one paid plan (Pro). Elite is only recognised for old purchases, never sold. */
+            for (String id : new String[]{ PRODUCT }) { /* one paid plan (Pro). Elite is only recognised for old purchases, never sold. */
                 Object pr = k("QueryProductDetailsParams$Product").getMethod("newBuilder").invoke(null);
                 pr = pr.getClass().getMethod("setProductId", String.class).invoke(pr, id);
                 pr = pr.getClass().getMethod("setProductType", String.class).invoke(pr, "subs");

@@ -6,8 +6,8 @@ import android.content.Context;
 import android.os.Build;
 
 /* Alerts that arrive when the app is closed (Firebase Cloud Messaging), written with reflection so the app always
-   compiles and simply does nothing if the library or google-services.json is missing. The phone joins one public
-   topic ("picks"); no personal data is sent. */
+ compiles and simply does nothing if the library or google-services.json is missing. The phone joins one public
+ topic ("picks"); no personal data is sent. */
 final class PushHelper {
     private PushHelper() { }
 

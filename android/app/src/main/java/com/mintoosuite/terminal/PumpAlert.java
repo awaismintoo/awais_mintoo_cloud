@@ -26,11 +26,11 @@ import android.widget.TextView;
 
 import androidx.core.app.NotificationCompat;
 
-/* build 545: pump / dump alert that reaches the owner with the app closed and the phone locked.
-   - A full-screen card (green = pumping, red = dumping) over the lock screen when Android allows it (full-screen intent),
-     otherwise a high-priority notification that pops on top.
-   - Optional loud alarm-stream beep that repeats until Dismiss is tapped, or until the move is over, or 10 minutes pass.
-   - Settings come from the app's Alert centre (SharedPreferences "mw_pump545"). */
+/* pump / dump alert that reaches the owner with the app closed and the phone locked.
+ - A full-screen card (green = pumping, red = dumping) over the lock screen when Android allows it (full-screen intent),
+ otherwise a high-priority notification that pops on top.
+ - Optional loud alarm-stream beep that repeats until Dismiss is tapped, or until the move is over, or 10 minutes pass.
+ - Settings come from the app's Alert centre (SharedPreferences "mw_pump545"). */
 public class PumpAlert extends BroadcastReceiver {
     static final String P = "mw_pump545", CH = "mw_pump545", STOP = "com.mintoosuite.terminal.PUMP_STOP";
     private static MediaPlayer mp;
@@ -56,7 +56,7 @@ public class PumpAlert extends BroadcastReceiver {
     static volatile String onChart626 = "";
     static void fire(Context c0, boolean up, String key, String title, String body) {
         Context c = c0.getApplicationContext();
-        /* 626 owner: the same coin came three times (Binance, Bitget, Bybit) and alerts came for the coin already open on screen */
+        /* the same coin came three times (Binance, Bitget, Bybit) and alerts came for the coin already open on screen */
         try { String base = key == null ? "" : (key.indexOf(':') >= 0 ? key.substring(key.indexOf(':') + 1) : key).toUpperCase().replace("USDT", "");
             if (base.length() > 0 && base.equals(onChart626)) { return; }
             long now = System.currentTimeMillis(); String sk = base + (up ? "+" : "-"); Long last = SEEN626.get(sk); if (last != null && now - last < 180000L) { return; } SEEN626.put(sk, now); } catch (Throwable ignored) { }
@@ -77,23 +77,29 @@ public class PumpAlert extends BroadcastReceiver {
                     .setContentIntent(po).addAction(0, "Dismiss", ps).addAction(0, "Open chart", po).setDeleteIntent(ps).setTimeoutAfter(60L * 60000L).setOnlyAlertOnce(true);
             if (sp(c).getBoolean("full", true)) { b.setFullScreenIntent(full, true); }
             ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).notify("pump545", id, b.build());
-            /* 689 owner: lock screen gave only the beep: when the phone is locked or the screen is off, open the big card directly (allowed when "Display over other apps" is on) */
+            /* lock screen gave only the beep: when the phone is locked or the screen is off, open the big card directly (allowed when "Display over other apps" is on) */
             try { if (sp(c).getBoolean("full", true)) { android.app.KeyguardManager km = (android.app.KeyguardManager) c.getSystemService(Context.KEYGUARD_SERVICE); android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
                 boolean locked = (km != null && km.isKeyguardLocked()) || (pm != null && !pm.isInteractive());
                 boolean may = Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(c);
-                if (locked && may) { c.startActivity(card); } } } catch (Throwable ignored) { }
-            /* 678 owner: beeps with nothing on screen: never beep when the phone blocks the notification (then there is nothing to tap to stop it) */
+                String res = "skipped"; if (locked && may) { try { c.startActivity(card); res = "opened"; } catch (Throwable e) { res = "error " + e.getClass().getSimpleName(); } }
+                boolean fsOk = true; try { if (Build.VERSION.SDK_INT >= 34) { fsOk = ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).canUseFullScreenIntent(); } } catch (Throwable ignored) { }
+                diag(c, "locked=" + locked + " overlay=" + may + " fullscreen=" + fsOk + " card=" + res); } } catch (Throwable e) { diag(c, "card error " + e.getClass().getSimpleName()); }
+            /* beeps with nothing on screen: never beep when the phone blocks the notification (then there is nothing to tap to stop it) */
             boolean shown678 = true; try { shown678 = androidx.core.app.NotificationManagerCompat.from(c).areNotificationsEnabled(); if (shown678 && Build.VERSION.SDK_INT >= 26) { android.app.NotificationChannel ch = ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).getNotificationChannel(CH); if (ch != null && ch.getImportance() == NotificationManager.IMPORTANCE_NONE) { shown678 = false; } } } catch (Throwable ignored) { }
             sp(c).edit().putBoolean("blocked678", !shown678).apply();
             if (shown678 && sp(c).getBoolean("beep", true)) { ring(c, key); }
         } catch (Throwable ignored) { }
     }
 
+    /* Diagnostics for the lock-screen card: the last attempts, shown in the error report */
+    static void diag(Context c, String line) {
+        try { SharedPreferences p = sp(c); String v = new java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.US).format(new java.util.Date()) + " " + line + "\n" + p.getString("diag", ""); if (v.length() > 1500) { v = v.substring(0, 1500); } p.edit().putString("diag", v).apply(); } catch (Throwable ignored) { }
+    }
     static Runnable watch691 = null;
     static boolean anyLeft(Context c) {
         try { if (Build.VERSION.SDK_INT < 23) { return true; } for (android.service.notification.StatusBarNotification n : ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).getActiveNotifications()) { if ("pump545".equals(n.getTag())) { return true; } } return false; } catch (Throwable e) { return true; }
     }
-    /* 691 owner: the beep went on after the notification was swiped away: while ringing, check every second that the notification is still there */
+    /* the beep went on after the notification was swiped away: while ringing, check every second that the notification is still there */
     static void watch(final Context c, final String key) {
         try {
             if (key == null || "fg".equals(key) || Build.VERSION.SDK_INT < 23) { return; }
@@ -102,7 +108,7 @@ public class PumpAlert extends BroadcastReceiver {
             watch691 = new Runnable() { @Override public void run() {
                 try {
                     if (mp == null && tg == null) { return; }
-                    if (!anyLeft(c)) { stopRing(); return; } /* 695 owner: the beep stops only when no pump / dump notification is left (swiped one by one or Clear all) */
+                    if (!anyLeft(c)) { stopRing(); return; } /* the beep stops only when no pump / dump notification is left (swiped one by one or Clear all) */
                 } catch (Throwable ignored) { }
                 H.postDelayed(this, 1000);
             } };
@@ -117,13 +123,13 @@ public class PumpAlert extends BroadcastReceiver {
             watch(c, key);
             String tone = sp(c).getString("tone", "beep");
             if ("beep".equals(tone) || "siren".equals(tone)) {
-                /* build 546: a real loud beep (or siren) on the alarm volume, repeating, instead of a ringtone */
+                /* a real loud beep (or siren) on the alarm volume, repeating, instead of a ringtone */
                 final boolean siren = "siren".equals(tone);
                 tg = new android.media.ToneGenerator(sp(c).getBoolean("loud", true) ? android.media.AudioManager.STREAM_ALARM : android.media.AudioManager.STREAM_NOTIFICATION, 100);
-                final boolean loop = true; /* 683 owner: repeat until swiped / dismissed (90 s max) */ /* 626: beep no longer rings on and on by default */
+                final boolean loop = true; /* repeat until swiped / dismissed (90 s max) */ /*beep no longer rings on and on by default */
                 beepTask = new Runnable() { int n = 0; @Override public void run() { try { if (tg == null) { return; } tg.startTone(siren ? android.media.ToneGenerator.TONE_CDMA_HIGH_L : android.media.ToneGenerator.TONE_PROP_BEEP2, siren ? 900 : 400); n++; if (loop || n < 3) { H.postDelayed(this, siren ? 1100 : 900); } else { stopRing(); } } catch (Throwable e) { } } };
                 H.post(beepTask);
-                H.postDelayed(new Runnable() { @Override public void run() { stopRing(); } }, 1800000L); /* 684 owner: beep until the notification is swiped away or the move dies down (safety cap 10 min) */ /* 626 owner: beep went on for minutes; it now stops after 20 s at most */
+                H.postDelayed(new Runnable() { @Override public void run() { stopRing(); } }, 1800000L); /* beep until the notification is swiped away or the move dies down (safety cap 10 min) */ /* beep went on for minutes; it now stops after 20 s at most */
                 return;
             }
             Uri u = RingtoneManager.getDefaultUri("notif".equals(sp(c).getString("tone", "beep")) ? RingtoneManager.TYPE_NOTIFICATION : RingtoneManager.TYPE_ALARM);
@@ -133,7 +139,7 @@ public class PumpAlert extends BroadcastReceiver {
             mp.setDataSource(c, u);
             mp.setLooping(true);
             mp.prepare(); mp.start();
-            H.postDelayed(new Runnable() { @Override public void run() { stopRing(); } }, 1800000L); /* 684 owner: beep until the notification is swiped away or the move dies down (safety cap 10 min) */ /* 626 owner: beep went on for minutes; it now stops after 20 s at most */
+            H.postDelayed(new Runnable() { @Override public void run() { stopRing(); } }, 1800000L); /* beep until the notification is swiped away or the move dies down (safety cap 10 min) */ /* beep went on for minutes; it now stops after 20 s at most */
         } catch (Throwable e) { stopRing(); }
     }
 
@@ -150,7 +156,7 @@ public class PumpAlert extends BroadcastReceiver {
     public void onReceive(Context c, Intent in) {
         if (in != null && STOP.equals(in.getAction())) {
             try { String k = in.getStringExtra("k"); ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel("pump545", 7000 + ((k == null ? "" : k).hashCode() & 0x3ff)); } catch (Throwable ignored) { }
-            final Context cc = c.getApplicationContext(); /* 695 owner: one swipe of several keeps the beep; it stops when none is left */
+            final Context cc = c.getApplicationContext(); /* one swipe of several keeps the beep; it stops when none is left */
             H.postDelayed(new Runnable() { @Override public void run() { if (!anyLeft(cc)) { stopRing(); } } }, 400);
         }
     }
@@ -181,7 +187,7 @@ public class PumpAlert extends BroadcastReceiver {
             row.addView(dis, lp); row.addView(op, new LinearLayout.LayoutParams(0, (int) (54 * d), 1f)); box.addView(row);
             root.addView(box, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
             setContentView(root);
-            root.postDelayed(() -> { try { stopRing(); finish(); } catch (Throwable ignored) { } }, 1800000L); /* 662 owner: lock-screen card stays 10 min (move still running), notification stays up to 60 min or until tapped; 626: the lock-screen card stayed until dismissed; it now goes by itself after 45 s (the notification stays in the panel) */
+            root.postDelayed(() -> { try { stopRing(); finish(); } catch (Throwable ignored) { } }, 1800000L); /* lock-screen card stays 10 min (move still running), notification stays up to 60 min or until tapped; the lock-screen card stayed until dismissed; it now goes by itself after 45 s (the notification stays in the panel) */
             dis.setOnClickListener(v -> { stopRing(); cancel(k); finish(); });
             op.setOnClickListener(v -> { stopRing(); cancel(k); Intent o = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("mw_t", in.getStringExtra("t")).putExtra("mw_b", in.getStringExtra("b")).putExtra("mw_k", in.getStringExtra("k")); startActivity(o); finish(); });
         }

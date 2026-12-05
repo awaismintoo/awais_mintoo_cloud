@@ -21,7 +21,7 @@ import androidx.work.WorkManager;
 
 import java.util.concurrent.TimeUnit;
 
-/* mw-v108: everything the web page may ask the phone to do. Every call needs the secret token that only this page receives. */
+/* everything the web page may ask the phone to do. Every call needs the secret token that only this page receives. */
 final class Bridge {
     private final Context ctx;
     private int nid = 1;
@@ -39,7 +39,7 @@ final class Bridge {
             String v = sp.getString("w", "");
             if (v != null && v.length() > 0) { sp.edit().remove("w").apply(); }
             if ((v == null || v.length() == 0) && android.os.Build.VERSION.SDK_INT >= 30) {
-                /* build 412: ask Android itself why the app process last ended (low memory, native crash, killed...) */
+                /* ask Android itself why the app process last ended (low memory, native crash, killed...) */
                 try {
                     android.app.ActivityManager am = (android.app.ActivityManager) ctx.getSystemService(Context.ACTIVITY_SERVICE);
                     java.util.List<android.app.ApplicationExitInfo> xl = am.getHistoricalProcessExitReasons(ctx.getPackageName(), 0, 3);
@@ -79,14 +79,14 @@ final class Bridge {
         } catch (Throwable e) { }
     }
 
-    /* ----- build 494: "My city" widget (weather, date with Hijri, next event) ----- */
+    /* ----- "My city" widget (weather, date with Hijri, next event) ----- */
     @JavascriptInterface
     public void lifeSet(String tok, String l1, String l2, String l3) { if (ok(tok)) { LifeWidget.save(ctx, l1, l2, l3); } }
 
     @JavascriptInterface
     public String lifePin(String tok) { return ok(tok) ? LifeWidget.pin(ctx) : "no"; }
 
-    /* ----- build 525: 🕋 Qibla and 📍 Location & altitude widgets, and the air-pressure sensor for the altimeter ----- */
+    /* ----- 🕋 Qibla and 📍 Location & altitude widgets, and the air-pressure sensor for the altimeter ----- */
     @JavascriptInterface
     public void toolSet(String tok, String which, String l1, String l2, String l3) { if (ok(tok)) { ToolWidget.save(ctx, which, l1, l2, l3); } }
 
@@ -123,7 +123,7 @@ final class Bridge {
         mwSm = null; mwSl = null; mwHAt = 0L;
     }
 
-    /* ----- build 518: 🕌 Namaz widget + Azan alarm (times worked out on the phone from the saved place and settings) ----- */
+    /* ----- 🕌 Namaz widget + Azan alarm (times worked out on the phone from the saved place and settings) ----- */
     @JavascriptInterface
     public void prayerSet(String tok, String json) { if (ok(tok)) { PrayerWidget.save(ctx, json); } }
 
@@ -147,11 +147,11 @@ final class Bridge {
 
     private static boolean okName(String n) { return n != null && n.matches("mintoosuite_[A-Za-z0-9_.\\-]{1,80}"); }
 
-    /* ----- build 521: which version is installed. "play" = from Google Play (no VPN, pay only through Google Play), "full" = the GitHub APK ----- */
+    /* ----- which version is installed. "play" = from Google Play (no VPN, pay only through Google Play), "full" = the GitHub APK ----- */
     @JavascriptInterface
     public String store(String tok) { if (!ok(tok)) { return ""; } return VpnHelper.available() ? "full" : "play"; }
 
-    /* ----- live navigation: keep the screen on while the full-screen map is open (build 520) ----- */
+    /* ----- live navigation: keep the screen on while the full-screen map is open () ----- */
     @JavascriptInterface
     public void keepOn(String tok, boolean on) {
         if (!ok(tok)) { return; }
@@ -439,7 +439,7 @@ final class Bridge {
         BotService.update(ctx, title == null ? "MintooSuite" : title, text == null ? "" : text, paused, wake);
     }
 
-    /* ----- mw-v109: API keys encrypted with a hardware-backed Android Keystore key (AES-256-GCM) ----- */
+    /* ----- API keys encrypted with a hardware-backed Android Keystore key (AES-256-GCM) ----- */
     private javax.crypto.SecretKey ksKey() throws Exception {
         java.security.KeyStore ks = java.security.KeyStore.getInstance("AndroidKeyStore");
         ks.load(null);
@@ -454,9 +454,9 @@ final class Bridge {
         return (javax.crypto.SecretKey) ks.getKey("mw_secret_key", null);
     }
 
-    /* review fix (build 535): exchange API secrets never leave this class. secGet hands the page a handle ("@k:name:field") instead of
-       the secret, and secMac signs requests here with HMAC-SHA256. A secret typed by the user is stored; a handle written back by the
-       page (for example after editing other fields) keeps the stored secret. */
+    /* review fix (): exchange API secrets never leave this class. secGet hands the page a handle ("@k:name:field") instead of
+ the secret, and secMac signs requests here with HMAC-SHA256. A secret typed by the user is stored; a handle written back by the
+ page (for example after editing other fields) keeps the stored secret. */
     private String rawGet(String name) {
         try {
             String v = ctx.getSharedPreferences("mw_sec", Context.MODE_PRIVATE).getString(name, null);
@@ -589,7 +589,7 @@ final class Bridge {
         }).start();
     }
 
-    /* build 515: ask Android to place the prices widget on the home screen */
+    /* ask Android to place the prices widget on the home screen */
     @JavascriptInterface
     public String pricePin(String tok) {
         if (!ok(tok)) { return "no"; }
@@ -601,13 +601,13 @@ final class Bridge {
         } catch (Exception e) { return "no"; }
     }
 
-    /* build 546: storage — open this app's Android page (Storage › Change, on phones that support SD cards) or the phone's storage settings */
+    /* storage — open this app's Android page (Storage › Change, on phones that support SD cards) or the phone's storage settings */
     @JavascriptInterface
     public void openAppInfo(String tok) { if (!ok(tok)) { return; } try { Intent i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + ctx.getPackageName())); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); ctx.startActivity(i); } catch (Exception ignored) { } }
     @JavascriptInterface
     public void openStorage(String tok) { if (!ok(tok)) { return; } try { Intent i = new Intent(android.provider.Settings.ACTION_INTERNAL_STORAGE_SETTINGS); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); ctx.startActivity(i); } catch (Exception ignored) { } }
 
-    /* build 545: Alert centre settings for the background pump / dump scanner and the lock-screen alert */
+    /* Alert centre settings for the background pump / dump scanner and the lock-screen alert */
     @JavascriptInterface
     public void pumpCfg(String tok, String json) {
         if (!ok(tok)) { return; }
@@ -622,7 +622,7 @@ final class Bridge {
     }
     @JavascriptInterface
     public void pumpTest(String tok, boolean up) { if (ok(tok)) { PumpAlert.fire(ctx, up, "TEST:" + (up ? "UP" : "DN"), (up ? "🟢 TEST pumping" : "🔴 TEST dumping") + " · MintooSuite", "This is a test of the lock-screen alert. Tap Dismiss to stop the sound."); } }
-    /* 563: alerts fired while the app was closed, for the honest Alert scoreboard (read once, then cleared) */
+    /*alerts fired while the app was closed, for the honest Alert scoreboard (read once, then cleared) */
     @JavascriptInterface
     public String pumpLog(String tok) { if (!ok(tok)) { return "[]"; } try { android.content.SharedPreferences ps = PumpAlert.sp(ctx); String v = ps.getString("log563", "[]"); ps.edit().putString("log563", "[]").apply(); return v; } catch (Exception e) { return "[]"; } }
     @JavascriptInterface
@@ -636,7 +636,14 @@ final class Bridge {
     @JavascriptInterface
     public void onChart(String tok, String base) { if (ok(tok)) { PumpAlert.onChart626 = base == null ? "" : base.toUpperCase().replace("USDT", ""); } }
 
-    /* build 589: in-app pump card rings through Android's alarm sound too (the page's own beep is silent until you have touched the screen, and on a muted phone) */
+    /* in-app pump card rings through Android's alarm sound too (the page's own beep is silent until you have touched the screen, and on a muted phone) */
+    @JavascriptInterface
+    public String appVersion(String tok) { if (!ok(tok)) { return ""; } try { android.content.pm.PackageInfo pi = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0); return pi.versionName + " (" + (Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode) + ")"; } catch (Exception e) { return ""; } }
+    @JavascriptInterface
+    public String pumpDiag(String tok) { if (!ok(tok)) { return ""; } try { return PumpAlert.sp(ctx).getString("diag", ""); } catch (Exception e) { return ""; } }
+    /* Test of the lock-screen card: fires a test alert after the given seconds so the phone can be locked first */
+    @JavascriptInterface
+    public void pumpTestLater(String tok, int secs) { if (!ok(tok)) { return; } final Context c = ctx; new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() { @Override public void run() { try { PumpAlert.fire(c, true, "TEST:TEST" + System.currentTimeMillis() % 1000, "🟢 TEST pumping · lock-screen check", "This is a test of the lock-screen card. Tap Dismiss."); } catch (Throwable ignored) { } } }, Math.max(3, Math.min(30, secs)) * 1000L); }
     @JavascriptInterface
     public void pumpRing(String tok, String key) { if (ok(tok)) { try { PumpAlert.ring(ctx, key == null ? "fg" : key); } catch (Throwable ignored) { } } }
     @JavascriptInterface
@@ -651,11 +658,11 @@ final class Bridge {
         try { if (Build.VERSION.SDK_INT >= 34) { Intent i = new Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, android.net.Uri.parse("package:" + ctx.getPackageName())); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); ctx.startActivity(i); } } catch (Exception ignored) { }
     }
 
-    /* build 544: Android print screen (print or Save as PDF) for a saved bill or a poster */
+    /* Android print screen (print or Save as PDF) for a saved bill or a poster */
     @JavascriptInterface
     public void printHtml(String tok, String html, String title) { if (ok(tok)) { WebHolder.print(html, title); } }
 
-    /* build 514: open a web link in the phone's browser or app (YouTube, Maps, shops) */
+    /* open a web link in the phone's browser or app (YouTube, Maps, shops) */
     @JavascriptInterface
     public boolean openUrl(String tok, String url) {
         if (!ok(tok) || url == null) { return false; }
@@ -670,8 +677,8 @@ final class Bridge {
         } catch (Exception e) { return false; }
     }
 
-    /* build 514: fetch any public https resource (text or picture) through Android itself when the page's own fetch fails;
-       follows up to 4 https redirects, max 8 MB, returns the bytes as base64 and the content type */
+    /* fetch any public https resource (text or picture) through Android itself when the page's own fetch fails;
+ follows up to 4 https redirects, max 8 MB, returns the bytes as base64 and the content type */
     @JavascriptInterface
     public void httpB64(String tok, final String url, final String cb) {
         if (!ok(tok)) { return; }
@@ -779,11 +786,11 @@ final class Bridge {
         return a == null ? "" : a.takeNotif();
     }
 
-    /* build 538: Life & Business and Kids modes switch off every trading notification, also when the app is closed */
+    /* Life & Business and Kids modes switch off every trading notification, also when the app is closed */
     @JavascriptInterface
     public void tradeNotifOff(String tok, boolean off) { if (ok(tok)) { ctx.getSharedPreferences("mw_mode538", Context.MODE_PRIVATE).edit().putBoolean("tradeOff", off).apply(); } }
 
-    /* build 538: calendar events and reminders ring at the exact minute even when the app is closed */
+    /* calendar events and reminders ring at the exact minute even when the app is closed */
     @JavascriptInterface
     public void alarmSet(String tok, String json) { if (ok(tok)) { RemAlarm.save(ctx, json); } }
 
@@ -825,7 +832,7 @@ final class Bridge {
         try { return writeDownload(name, mime, android.util.Base64.decode(b64, android.util.Base64.DEFAULT)); } catch (Exception e) { return false; }
     }
 
-    /* build 535: the owner can choose where the MintooSuite folder lives (internal storage or SD card) with Android's own folder picker */
+    /* the owner can choose where the MintooSuite folder lives (internal storage or SD card) with Android's own folder picker */
     @JavascriptInterface
     public boolean pickFolder(String tok) {
         if (!ok(tok)) { return false; }
@@ -906,7 +913,7 @@ final class Bridge {
         } catch (Exception ignored) { }
     }
 
-    /* ----- build 528: share a picture card (gold rate, signal, deal, prayer times, hadith) with text to WhatsApp or any app ----- */
+    /* ----- share a picture card (gold rate, signal, deal, prayer times, hadith) with text to WhatsApp or any app ----- */
     @JavascriptInterface
     public boolean shareImage(String tok, String name, String b64, String text) {
         if (!ok(tok)) { return false; }
@@ -989,7 +996,7 @@ final class Bridge {
         final boolean[] yes = { false };
         final android.app.AlertDialog[] dlg = { null };
         if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) { return false; } /* never block the UI thread */
-        final boolean wasFg678 = WebHolder.isFg(); WebHolder.fg(false); /* final review: the page waits for this answer, so the freeze watchdog must not rebuild it meanwhile */
+        final boolean wasFg678 = WebHolder.isFg(); WebHolder.fg(false); /* the page waits for this answer, so the freeze watchdog must not rebuild it meanwhile */
         a.runOnUiThread(new Runnable() { @Override public void run() {
             try {
                 dlg[0] = new android.app.AlertDialog.Builder(a).setTitle(title).setMessage(msg).setCancelable(true)

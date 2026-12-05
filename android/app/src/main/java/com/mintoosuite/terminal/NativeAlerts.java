@@ -23,8 +23,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /* Native background alerts. Runs inside BotService on its own thread, so alerts keep working even if the web page is asleep.
-   One light request every 30 s (all Binance futures prices, weight 2). It measures the rise over 5 and 15 minutes itself.
-   It never alerts for a coin the web part already alerted in the last 10 minutes, and the web part skips coins this part alerted. */
+ One light request every 30 s (all Binance futures prices, weight 2). It measures the rise over 5 and 15 minutes itself.
+ It never alerts for a coin the web part already alerted in the last 10 minutes, and the web part skips coins this part alerted. */
 final class NativeAlerts {
     private static HandlerThread th;
     private static volatile Handler h;
@@ -98,8 +98,8 @@ final class NativeAlerts {
         return (p / ref - 1) * 100;
     }
 
-    /* build 545: every exchange, pumps AND dumps, 1 / 3 / 5-minute moves (much earlier than the old 5 / 15-minute check).
-       Settings from the Alert centre (PumpAlert prefs). Volume filter keeps out thin coins. */
+    /* every exchange, pumps AND dumps, 1 / 3 / 5-minute moves (much earlier than the old 5 / 15-minute check).
+ Settings from the Alert centre (PumpAlert prefs). Volume filter keeps out thin coins. */
     private static final HashMap<String, Long> FIRED = new HashMap<>();
     private static final HashMap<String, Integer> FTIER = new HashMap<>();
     private static final HashMap<String, Double> FPX = new HashMap<>();
@@ -119,22 +119,22 @@ final class NativeAlerts {
             if (w[0] >= w[1]) { int tt = w[0] >= w[1] * 2 ? 2 : 1; if (tt > tier) { tier = tt; up = true; mv = Math.abs(w[0]); why = "+" + String.format(java.util.Locale.US, "%.1f", w[0]) + "% in " + (int) w[2] + " min"; } }
             else if (w[0] <= -w[1]) { int tt = w[0] <= -w[1] * 2 ? 2 : 1; if (tt > tier) { tier = tt; up = false; mv = Math.abs(w[0]); why = String.format(java.util.Locale.US, "%.1f", w[0]) + "% in " + (int) w[2] + " min"; } }
         }
-        /* 550 owner: alerts came late / against the move. Keep only fresh moves: the 3-minute move must agree with the
-           direction, the last minute must still be going that way, and a move already far stretched (5-min move over
-           3x its trigger) is called exhausted and skipped. */
+        /* alerts came late / against the move. Keep only fresh moves: the 3-minute move must agree with the
+ direction, the last minute must still be going that way, and a move already far stretched (5-min move over
+ 3x its trigger) is called exhausted and skipped. */
         if (tier > 0) {
             double sg = up ? 1 : -1;
             if (!Double.isNaN(d3) && d3 * sg < 0) { tier = 0; }
             if (!Double.isNaN(d1) && d1 * sg <= 0) { tier = 0; } /* 682 review: with the 'scanner OFF' rule (1-min threshold high) this demanded a huge last-minute jump, so real pumps like RENDER never alerted; now the last minute only has to still go the same way */
-            /* 579 owner: THE pumped +65% and no alert came: the 'too stretched' rule blocked the BIGGEST pumps. Removed; the late filter below (gave back over 40%) still stops alerts at the top. */
-            /* 556 owner (INTER came at the top): skip if the coin has already given back over 40% of its 3-minute move */
+            /* THE pumped +65% and no alert came: the 'too stretched' rule blocked the BIGGEST pumps. Removed; the late filter below (gave back over 40%) still stops alerts at the top. */
+            /* skip if the coin has already given back over 40% of its 3-minute move */
             double mx = 0, mn = Double.MAX_VALUE; for (double[] q : r) { if (now - q[0] <= 180000L) { mx = Math.max(mx, q[1]); mn = Math.min(mn, q[1]); } }
             if (mx > mn && mn > 0) { double back = up ? (mx - p) / (mx - mn) : (p - mn) / (mx - mn); if (back > 0.4) { tier = 0; } }
         }
         if (tier == 0) { if (!Double.isNaN(d1) && Math.abs(d1) < t1 / 3) { PumpAlert.moveOver(k); } return; }
         if (up && !ps.getBoolean("pump", true)) { return; } if (!up && !ps.getBoolean("dump", true)) { return; }
         String fk = k + (up ? "+" : "-"); Long ft = FIRED.get(fk); Integer fti = FTIER.get(fk);
-        /* 554 owner: a coin that keeps pumping / dumping alerts again once it has moved one more trigger step beyond the last alert (at most every 2 min) */
+        /* a coin that keeps pumping / dumping alerts again once it has moved one more trigger step beyond the last alert (at most every 2 min) */
         Double lp = FPX.get(fk); boolean further = lp != null && lp > 0 && (up ? (p / lp - 1) * 100 >= t1 : (1 - p / lp) * 100 >= t1) && ft != null && now - ft >= 2 * 60000L;
         if (ft != null && now - ft < 15 * 60000L && (fti == null || tier <= fti) && !further) { return; }
         FIRED.put(fk, now); FTIER.put(fk, tier); FPX.put(fk, p);
@@ -170,7 +170,7 @@ final class NativeAlerts {
     static String trim(double p) { return p >= 1 ? String.format(java.util.Locale.US, "%.4f", p) : String.format(java.util.Locale.US, "%.6f", p); }
 
     private static boolean post(Context c, String base, String title, String body) {
-        if (c.getSharedPreferences("mw_mode538", Context.MODE_PRIVATE).getBoolean("tradeOff", false)) { return false; } /* build 538: mode without trading */
+        if (c.getSharedPreferences("mw_mode538", Context.MODE_PRIVATE).getBoolean("tradeOff", false)) { return false; } /* mode without trading */
         if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) { return false; }
         MainActivity.alertChannel(c);
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);

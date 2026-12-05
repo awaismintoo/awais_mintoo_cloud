@@ -10,7 +10,7 @@ import android.content.SharedPreferences;
 import android.os.Build;
 import android.widget.RemoteViews;
 
-/* build 494: "My city" home-screen widget. Shows three lines the app saved: area weather, today's date with Hijri and holiday, and the next event. Tapping opens the app. It never trades and never reads keys. */
+/* "My city" home-screen widget. Shows three lines the app saved: area weather, today's date with Hijri and holiday, and the next event. Tapping opens the app. It never trades and never reads keys. */
 public class LifeWidget extends AppWidgetProvider {
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {

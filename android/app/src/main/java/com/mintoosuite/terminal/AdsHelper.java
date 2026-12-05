@@ -13,8 +13,8 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 
 /* Banner ads (Google AdMob), written with reflection so the app always compiles and simply shows no ads if the library is missing.
-   Shown only where the web page allows it (never on trading, wallet or chart screens). EEA/UK consent uses Google's UMP form.
-   Ad ids come from android/ads.properties. */
+ Shown only where the web page allows it (never on trading, wallet or chart screens). EEA/UK consent uses Google's UMP form.
+ Ad ids come from android/ads.properties. */
 final class AdsHelper {
     private static View banner;
     private static boolean started = false, want = false, ready = false;

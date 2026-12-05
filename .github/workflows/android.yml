@@ -2,11 +2,6 @@ name: Build signed Android app
 
 on:
   workflow_dispatch:
-    inputs:
-      channel:
-        description: 'beta (separate test app) or stable'
-        required: false
-        default: 'stable'
 
 permissions:
   contents: write
@@ -82,7 +77,6 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           VERSION_CODE: ${{ github.run_number }}
-          MW_CHANNEL: ${{ inputs.channel || 'stable' }}
         run: |
           gradle -p android assembleFullRelease assemblePlayRelease bundlePlayRelease --no-daemon
           cp android/app/build/outputs/apk/full/release/app-full-release.apk android/app/build/outputs/app-release.apk
@@ -105,9 +99,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          CH="${{ inputs.channel || 'stable' }}"
-          if [ "$CH" = "beta" ]; then
-            gh release create "beta-${{ github.run_number }}" android/app/build/outputs/app-release.apk --repo "${{ github.repository }}" --title "MintooSuite Beta ${{ github.run_number }}" --notes "Beta: a separate test app (MintooSuite Beta) that installs next to MintooSuite. Tested by the quality gate." --prerelease
-          else
-            gh release create "build-${{ github.run_number }}" android/app/build/outputs/app-release.apk android/app/build/outputs/app-release.aab android/app/build/outputs/app-play-release.apk --repo "${{ github.repository }}" --title "MintooSuite build ${{ github.run_number }}" --notes "app-release.apk = full app with VPN (install on your phone). app-release.aab = Google Play version without VPN (upload to Play). app-play-release.apk = the Play version to test." --latest
-          fi
+          gh release create "build-${{ github.run_number }}" android/app/build/outputs/app-release.apk android/app/build/outputs/app-release.aab android/app/build/outputs/app-play-release.apk --repo "${{ github.repository }}" --title "MintooSuite build ${{ github.run_number }}" --notes "app-release.apk = full app with VPN (install on your phone). app-release.aab = Google Play version without VPN (upload to Play). app-play-release.apk = the Play version to test." --latest

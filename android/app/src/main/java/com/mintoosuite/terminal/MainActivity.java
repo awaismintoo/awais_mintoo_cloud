@@ -25,7 +25,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-/* mw-v108: the screen. The WebView itself lives in WebHolder so the background service can keep it running. */
+/* the screen. The WebView itself lives in WebHolder so the background service can keep it running. */
 public class MainActivity extends AppCompatActivity {
     static MainActivity cur;
     static final String CHANNEL = "mintoo_alerts";
@@ -48,24 +48,24 @@ public class MainActivity extends AppCompatActivity {
         cur = this;
         night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        try { getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT); getWindow().setNavigationBarColor(android.graphics.Color.TRANSPARENT); if (android.os.Build.VERSION.SDK_INT >= 29) { getWindow().setStatusBarContrastEnforced(false); getWindow().setNavigationBarContrastEnforced(false); } if (android.os.Build.VERSION.SDK_INT >= 28) { getWindow().getAttributes().layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES; } } catch (Throwable ignored) { } /* 630 owner: the grey band at the top stayed: status bar now fully transparent, the app draws under it */
+        try { getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT); getWindow().setNavigationBarColor(android.graphics.Color.TRANSPARENT); if (android.os.Build.VERSION.SDK_INT >= 29) { getWindow().setStatusBarContrastEnforced(false); getWindow().setNavigationBarContrastEnforced(false); } if (android.os.Build.VERSION.SDK_INT >= 28) { getWindow().getAttributes().layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES; } } catch (Throwable ignored) { } /* the grey band at the top stayed: status bar now fully transparent, the app draws under it */
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(!night);
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightNavigationBars(!night);
 
         root = new FrameLayout(this);
-        root.setBackgroundColor(night ? 0xFF000000 : 0xFFF4F6FB); /* 659 owner: strip under the bottom bar = exact page colour, fully merged */
+        root.setBackgroundColor(night ? 0xFF000000 : 0xFFF4F6FB); /* strip under the bottom bar = exact page colour, fully merged */
         setContentView(root);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
-            v.setPadding(bars.left, 0, bars.right, Math.max(bars.bottom, ime.bottom)); /* 629 owner: app now runs edge to edge under the status bar like Binance; the page pads its own header */
+            v.setPadding(bars.left, 0, bars.right, Math.max(bars.bottom, ime.bottom)); /* app now runs edge to edge under the status bar like Binance; the page pads its own header */
             sat629 = Math.round(bars.top / getResources().getDisplayMetrics().density);
             try { if (WebHolder.alive()) { WebHolder.get(MainActivity.this).evaluateJavascript("document.documentElement.style.setProperty('--sat','" + sat629 + "px');window.__sat629=" + sat629 + ";", null); } } catch (Throwable ignored) { }
             return WindowInsetsCompat.CONSUMED;
         });
         createChannel();
         WebHolder.attach(this, root);
-        /* build 502: a fresh open (not a return from another app, not a restore after Android freed memory) starts on Home */
+        /* a fresh open (not a return from another app, not a restore after Android freed memory) starts on Home */
         if (state == null) { try { WebView fw = WebHolder.get(this); fw.evaluateJavascript("window.__mwFresh&&window.__mwFresh()", null); } catch (Throwable ignored) { } }
         grabNotif(getIntent());
         try { AdsHelper.start(this, root); } catch (Throwable ignored) { }
@@ -123,10 +123,10 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         WebHolder.fg(true);
         AdsHelper.resume();
-        try { PumpAlert.stopRing(); } catch (Throwable ignored) { } /* 626 owner: beep kept ringing after he opened the app */
+        try { PumpAlert.stopRing(); } catch (Throwable ignored) { } /* beep kept ringing after he opened the app */
     }
 
-    /* build 381: a tapped notification carries its title and text; the page asks for them and opens that coin's chart */
+    /* a tapped notification carries its title and text; the page asks for them and opens that coin's chart */
     static int sat629 = 24;
     private String notifJson;
 
@@ -138,7 +138,7 @@ public class MainActivity extends AppCompatActivity {
             org.json.JSONObject o = new org.json.JSONObject();
             o.put("t", t == null ? "" : t);
             o.put("b", b == null ? "" : b);
-            String k = in.getStringExtra("mw_k"); if (k != null) { o.put("k", k); in.removeExtra("mw_k"); } /* 625: the exact exchange and coin of a pump / dump alert (names like "O" were too short to find in the text) */
+            String k = in.getStringExtra("mw_k"); if (k != null) { o.put("k", k); in.removeExtra("mw_k"); } /*the exact exchange and coin of a pump / dump alert (names like "O" were too short to find in the text) */
             notifJson = o.toString();
             try { PumpAlert.stopRing(); } catch (Throwable ignored) { }
             in.removeExtra("mw_t");

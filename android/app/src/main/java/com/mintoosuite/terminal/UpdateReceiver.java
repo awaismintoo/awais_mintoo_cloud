@@ -6,9 +6,9 @@ import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
 
-/* 693 owner: the installer's "stop" did nothing (Android ignores those commands from Termux), so the app kept running and the update hung.
-   The installer now sends this one signal: the app remembers what was running, shuts down cleanly, and after the update
-   BootReceiver brings back exactly what was running (bots, or pump / dump alerts only). It only stops things; it reads and changes nothing else. */
+/* the installer's "stop" did nothing (Android ignores those commands from Termux), so the app kept running and the update hung.
+ The installer now sends this one signal: the app remembers what was running, shuts down cleanly, and after the update
+ BootReceiver brings back exactly what was running (bots, or pump / dump alerts only). It only stops things; it reads and changes nothing else. */
 public class UpdateReceiver extends BroadcastReceiver {
     static final String PREP = "com.mintoosuite.terminal.PREPARE_UPDATE";
     @Override

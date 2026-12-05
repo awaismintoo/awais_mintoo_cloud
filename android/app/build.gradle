@@ -11,16 +11,12 @@ android {
         minSdk 24
         targetSdk 36
         versionCode (System.getenv('VERSION_CODE') ? System.getenv('VERSION_CODE').toInteger() : 1)
-        versionName '10.8'
+        versionName '1.0.1'
         def adProps = new Properties()
         def adFile = rootProject.file('ads.properties')
         if (adFile.exists()) { adFile.withInputStream { adProps.load(it) } }
         manifestPlaceholders = [admobAppId: adProps.getProperty('ADMOB_APP_ID', 'ca-app-pub-3940256099547665~3347511713')]
         resValue 'string', 'admob_banner_id', adProps.getProperty('ADMOB_BANNER_ID', 'ca-app-pub-3940256099547665/6300978111')
-        /* Beta channel: a separate test app ("MintooSuite Beta") that installs next to the stable app */
-        def beta = System.getenv('MW_CHANNEL') == 'beta'
-        if (beta) { applicationIdSuffix '.beta'; versionNameSuffix '-beta' }
-        manifestPlaceholders.put('appLabel', beta ? 'MintooSuite Beta' : 'MintooSuite')
     }
 
     signingConfigs {

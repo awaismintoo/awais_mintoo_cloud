@@ -17,10 +17,10 @@ import android.os.Build;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/* build 538: calendar events and reminders ring at the exact minute even when MintooSuite is closed.
-   The app sends the next ring times (list of {id, at, t, b, tone}); this class keeps one exact alarm for the earliest,
-   shows the notice with the chosen tone (each tone is its own Android channel, so the user can also change it in phone settings),
-   offers "Snooze 10 min" and "Done", and sets itself again after a phone restart (BootReceiver). */
+/* calendar events and reminders ring at the exact minute even when MintooSuite is closed.
+ The app sends the next ring times (list of {id, at, t, b, tone}); this class keeps one exact alarm for the earliest,
+ shows the notice with the chosen tone (each tone is its own Android channel, so the user can also change it in phone settings),
+ offers "Snooze 10 min" and "Done", and sets itself again after a phone restart (BootReceiver). */
 public class RemAlarm extends BroadcastReceiver {
     static final String P = "mw_alarm538", FIRE = "com.mintoosuite.terminal.REM_FIRE", SNOOZE = "com.mintoosuite.terminal.REM_SNOOZE", DONE = "com.mintoosuite.terminal.REM_DONE";
 

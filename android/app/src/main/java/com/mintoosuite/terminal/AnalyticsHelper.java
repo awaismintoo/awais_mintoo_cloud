@@ -4,7 +4,7 @@ import android.content.Context;
 import android.os.Bundle;
 
 /* Optional usage statistics (Firebase Analytics), written with reflection so the app always compiles and
-   does nothing if the library or google-services.json is missing. Off until the user switches it on. */
+ does nothing if the library or google-services.json is missing. Off until the user switches it on. */
 final class AnalyticsHelper {
     private AnalyticsHelper() { }
 

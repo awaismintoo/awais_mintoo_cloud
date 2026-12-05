@@ -9,8 +9,8 @@ import android.content.SharedPreferences;
 import android.os.Build;
 import android.widget.RemoteViews;
 
-/* build 525: shared drawing for the 🕋 Qibla and 📍 Location & altitude home-screen widgets.
-   The app saves three short lines (worked out on the phone, no internet needed); tapping opens the live compass window. */
+/* shared drawing for the 🕋 Qibla and 📍 Location & altitude home-screen widgets.
+ The app saves three short lines (worked out on the phone, no internet needed); tapping opens the live compass window. */
 final class ToolWidget {
     private ToolWidget() { }
 
@@ -23,9 +23,9 @@ final class ToolWidget {
         if ("remind".equals(which)) { return RemindWidget.class; }
         return QiblaWidget.class;
     }
-    /* build 535: title, first line before the app has saved anything, and the window a tap opens */
+    /* title, first line before the app has saved anything, and the window a tap opens */
     static String title(String w) { return "place".equals(w) ? "📍 My location & altitude" : "gold".equals(w) ? "🥇 Gold, dollar & Bitcoin" : "bot".equals(w) ? "🤖 MSAATB · Command centre" : "remind".equals(w) ? "⏰ Bills & reminders" : "🕋 Qibla"; }
-    /* build 544: colour card per widget and three action buttons (label, window to open) */
+    /* colour card per widget and three action buttons (label, window to open) */
     static int bg(String w) { return "bot".equals(w) ? R.drawable.mw_wbg_bot : "gold".equals(w) ? R.drawable.mw_wbg_gold : "remind".equals(w) ? R.drawable.mw_wbg_remind : "place".equals(w) ? R.drawable.mw_wbg_place : R.drawable.mw_wbg_qibla; }
     static String[][] acts(String w) {
         if ("bot".equals(w)) { return new String[][] { { "📊 Centre", "__open__autobot" }, { "📈 Trades", "__open__abpos" }, { "⛔ Kill switch", "__open__abkill" } }; }

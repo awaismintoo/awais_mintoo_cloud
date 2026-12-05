@@ -5,9 +5,9 @@ import android.content.SharedPreferences;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 
-/* Crash reports (build 365). 1) Always: if the app stops unexpectedly, a short technical note (no keys, balances or personal data) is kept ON THE PHONE
-   so the user can look at it or send it. 2) Only if the user agrees AND the Firebase Crashlytics part is in the build: the same note is sent to the developer.
-   Crashlytics is reached with reflection, so the app compiles and runs without it. */
+/* Crash reports (). 1) Always: if the app stops unexpectedly, a short technical note (no keys, balances or personal data) is kept ON THE PHONE
+ so the user can look at it or send it. 2) Only if the user agrees AND the Firebase Crashlytics part is in the build: the same note is sent to the developer.
+ Crashlytics is reached with reflection, so the app compiles and runs without it. */
 final class CrashHelper {
     private CrashHelper() { }
     private static boolean on = false;
