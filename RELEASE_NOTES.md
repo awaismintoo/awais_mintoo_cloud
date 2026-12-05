@@ -1,3 +1,12 @@
+# MintooSuite 1.1.5
+
+## Fixed
+- Lock-screen card: with the standard alerts the app always told the Android part that "Full-screen alarm" was off, so the big card never showed. It now sends your setting.
+- Alert centre: notification rows keep one height (they flickered between two sizes on every redraw).
+
+## New
+- On-demand report for Termux: bash ~/mw_report.sh writes one zip in Downloads to attach in the chat. The app writes nothing unless you run it. No keys or secrets.
+
 # MintooSuite 1.1.4
 
 ## Fixed

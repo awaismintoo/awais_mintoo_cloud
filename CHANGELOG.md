@@ -6,6 +6,14 @@ Internal build numbers are listed for reference.
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.5] - 2026-12-06
+
+### Fixed
+- zz_alert545 push(): scanner-off branch sent full:false; now the user's setting. .nt-c fixed height in alert centre. Build 705.
+
+### Added
+- mw_export intent + window.__mwExport + mw_report.sh; installer keeps its log.
+
 ## [1.1.4] - 2026-12-06
 
 ### Fixed
