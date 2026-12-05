@@ -6,6 +6,17 @@ Internal build numbers are listed for reference.
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.0.4] - 2026-12-05
+
+### Fixed
+- Floating overlay box over other apps is off by default (Settings switch added). Build 699.
+
+### Added
+- Baba ideas display setting (off / in app / quiet notification); Pop-up notifications switch; quiet notification channel (Android).
+
+### Changed
+- Real exchanges selection is the single source for all MSAATB real orders; exchange chips in MSAATB replaced by a link.
+
 ## [1.0.3] - 2026-12-05
 
 ### Fixed

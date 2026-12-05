@@ -21,6 +21,7 @@ public class Overlay {
 
     static void show(final Context c, final String title, final String body) {
         try {
+            if (!c.getSharedPreferences("mw_pop", Context.MODE_PRIVATE).getBoolean("ovl", false)) { return; } /* off unless switched on in Settings › Alerts (Floating box over other apps) */
             if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(c)) { return; }
             if (MainActivity.cur != null) { return; }
             H.post(new Runnable() {

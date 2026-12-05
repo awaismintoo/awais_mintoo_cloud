@@ -795,28 +795,41 @@ final class Bridge {
     public void alarmSet(String tok, String json) { if (ok(tok)) { RemAlarm.save(ctx, json); } }
 
     @JavascriptInterface
-    public void notify(String tok, String title, String body) {
+    public void notify(String tok, String title, String body) { post(tok, title, body, false); }
+
+    /* same as notify, but quiet: goes to the notification shade only (no banner dropping down, no sound, no floating box) */
+    @JavascriptInterface
+    public void notifyQuiet(String tok, String title, String body) { post(tok, title, body, true); }
+
+    /* Settings › Alerts: floating box over other apps (off by default) */
+    @JavascriptInterface
+    public void popSet(String tok, boolean ovl) { if (ok(tok)) { ctx.getSharedPreferences("mw_pop", Context.MODE_PRIVATE).edit().putBoolean("ovl", ovl).apply(); } }
+
+    static final String QCH = "mw_quiet_alerts";
+
+    private void post(String tok, String title, String body, boolean quiet) {
         if (!ok(tok)) { return; }
         if (title != null && title.length() > 80) { title = title.substring(0, 80); }
         if (body != null && body.length() > 300) { body = body.substring(0, 300); }
         if (Build.VERSION.SDK_INT >= 33 && ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) { return; }
         try { NativeAlerts.jsNotified(ctx, title); } catch (Exception ignored) { }
         MainActivity.alertChannel(ctx);
+        if (quiet && Build.VERSION.SDK_INT >= 26) { try { NotificationManager qm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE); if (qm.getNotificationChannel(QCH) == null) { android.app.NotificationChannel q = new android.app.NotificationChannel(QCH, "Quiet messages (Baba ideas, bot news)", NotificationManager.IMPORTANCE_LOW); q.setSound(null, null); q.enableVibration(false); qm.createNotificationChannel(q); } } catch (Exception ignored) { } }
         Intent open = new Intent(ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
         final int slot = nid++ % 50;
         open.putExtra("mw_t", title == null ? "" : title).putExtra("mw_b", body == null ? "" : body);
         PendingIntent pi = PendingIntent.getActivity(ctx, 100 + slot, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, MainActivity.CHANNEL)
+        NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, quiet ? QCH : MainActivity.CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle(title == null ? "MintooSuite" : title)
                 .setContentText(body == null ? "" : body)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(body == null ? "" : body))
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setPriority(quiet ? NotificationCompat.PRIORITY_LOW : NotificationCompat.PRIORITY_HIGH).setSilent(quiet)
                 .setAutoCancel(true).setGroup("mw_alerts")
                 .setShowWhen(true).setWhen(System.currentTimeMillis()).setTimeoutAfter(60L * 60L * 1000L)
                 .setContentIntent(pi);
         ((NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE)).notify(100 + slot, b.build());
-        try { Overlay.show(ctx, title, body); } catch (Exception ignored) { }
+        if (!quiet) { try { Overlay.show(ctx, title, body); } catch (Exception ignored) { } }
     }
 
     /* BJ2: save a document or picture into Downloads/MintooSuite and share text (no storage permission needed on Android 10+) */

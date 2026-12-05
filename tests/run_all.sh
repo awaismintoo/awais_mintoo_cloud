@@ -17,5 +17,6 @@ check sweep525  'ERRS 0 \[\]$'
 check one683t   'trades opened: 1 ERR \[\]$'
 check chs681b   'trade box True ERR \[\]$'
 check texch     'exchanges traded: mexc\+bitget ERR \[\]$'
+check tpop704   'pop704: ok ERR \[\]$'
 echo "" >> "$REPORT"; [ $FAIL = 0 ] && echo "All checks passed." >> "$REPORT" || echo "Some checks FAILED: the app must not be released." >> "$REPORT"
 exit $FAIL

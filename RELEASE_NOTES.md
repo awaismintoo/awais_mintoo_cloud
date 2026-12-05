@@ -1,3 +1,17 @@
+# MintooSuite 1.0.4
+
+MintooSuite, developed by Muhammad Awais in collaboration with Claude by Anthropic.
+
+## Fixed
+- The dark message box no longer appears over other apps. It is now off by default; switch it on in Settings › Alerts, notifications & sounds › Floating box over other apps.
+
+## New
+- Baba ideas (10m + 15m agree): Off, In the app only (default) or Quiet notification.
+- Pop-up notifications switch: on = messages drop down from the top; off = they wait quietly in the notification shade. Pump & dump alerts are never affected.
+- Menu › Real exchanges is now the single switch for real money. MSAATB places real orders only on ticked exchanges, for every trade type; otherwise the order is skipped, kept on paper, and the reason is shown. The separate exchange chips inside MSAATB became a read-only line that opens Real exchanges.
+
+---
+
 # MintooSuite 1.0.3
 
 MintooSuite, developed by Muhammad Awais in collaboration with Claude by Anthropic.
