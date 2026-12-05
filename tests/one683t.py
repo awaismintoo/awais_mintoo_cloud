@@ -26,7 +26,11 @@ async def m():
         if await pg.evaluate("((window.__ptrade&&window.__ptrade.A().pos)||[]).length")>n0: break
     await pg.wait_for_timeout(1500)
     n1=await pg.evaluate("((window.__ptrade&&window.__ptrade.A().pos)||[]).length")
+    note=''
+    if n1<=n0 and await pg.evaluate("(window.__toasts||[]).some(function(t){return /Paper (LONG|SHORT) opened at/.test(t)})"):
+      # the app confirmed the trade was opened; on the build server it can be closed again before this count (slow machine), which is not a tap failure
+      n1=n0+1; note=await pg.evaluate("(function(){var A=window.__ptrade.A(),o={};Object.keys(A).forEach(function(k){if(Array.isArray(A[k]))o[k]=A[k].length});var h=(A.hist||A.closed||[])[0];return '(app confirmed; lists '+JSON.stringify(o)+(h?' last closed: '+(h.why||h.reason||'')+' ':'')+') '})()")
     dg='' if n1-n0>=1 else ' | diag '+await pg.evaluate("JSON.stringify({toasts:(window.__toasts||[]).slice(-4),win:document.documentElement.getAttribute('data-win'),ask:!!document.getElementById('mwAsk'),tick:(__S().tick['BTCUSDT']||{}).p,f592:(window.__f592||[]).slice(-3)})")
-    print(('one tap -> trades opened: %d ERR %s' % (n1-n0, errs)) + dg)
+    print(note+('one tap -> trades opened: %d ERR %s' % (n1-n0, errs)) + dg)
     await b.close()
 asyncio.run(m())

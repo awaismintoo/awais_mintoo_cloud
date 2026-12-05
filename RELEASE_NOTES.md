@@ -1,3 +1,7 @@
+# MintooSuite 1.1.3
+
+Build server fix: the one-tap check counted only trades still open; on GitHub's slower machine the paper trade (confirmed opened) could already be closed again. It now also accepts the app's own confirmation and notes what happened.
+
 # MintooSuite 1.1.2
 
 Everything in 1.1, plus:

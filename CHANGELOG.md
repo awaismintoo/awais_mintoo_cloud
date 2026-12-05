@@ -6,6 +6,11 @@ Internal build numbers are listed for reference.
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.3] - 2026-12-06
+
+### Fixed
+- one683t accepts the app's 'Paper LONG/SHORT opened' confirmation (CI showed the trade opened, then not in the open list). Build 703.
+
 ## [1.1.2] - 2026-12-06
 
 ### Added
