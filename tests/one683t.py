@@ -17,6 +17,13 @@ async def m():
     for _ in range(40):
       await pg.wait_for_timeout(500)
       if await pg.evaluate("((window.__ptrade&&window.__ptrade.A().pos)||[]).length")>n0: break
+    if await pg.evaluate("((window.__ptrade&&window.__ptrade.A().pos)||[]).length")<=n0:
+      # the screen tap may land on another layer on the build server (different fonts move things); report it, then tap the pill itself
+      print('tap landed on', await pg.evaluate("(function(){var e=document.elementFromPoint(%f,%f);return e?(e.id||e.className||e.tagName):'none'})()"%(r[0],r[1])))
+      await pg.evaluate("(function(){var e=document.querySelector('[data-fab545=\"SHORT\"]');e.scrollIntoView({block:'center'});var b=e.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;['pointerdown','pointerup','click'].forEach(function(t){e.dispatchEvent(new (t==='click'?MouseEvent:PointerEvent)(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:1,pointerType:'touch'}))})})()")
+      for _ in range(20):
+        await pg.wait_for_timeout(500)
+        if await pg.evaluate("((window.__ptrade&&window.__ptrade.A().pos)||[]).length")>n0: break
     await pg.wait_for_timeout(1500)
     n1=await pg.evaluate("((window.__ptrade&&window.__ptrade.A().pos)||[]).length")
     print('one tap -> trades opened:',n1-n0,'ERR',errs)

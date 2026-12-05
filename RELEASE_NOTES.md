@@ -1,3 +1,28 @@
+# MintooSuite 1.1.1
+
+Everything in 1.1, plus: the build server's one-tap check no longer fails when a different font moves the screen (1.0.4 and 1.1 made no app because of it).
+
+## From 1.1
+
+MintooSuite, developed by Muhammad Awais in collaboration with Claude by Anthropic.
+
+## New
+- My capital (Menu › Real exchanges & My capital): Pump & dump pot ($200) and Planned trades pot ($100, shared by trend, grid and scalp), both editable; "Mine" amount MSAATB never uses (Money wall); risk per trade 1% / 2% (default) / 3%; leverage default 5×, adjusted per trade between your lowest (2×) and highest (10×) and lowered whenever liquidation would come before the stop; daily loss limit per pot (6%); profits compound inside each pot.
+- MSAATB overview: the MSAATB window starts with trading, bills and calendar from all your windows. It only reads; you act with one tap. Ask MSAATB AI "my day" or "what is due".
+- "All MSAATB (paper)" line adds planned and pump & dump results.
+
+## Fixed
+- Pro dark chart: the chart itself is now drawn dark (the old colour filter did nothing on some phones).
+- The two MSAATB score cards are labelled: "Planned trades" and "Pump & dump".
+
+## Changed (MSAATB planned trades review)
+- Winners run longer: the early exit starts only after +2R and reads 3-minute candles.
+- Coins whose 1-minute candle was bigger than the stop are skipped (gap risk); trades follow the 12-hour trend only.
+- Real money goes only to a strategy whose own last 30 paper trades reached profit factor 1.3.
+- Real orders size for slippage (pump trades 1.6×, others 1.15×), so actual losses stay near the chosen risk.
+
+---
+
 # MintooSuite 1.0.4
 
 MintooSuite, developed by Muhammad Awais in collaboration with Claude by Anthropic.

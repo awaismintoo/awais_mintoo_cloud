@@ -6,6 +6,22 @@ Internal build numbers are listed for reference.
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.1] - 2026-12-06
+
+### Fixed
+- Gate one-tap check: reports what the tap hit and taps the button itself if another layer was on top on the build server (1.0.4/1.1 APK builds stopped there). Build 701.
+
+## [1.1] - 2026-12-05
+
+### Added
+- My capital pots, Money wall, risk and leverage rules, daily loss limit per pot; MSAATB overview of all windows; combined MSAATB result line. Build 700.
+
+### Fixed
+- Pro dark chart drawn by the chart (no CSS filter); score cards labelled.
+
+### Changed
+- Planned trades: later trend exit, gap-risk and 12-hour trend filters, per-strategy real-money gate, slippage-aware real sizing.
+
 ## [1.0.4] - 2026-12-05
 
 ### Fixed

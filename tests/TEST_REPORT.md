@@ -12,5 +12,7 @@
 | one683t | PASS | one tap -> trades opened: 1 ERR [] |
 | chs681b | PASS | trade box True ERR [] |
 | texch | PASS | exchanges traded: mexc+bitget ERR [] |
+| tpop704 | PASS | pop704: ok ERR [] |
+| tcap11 | FAIL | cap11: BAD ERR [] |
 
-All checks passed.
+Some checks FAILED: the app must not be released.
