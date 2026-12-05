@@ -4,13 +4,20 @@ INIT0=open(__import__('os').path.join(__import__('os').path.dirname(__import__('
 async def m():
   async with async_playwright() as p:
     b=await p.chromium.launch();pg=await b.new_page(viewport={'width':400,'height':860},has_touch=True,is_mobile=True)
+    import os
+    if os.environ.get('SLOW'):
+      cdp=await pg.context.new_cdp_session(pg);await cdp.send('Emulation.setCPUThrottlingRate',{'rate':int(os.environ['SLOW'])})
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:150]))
     await pg.route('http*://**',lambda r: r.abort())
-    await pg.add_init_script(INIT0+";localStorage.setItem('mw_wtour','done')");await pg.goto('file://'+sys.argv[1]);await pg.wait_for_timeout(6000)
-    await pg.click('text=All in one');await pg.wait_for_timeout(1000)
-    await pg.evaluate("__S().tick['BTCUSDT']={p:50000,chg:1}");await pg.evaluate("window.__openChart625('BTCUSDT','bn')");await pg.wait_for_timeout(3000)
+    await pg.add_init_script(INIT0+";localStorage.setItem('mw_wtour','done')");await pg.goto('file://'+sys.argv[1]);await pg.wait_for_timeout(6000 if not __import__('os').environ.get('SLOW') else 15000)
+    await pg.click('text=All in one',timeout=120000);await pg.wait_for_timeout(1000)
+    await pg.evaluate("__S().tick['BTCUSDT']={p:50000,chg:1}");await pg.evaluate("window.__openChart625('BTCUSDT','bn')");await pg.wait_for_timeout(3000 if not __import__('os').environ.get('SLOW') else 8000)
     n0=await pg.evaluate("((window.__ptrade&&window.__ptrade.A().pos)||[]).length")
-    r=await pg.evaluate("(function(){var e=document.querySelector('[data-fab545=\"SHORT\"]');var b=e.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]})()");print('pill at',r);await pg.touchscreen.tap(r[0],r[1]);await pg.wait_for_timeout(6000)
+    r=await pg.evaluate("(function(){var e=document.querySelector('[data-fab545=\"SHORT\"]');var b=e.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]})()");print('pill at',r);await pg.touchscreen.tap(r[0],r[1])
+    for _ in range(40):
+      await pg.wait_for_timeout(500)
+      if await pg.evaluate("((window.__ptrade&&window.__ptrade.A().pos)||[]).length")>n0: break
+    await pg.wait_for_timeout(1500)
     n1=await pg.evaluate("((window.__ptrade&&window.__ptrade.A().pos)||[]).length")
     print('one tap -> trades opened:',n1-n0,'ERR',errs)
     await b.close()

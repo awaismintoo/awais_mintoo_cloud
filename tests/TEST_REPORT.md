@@ -11,5 +11,6 @@
 | sweep525 | PASS | ERRS 0 [] |
 | one683t | PASS | one tap -> trades opened: 1 ERR [] |
 | chs681b | PASS | trade box True ERR [] |
+| texch | PASS | exchanges traded: mexc+bitget ERR [] |
 
 All checks passed.

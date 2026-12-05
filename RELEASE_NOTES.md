@@ -1,3 +1,19 @@
+# MintooSuite 1.0.3
+
+MintooSuite, developed by Muhammad Awais in collaboration with Claude by Anthropic.
+
+## Fixed
+- MSAATB now trades pumps and dumps alerted by MEXC, Bitget, Bybit and OKX. Before, the 1-second confirmation read the price only from Binance, so coins alerted by other exchanges were always skipped ("move did not continue 1 s after the alert"). The confirmation and the trade management now read the price from the exchange that alerted (futures first, then spot).
+- Every MSAATB pump & dump trade shows its exchange.
+- Android app build: one automatic check waited a fixed 6 seconds and failed on GitHub's slower machines; it now waits until the trade appears (tested 4x slower).
+
+## Changed
+- Fast entries use a stop sized to the coin's recent volatility (1-minute ATR, between 0.6% and 2.5%) instead of a fixed 0.8%, with the same dollar risk per trade.
+- "Pump mode" is now called "Pump & dump mode".
+- New automatic check: a MEXC and a Bitget pump are entered, managed and closed with their own exchange's price.
+
+---
+
 # MintooSuite 1.0.2
 
 MintooSuite, developed by Muhammad Awais in collaboration with Claude by Anthropic.

@@ -6,6 +6,17 @@ Internal build numbers are listed for reference.
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.0.3] - 2026-12-05
+
+### Fixed
+- MSAATB pump & dump trades on MEXC, Bitget, Bybit and OKX (prices from the alerting exchange for confirmation and management).
+- Exchange shown on every pump & dump trade.
+- Quality gate: tap check waits for the trade instead of a fixed 6 s.
+
+### Changed
+- Volatility-based stop (1-minute ATR, 0.6%–2.5%) for fast entries, same dollar risk.
+- "Pump mode" renamed "Pump & dump mode".
+
 ## [1.0.2] - 2026-12-05
 
 ### Fixed
