@@ -1,3 +1,25 @@
+# MintooSuite 1.2
+
+## Fixed
+- ▲ L / ▼ S pills (Paper money, by hand): every tap opens one paper trade at once. The tap sound and the Kill count come with the tap; no trade form in between. Kill closes paper trades at once.
+- Wrong exit prices: when the Binance price was missing for a moment, a same-named coin on MEXC or Bitget was used (AZERO closed at 0.0212 against a 0.00184 entry, +$5,281). A jump of 30% or more must now be seen 3 times over 3 seconds before a paper trade uses it.
+- The chart no longer swaps a slow or non-Binance coin for BTC; it keeps your coin and tries again.
+- Binance IP ban: every Binance request (including the background scans) follows Binance's own request counter, slows down before the limit, and pauses completely while Binance asks it to wait.
+- The page no longer jumps up or down by itself. After the phone was locked, the app minimised or closed by Android, you come back to the same window and place.
+- Markets: the Binance, MEXC, Bitget, Bybit and OKX buttons now change the list, with that exchange's own price, change and volume.
+- Pump pop-ups: Dismiss and Open chart work on the first tap; no pop-up for the coin already on screen; Open chart centres the chart.
+- Phone Back goes back and leaves the trade box open (it has its own ✕).
+- Home always opens the home screen you chose.
+- Dragging the MSAATB avatar no longer opens its window.
+- Click sound plays on finger-up for every button.
+
+## Removed
+- The green PAPER pop-up and badge on top of windows (real-money mode keeps its red badge).
+- The "Take a short break" pop-up.
+
+## Changed
+- Every remaining "Baba" is now "MSAATB".
+
 # MintooSuite 1.1.6
 
 ## Fixed

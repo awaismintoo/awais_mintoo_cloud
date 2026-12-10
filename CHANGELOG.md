@@ -6,6 +6,21 @@ Internal build numbers are listed for reference.
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2] - 2026-12-11 (build 707)
+### Fixed
+- One-tap pills open one paper trade per tap at once; Kill closes paper trades at once.
+- Price check stops wrong exit prices from another exchange (AZERO).
+- Chart never swaps to BTC.
+- Binance request limiter (main thread and scan workers) against IP bans.
+- Scroll guard; same window and place after lock, minimise or restart.
+- Markets exchange buttons build each exchange's own list.
+- Pump pop-ups: first-tap Dismiss / Open chart; none for the coin on screen.
+- Back keeps the trade box; Home always opens your home screen; avatar drag no longer opens its window.
+### Removed
+- Green PAPER pop-up/badge; take-a-break pop-up.
+### Changed
+- Baba renamed MSAATB everywhere.
+
 ## [1.1.6] - 2026-12-06
 
 ### Fixed

@@ -21,5 +21,6 @@ check tpop704   'pop704: ok ERR \[\]$'
 check tcap11    'cap11: ok ERR \[\]$'
 check t114      't114: ok ERR \[\]$'
 check t115      't115: ok ERR \[\]$'
+check t12       't12: ok ERR \[\]$'
 echo "" >> "$REPORT"; [ $FAIL = 0 ] && echo "All checks passed." >> "$REPORT" || echo "Some checks FAILED: the app must not be released." >> "$REPORT"
 exit $FAIL

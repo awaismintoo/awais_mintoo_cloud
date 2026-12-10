@@ -12,18 +12,18 @@ async def m():
     await pg.goto('file://'+sys.argv[1]);await pg.wait_for_timeout(7000)
     R={}
     R['quiet']=await pg.evaluate("""(function(){var q=window.__mwQuiet704;if(!q)return 'MISSING';localStorage.removeItem('mw_alert545');
-      var a=[q('Baba idea: GOOGL/USDT LONG','x'),q('🚀 PUMPING BTC','x'),q('MSAATB opened LONG','x')];
+      var a=[q('MSAATB idea: GOOGL/USDT LONG','x'),q('🚀 PUMPING BTC','x'),q('MSAATB opened LONG','x')];
       var c=JSON.parse(localStorage.getItem('mw_alert545')||'{}');c.idea='quiet';c.pop=0;localStorage.setItem('mw_alert545',JSON.stringify(c));
-      a.push(q('Baba idea: X','y'),q('MSAATB closed','y'),q('DUMPING ETH','y'));c.idea='off';localStorage.setItem('mw_alert545',JSON.stringify(c));a.push(q('Baba pick: Z','y'));return JSON.stringify(a);})()""")
+      a.push(q('MSAATB idea: X','y'),q('MSAATB closed','y'),q('DUMPING ETH','y'));c.idea='off';localStorage.setItem('mw_alert545',JSON.stringify(c));a.push(q('MSAATB pick: Z','y'));return JSON.stringify(a);})()""")
     R['e2e0']=await pg.evaluate("""(function(){if(typeof sendPush!=='function')return 'no sendPush (minified)';var L=[];window.MintooNative={notify:function(t,a,b){L.push('N:'+a)},notifyQuiet:function(t,a,b){L.push('Q:'+a)}};
       var c=JSON.parse(localStorage.getItem('mw_alert545')||'{}');c.idea='app';c.pop=1;localStorage.setItem('mw_alert545',JSON.stringify(c));
-      sendPush('Baba idea: GOOGL/USDT LONG','b');sendPush('MSAATB trade opened','b');c.pop=0;c.idea='quiet';localStorage.setItem('mw_alert545',JSON.stringify(c));sendPush('MSAATB trade opened','b');sendPush('Baba idea: AAA','b');delete window.MintooNative;return JSON.stringify(L);})()""")
+      sendPush('MSAATB idea: GOOGL/USDT LONG','b');sendPush('MSAATB trade opened','b');c.pop=0;c.idea='quiet';localStorage.setItem('mw_alert545',JSON.stringify(c));sendPush('MSAATB trade opened','b');sendPush('MSAATB idea: AAA','b');delete window.MintooNative;return JSON.stringify(L);})()""")
     R['rx']=await pg.evaluate("""(function(){var w=window.__rxWhy704;if(!w)return 'MISSING';var o=[];localStorage.setItem('mw_rx630','{}');o.push(w({x:'mexc'}));localStorage.setItem('mw_rx630',JSON.stringify({binance:1,bitget:1}));o.push(w({x:'mexc'}),w({x:'bitget'}),w({}));return JSON.stringify(o);})()""")
     await pg.evaluate("localStorage.removeItem('mw_alert545');var a=document.createElement('span');a.setAttribute('data-act','win:allset');document.body.appendChild(a);a.click();a.remove();")
     await pg.wait_for_timeout(1500)
     await pg.evaluate("[].forEach.call(document.querySelectorAll('.acc689'),function(g){g.classList.add('open')})")
     await pg.wait_for_timeout(1500)
-    R['set']=await pg.evaluate("(function(){var t=document.body.textContent;return document.documentElement.getAttribute('data-win')+' '+['Floating box over other apps','Pop-up notifications','Baba ideas','In the app only'].map(function(s){return s+':'+(t.indexOf(s)>=0)}).join(' ')})()")
+    R['set']=await pg.evaluate("(function(){var t=document.body.textContent;return document.documentElement.getAttribute('data-win')+' '+['Floating box over other apps','Pop-up notifications','MSAATB ideas','In the app only'].map(function(s){return s+':'+(t.indexOf(s)>=0)}).join(' ')})()")
     ok=R['quiet']=='[2,0,0,1,1,0,2]' and R['rx'].count('ticked')==2 and R['rx'].endswith('"",""]') and 'false' not in R['set']
     print('quiet',R['quiet'],'rx',R['rx'].count('ticked'),'set',('ok' if 'false' not in R['set'] else R['set']))
     print('pop704:', 'ok' if ok else 'BAD', 'ERR', errs[:5])
