@@ -1,3 +1,11 @@
+# MintooSuite 1.2.1
+
+## Fixed
+- Search (Markets and Search markets) finds coins on MEXC, Bitget, Bybit and OKX as you type, and lists every exchange that has the coin (WARD, DGMA).
+- Markets: under each Binance coin, the price and % change of the same coin on MEXC, Bitget, Bybit and OKX.
+- Pump alerts follow the agreed rule (4% in 1 minute, 7% in 3 minutes or 10% in 5 minutes) and only while the move is still alive; slow 15-minute rises are no longer called pumps.
+- Floating buttons (zoom, B/S tags, avatar, trade-box button) and the live-trades box stay below the top bar, so they can always be grabbed again.
+
 # MintooSuite 1.2
 
 ## Fixed

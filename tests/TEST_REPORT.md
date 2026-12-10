@@ -12,7 +12,7 @@
 | one683t | PASS | one tap -> trades opened: 1 ERR [] |
 | chs681b | PASS | trade box True ERR [] |
 | texch | PASS | exchanges traded: mexc+bitget ERR [] |
-| tpop704 | PASS | pop704: ok ERR [] (re-run after the test text was updated for the Baba→MSAATB rename) |
+| tpop704 | PASS | pop704: ok ERR [] |
 | tcap11 | PASS | cap11: ok ERR [] |
 | t114 | PASS | t114: ok ERR [] |
 | t115 | PASS | t115: ok ERR [] |

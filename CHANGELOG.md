@@ -6,6 +6,13 @@ Internal build numbers are listed for reference.
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.1] - 2026-12-11 (build 708)
+### Fixed
+- Search across all 5 exchanges as you type.
+- Other exchanges' price and % under each coin in Markets.
+- Pump alerts: 4%/1 min, 7%/3 min, 10%/5 min, only while the move is alive.
+- Floating buttons and live-trades box clamped below the top bar.
+
 ## [1.2] - 2026-12-11 (build 707)
 ### Fixed
 - One-tap pills open one paper trade per tap at once; Kill closes paper trades at once.
