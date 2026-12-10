@@ -6,6 +6,11 @@ Internal build numbers are listed for reference.
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.6] - 2026-12-06
+
+### Fixed
+- ReportReceiver (broadcast result text, base64) replaces the Downloads hand-over; mw_report.sh decodes it. MainActivity mw_export removed. Build 706.
+
 ## [1.1.5] - 2026-12-06
 
 ### Fixed

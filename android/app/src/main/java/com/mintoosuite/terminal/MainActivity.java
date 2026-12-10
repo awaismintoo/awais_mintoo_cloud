@@ -133,8 +133,6 @@ public class MainActivity extends AppCompatActivity {
     void grabNotif(Intent in) {
         try {
             if (in == null) { return; }
-            /* 1.1.5: "bash ~/mw_report.sh" in Termux asks for the report on demand; the app writes it once, Termux zips it and deletes the text */
-            if (in.getStringExtra("mw_export") != null) { in.removeExtra("mw_export"); final android.os.Handler hx = new android.os.Handler(android.os.Looper.getMainLooper()); hx.postDelayed(new Runnable() { @Override public void run() { try { WebHolder.get(MainActivity.this).evaluateJavascript("window.__mwExport&&window.__mwExport()", null); } catch (Throwable ignored) { } } }, 4000); }
             String t = in.getStringExtra("mw_t"), b = in.getStringExtra("mw_b");
             if (t == null && b == null) { return; }
             org.json.JSONObject o = new org.json.JSONObject();

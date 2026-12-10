@@ -1,3 +1,8 @@
+# MintooSuite 1.1.6
+
+## Fixed
+- Report command: Android 13 does not let Termux read files another app saved in Downloads, so the 1.1.5 report came without the app's part. The app now hands the report straight to Termux (no file is saved by the app at all).
+
 # MintooSuite 1.1.5
 
 ## Fixed
