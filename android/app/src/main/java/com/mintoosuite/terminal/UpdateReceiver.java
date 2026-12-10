@@ -15,10 +15,11 @@ public class UpdateReceiver extends BroadcastReceiver {
     public void onReceive(Context c0, Intent in) {
         if (in == null || !PREP.equals(in.getAction())) { return; }
         final Context c = c0.getApplicationContext();
-        try { boolean on = BotService.isOn(c); BotService.sp(c).edit().putBoolean("wasOn", on).putBoolean("upd693", true).commit(); } catch (Throwable ignored) { }
+        try { boolean on = BotService.isOn(c); BotService.sp(c).edit().putBoolean("wasOn", on).putBoolean("upd693", true).putLong("updAt", System.currentTimeMillis()).commit(); } catch (Throwable ignored) { }
         try { PumpAlert.stopRing(); } catch (Throwable ignored) { }
         try { NativeAlerts.stop(); } catch (Throwable ignored) { }
         try { c.stopService(new Intent(c, BotService.class)); } catch (Throwable ignored) { }
+        try { c.getSharedPreferences("mw_guard", Context.MODE_PRIVATE).edit().putLong("t1", System.currentTimeMillis()).putLong("t2", System.currentTimeMillis()).commit(); } catch (Throwable ignored) { } /* 1.2.2: the freeze guard must not reopen the app during the install */
         new Handler(Looper.getMainLooper()).postDelayed(new Runnable() { @Override public void run() { try { android.os.Process.killProcess(android.os.Process.myPid()); } catch (Throwable ignored) { } } }, 800);
     }
 }

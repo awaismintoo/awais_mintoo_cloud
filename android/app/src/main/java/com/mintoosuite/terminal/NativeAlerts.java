@@ -111,7 +111,7 @@ final class NativeAlerts {
         SharedPreferences ps = PumpAlert.sp(c);
         if (vol < ps.getFloat("minVol", 3e6f)) { return; }
         double d1 = rise(r, 60000L, now, p), d3 = rise(r, 180000L, now, p), d5 = rise(r, 300000L, now, p);
-        double t1 = ps.getFloat("p1", 2.5f), t3 = ps.getFloat("p3", 4f), t5 = ps.getFloat("p5", 6f);
+        double t1 = Math.max(4.0, ps.getFloat("p1", 4f)), t3 = Math.max(7.0, ps.getFloat("p3", 7f)), t5 = Math.max(10.0, ps.getFloat("p5", 10f)); /* 1.3 owner: the agreed standard rule on all 5 exchanges (4% in 1 min, 7% in 3 min, 10% in 5 min); lower levels made bullish / bearish moves look like pumps */
         int tier = 0; String why = ""; boolean up = true; double mv = 0;
         double[][] W = {{d1, t1, 1}, {d3, t3, 3}, {d5, t5, 5}};
         for (double[] w : W) {
@@ -129,7 +129,7 @@ final class NativeAlerts {
             /* THE pumped +65% and no alert came: the 'too stretched' rule blocked the BIGGEST pumps. Removed; the late filter below (gave back over 40%) still stops alerts at the top. */
             /* skip if the coin has already given back over 40% of its 3-minute move */
             double mx = 0, mn = Double.MAX_VALUE; for (double[] q : r) { if (now - q[0] <= 180000L) { mx = Math.max(mx, q[1]); mn = Math.min(mn, q[1]); } }
-            if (mx > mn && mn > 0) { double back = up ? (mx - p) / (mx - mn) : (p - mn) / (mx - mn); if (back > 0.4) { tier = 0; } }
+            if (mx > mn && mn > 0) { double back = up ? (mx - p) / (mx - mn) : (p - mn) / (mx - mn); if (back > 0.33) { tier = 0; } /* 1.3: same "still alive" rule as the app scanner (gave back a third = over) */ }
         }
         if (tier == 0) { if (!Double.isNaN(d1) && Math.abs(d1) < t1 / 3) { PumpAlert.moveOver(k); } return; }
         if (up && !ps.getBoolean("pump", true)) { return; } if (!up && !ps.getBoolean("dump", true)) { return; }

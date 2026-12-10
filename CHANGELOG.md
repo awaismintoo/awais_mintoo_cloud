@@ -6,6 +6,16 @@ Internal build numbers are listed for reference.
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3] - 2026-12-11 (build 710)
+### Added
+- MSAATB control card: kill switch, Sharpe, max drawdown, self-chosen exit style (shadow exits A/B/D/E), scanner switches (hand / MSAATB / auto).
+- Installer real download % and Ctrl+C cancel.
+### Fixed
+- Trend moves kept out of pump mode.
+- Native 5-exchange scanner rule 4/7/10 + alive (gave back a third).
+- Classic Binance pumps reach MSAATB.
+- Install hang: BotService refuses restart for 10 min after PREPARE_UPDATE; guard timer reset.
+
 ## [1.2.2] - 2026-12-11 (build 709)
 ### Added
 - Installer progress bar with percentage.

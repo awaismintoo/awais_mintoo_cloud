@@ -1,3 +1,19 @@
+# MintooSuite 1.3
+
+## New
+- MSAATB control (top of the MSAATB window):
+  - ⛔ MSAATB kill switch: tap twice to close every MSAATB trade (pump & dump and planned, paper and real).
+  - Performance: Sharpe ratio and maximum drawdown for pump & dump and for planned trades.
+  - Exit style chosen by MSAATB itself: every pump trade is also followed with 3 other exit styles (target +2% like yours, quick +1%, +2% with break-even after +1%); after 30+ trades the best one over the last 60 runs the real exits.
+  - Two scanners with their own switches, for your alerts and for MSAATB: 📡 Pump & dump scanner (the original) and 🛰 Advanced pump & dump scanner (5 exchanges, works with the phone locked). "MSAATB decides" drops a scanner whose trades lose while the other wins.
+- Installer: real download percentage for the new app, and Ctrl+C cancels the update safely.
+
+## Fixed
+- Bullish / bearish moves (2% in 2 minutes, early candles) no longer open pump & dump trades; they are listed as trend signals.
+- All 5 exchanges in the Advanced scanner use the agreed rule: 4% in 1 minute, 7% in 3 minutes or 10% in 5 minutes, only while the move is alive.
+- Original-scanner pumps on Binance now also reach MSAATB.
+- The update no longer hangs at "Installing…": the background service stays off while the new version installs.
+
 # MintooSuite 1.2.2
 
 ## New

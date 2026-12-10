@@ -134,6 +134,7 @@ public class BotService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         String a = intent == null ? null : intent.getAction();
+        try { long ua = sp(this).getLong("updAt", 0); if (ua > 0 && System.currentTimeMillis() - ua < 600000) { stopSelf(); return START_NOT_STICKY; } } catch (Throwable ignored) { } /* 1.2.2 owner (install hung at "Installing..." twice): Android restarted this service while the update was being installed, which held the install; during an update it stays off until the new version starts it */
         if (A_STOP.equals(a)) {
             /* Stop bots really stops (needed for updates); MSAATB's own on/off is kept, so it carries on when the app is opened again */
             sp(this).edit().putBoolean("on", false).putBoolean("wasOn", false).apply(); /*bots you stopped stay stopped after an update */
