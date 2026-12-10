@@ -1,3 +1,12 @@
+# MintooSuite 1.3.1
+
+## New
+- Pump & dump trade details: tap any trade in the MSAATB pump list for open/close time, exchange, entry, result in $ and R, best and worst point during the trade, extra entries, why it closed, exit style, scanner, and what to learn from it.
+
+## Fixed
+- Planned trades (worst −$90.57 against a best of +$8.97): the same price check as paper trades now protects them, and no single planned trade may lose more than 1.5× its planned risk.
+- The floating LIVE TRADES box shows your own trades (Mine); MSAATB trades are only in its own 🤖 MSAATB tab.
+
 # MintooSuite 1.3
 
 ## New

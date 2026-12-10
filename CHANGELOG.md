@@ -6,6 +6,13 @@ Internal build numbers are listed for reference.
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.1] - 2026-12-11 (build 711)
+### Added
+- Pump trade details with MFE/MAE and advice.
+### Fixed
+- Planned trades: price guard in tk2, 1.5R loss cap.
+- Live trades box excludes MSAATB unless its tab is chosen.
+
 ## [1.3] - 2026-12-11 (build 710)
 ### Added
 - MSAATB control card: kill switch, Sharpe, max drawdown, self-chosen exit style (shadow exits A/B/D/E), scanner switches (hand / MSAATB / auto).
