@@ -162,8 +162,9 @@ final class NativeAlerts {
             if (n++ >= 3) { break; }
             boolean up = "1".equals(a[0]); String title = (up ? "🟢 " : "🔴 ") + a[2] + (up ? " pumping" : " dumping") + " · " + a[1];
             String body = a[3] + " · now " + a[4] + " · 24h volume $" + String.format(java.util.Locale.US, "%,d", Long.parseLong(a[5])) + ". Fast moves reverse fast: use a stop.";
-            if (WebHolder.isFg()) { WebHolder.js("window.__pump545&&window.__pump545(" + new JSONArray(java.util.Arrays.asList(a)).toString() + ");"); }
-            else { PumpAlert.fire(c, up, a[1] + ":" + a[2], title, body); }
+            String js = "window.__pump545&&window.__pump545(" + new JSONArray(java.util.Arrays.asList(a)).toString() + ");";
+            if (WebHolder.isFg()) { WebHolder.js(js); }
+            else { try { if (WebHolder.alive()) { WebHolder.js("window.__mwBgPump=1;" + js + "window.__mwBgPump=0;"); } } catch (Throwable ignored) { } PumpAlert.fire(c, up, a[1] + ":" + a[2], title, body); } /* 1.2.2: MSAATB also gets the alert while the app is in the background */
         }
     }
 

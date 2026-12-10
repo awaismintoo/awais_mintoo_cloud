@@ -1,3 +1,15 @@
+# MintooSuite 1.2.2
+
+## New
+- The update shows a green progress bar with a percentage in Termux, from start to "Update complete".
+- Next to the exchange chip on a chart, the other exchanges that list the same coin ("also MEXC · Bitget").
+
+## Fixed
+- Minimising the app or locking the phone no longer takes it offline: while the phone is on, live prices, alerts and MSAATB keep running (a small "MintooSuite running" notification shows this). Prices reconnect at once when you come back.
+- Pump alerts received while the app is in the background now reach MSAATB too.
+- Bybit and OKX are no longer said to list every coin; their real lists are checked.
+- Leaving the full-screen chart puts the chart back in the middle of the screen.
+
 # MintooSuite 1.2.1
 
 ## Fixed

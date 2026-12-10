@@ -6,6 +6,16 @@ Internal build numbers are listed for reference.
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.2] - 2026-12-11 (build 709)
+### Added
+- Installer progress bar with percentage.
+- 'also on' exchanges chip on charts.
+### Fixed
+- Background keep-alive (service started, streams kept open, instant reconnect).
+- Native pump alerts forwarded to MSAATB in the background.
+- Bybit/OKX listing check from real ticker lists.
+- Chart re-centred after full screen.
+
 ## [1.2.1] - 2026-12-11 (build 708)
 ### Fixed
 - Search across all 5 exchanges as you type.
