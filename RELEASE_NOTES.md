@@ -1,15 +1,9 @@
-# MintooSuite 1.5
+# MintooSuite 1.5.1
 
 ## New
-- Charts, new look (both themes): true dark #0B0E11 with emerald / coral candles; white with deep green / red. Candles about 35% wider, 1.5px wicks, quiet amber / slate indicator lines, support / resistance as price tags on the right axis with faint dashed lines.
-- Turn the phone sideways on a chart: landscape chart.
-- Markets: the left bar fills with the % (100% = full). Above 100% a second bright lap fills with a 2×, 3× … badge and a stronger glow. Exchange buttons show how many coins each exchange lists (refreshed twice a day).
-- MSAATB control: neon live-TV tiles for the kill switch and performance; Exit style, Scanners and Trend signals fold under ▾.
+- Official exchange logos (Binance, MEXC, Bitget, Bybit, OKX) on the Markets cards, the Markets exchange buttons, the Home exchange panel and the exchange picker. Wordmark logos (Bybit, OKX) sit on a dark badge so they stay readable.
+- Pump TV can now be shown or hidden in Settings › Look › 🧷 Floating buttons.
 
 ## Fixed
-- Tapping a pump notification while the app was closed opened your last window; it now always opens that coin's chart.
-- Pills and floating buttons no longer jump or lose grip while dragged.
-- Pump TV: ended pumps (no new high/low for 5 minutes) leave the list; the ▾ button is bigger and easier to tap.
-- An old trade plan asks for a fresh scan by itself.
-- Search: when the world lookup does not answer, a calm note shows and it retries by itself.
+- No duplicates: the extra show/hide list added in 1.4 is removed; everything is in Settings › Look › 🧷 Floating buttons. Anything you had switched off there is carried over.
 
