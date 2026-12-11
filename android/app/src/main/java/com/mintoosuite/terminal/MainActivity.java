@@ -82,8 +82,8 @@ public class MainActivity extends AppCompatActivity {
                         @Override
                         public void onReceiveValue(String v) {
                             if (v != null && v.indexOf('1') >= 0) { return; }
-                            if (v != null && v.indexOf('0') >= 0) { MainActivity.this.finish(); return; }
-                            if (w.canGoBack()) { w.goBack(); } else { MainActivity.this.finish(); }
+                            if (v != null && v.indexOf('0') >= 0) { try { w.evaluateJavascript("try{localStorage.setItem('mw_closedAt',String(Date.now()))}catch(e){}", null); } catch (Throwable ig) { } MainActivity.this.finish(); return; } /* 1.4: closing with Back = next open starts on Home */
+                            if (w.canGoBack()) { w.goBack(); } else { try { w.evaluateJavascript("try{localStorage.setItem('mw_closedAt',String(Date.now()))}catch(e){}", null); } catch (Throwable ig) { } MainActivity.this.finish(); }
                         }
                     });
                 } catch (Throwable t) { if (w.canGoBack()) { w.goBack(); } else { finish(); } }

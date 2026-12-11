@@ -1,3 +1,19 @@
+# MintooSuite 1.4
+
+## New
+- Cleaner menu: 6 fixed groups (Start & help, Trading, Pakistan Business Hub, Lifestyle, Learn & study, Settings & account), Expand all / Collapse all, no "More" catch-all, no duplicates (merged screens open as tabs).
+- Settings › 👁 Show or hide floating buttons: Pump TV, trade box button, Long/Short pills, B/S tags button, full-screen button, Kill button.
+- Charts: Supertrend shading and indicator value legend (switch in the indicator row).
+- Home: Analyst replaces the old signal feed; scanner and Command Centre tiles removed from Home.
+
+## Fixed
+- Minimise and come back (within 5 minutes): the same window, coin and scroll place return, even if Android restarted the app in the background. Close with Back and open again: Home.
+- Chart page flickering / jumping while scrolling (a long finger flick is no longer pulled back).
+- Long/Short pills show only on chart windows; tapping them fast no longer opens the keyboard.
+- Pump TV hides itself when no pump is live.
+- "No open trades" no longer repeats in the MSAATB lists.
+- No more "Master kill switch: 0 of 0 closed" notifications.
+- Real exchanges: a clear banner when an exchange is in TEST (practice) mode.
 # MintooSuite 1.3.1
 
 ## New
