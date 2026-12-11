@@ -1,3 +1,3 @@
-## 1.8.5 (build 728)
-- MSAATB money controls (total/split/presets), status bar replaces Command Centre + overview, nav/History/chart height locks, tcap11 updated.
+## 1.8.6 (build 729)
+- Time format setting (zz_r28), Ideas last-changed stamp, doctor innerText→textContent.
 
