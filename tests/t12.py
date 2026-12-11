@@ -49,7 +49,7 @@ async def main():
         res={}
         for ex in ['all','binance','mexc']:
             await pg.evaluate("__S.xch='%s'; window.__u494&&window.__u494.again&&window.__u494.again()"%ex); await pg.wait_for_timeout(2500)
-            res[ex]=await pg.evaluate("(function(){var R=[].filter.call(document.querySelectorAll('#m7list .m7r'),function(r){return r.offsetParent!==null});return [R.length, R.filter(function(r){return /MEXC/.test((r.querySelector('.m7tag')||{}).textContent||'')}).length]})()")
+            res[ex]=await pg.evaluate("(function(){var R=[].filter.call(document.querySelectorAll('#m7list .m7r,#m7list .r16card'),function(r){return r.offsetParent!==null});return [R.length, R.filter(function(r){return /MEXC/.test((r.querySelector('.m7tag')||r.querySelector('.r16row .r16n')||{}).textContent||'')}).length]})()")
         if res['binance'][1]>0 or res['mexc'][0]==0: bad.append('binance list %s'%res['binance'])
         if res['mexc'][0]>0 and res['mexc'][1]!=res['mexc'][0]: bad.append('mexc list %s'%res['mexc'])
         print('MK',res)
