@@ -20,6 +20,7 @@ public class UpdateReceiver extends BroadcastReceiver {
         try { NativeAlerts.stop(); } catch (Throwable ignored) { }
         try { c.stopService(new Intent(c, BotService.class)); } catch (Throwable ignored) { }
         try { c.getSharedPreferences("mw_guard", Context.MODE_PRIVATE).edit().putLong("t1", System.currentTimeMillis()).putLong("t2", System.currentTimeMillis()).commit(); } catch (Throwable ignored) { } /* 1.2.2: the freeze guard must not reopen the app during the install */
+        try { if (isOrderedBroadcast()) { setResultCode(-1); setResultData("mw_stopped"); } } catch (Throwable ignored) { } /* 1.8.11: tells the installer everything was stopped */
         new Handler(Looper.getMainLooper()).postDelayed(new Runnable() { @Override public void run() { try { android.os.Process.killProcess(android.os.Process.myPid()); } catch (Throwable ignored) { } } }, 800);
     }
 }
