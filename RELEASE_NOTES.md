@@ -1,6 +1,6 @@
-# MintooSuite 1.8.11
+# MintooSuite 1.9
 
-- Settings › About the app: version, build, date and What's new for every release.
-- One-time 'Updated to …' card after each update.
-- Installer confirms bots, alerts and the app were stopped before install; they restart by themselves.
+- Faster start-up (no forced re-measuring; off-screen boxes prepared when scrolled near).
+- MSAATB planned trades spread over every ticked real exchange.
+- Chart › Data: order book.
 
