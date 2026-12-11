@@ -1,3 +1,3 @@
-## 1.7.2 (build 722)
-- Live-price watchdog + ban only on heavy requests; Home exchange round buttons (zz_r23) opening Markets; header button via MutationObserver; TEST note in view; MSAATB dedupe via MO; lighter menu, cheaper observers.
+## 1.8 (build 723)
+- Paper pots compound like real (potValP, rkNow sizing, empty-pot stop); MSAATB money card; paper reset with archive and delete-by-age (zz_r24).
 

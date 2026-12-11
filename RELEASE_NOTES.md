@@ -1,10 +1,8 @@
-# MintooSuite 1.7.2
+# MintooSuite 1.8
 
-## Fixed
-- Prices going offline: a watchdog re-opens the live stream as soon as prices are 6 seconds old (before, a half-dead connection could wait 50–130 s). A Binance request-limit pause now only holds back heavy requests, never live prices.
-- Home exchange buttons: same style as the welcome tile's round buttons (glossy circle, official logo, white name), drawn with no flicker, one smooth sideways row; "● LIVE" removed. Tapping Binance, MEXC or Bitget opens Markets on that exchange instead of the old scanner pages.
-- Header: the sun / moon button no longer shifts the page by 8 px when the header redraws (that was the jumping in Real exchanges and Home).
-- Real exchanges: the TEST-mode note is drawn with the window (no more appearing / disappearing) and explains why a LIVE key can still trade in TEST.
-- MSAATB window: repeated notes removed in the same moment the list is drawn (no jump).
-- Menu: lighter, flat tiles and smoother scrolling (background helpers no longer wake up on every price tick).
+## New
+- MSAATB paper money is now a full simulator of real money. With My capital on, each pot (pump & dump, planned) = what you allocated + paper profits − paper losses. Paper pump & dump trades are sized from the pot × your risk %, like real ones. At $0 the pot stops trading and MSAATB asks you to deposit more (message + notification). Real money uses the same pots and keeps relaying the exchange's own messages.
+- MSAATB › 💰 MSAATB money: each pot's allocated amount, value now and profit / loss.
+- "Start paper from zero" (tap twice): old paper results are saved in Old results and the pots restart from your allocation, so MSAATB's performance can be judged cleanly. Open trades must be closed first.
+- Old results: delete by age (7 days, 1 month, 3 months, all), or let the app delete results older than 6 months by itself.
 
