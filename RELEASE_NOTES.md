@@ -1,14 +1,10 @@
-# MintooSuite 1.7
-
-## New
-- Settings rebuilt: search box at the top and 8 tiles (Account, Trading & MSAATB, Alerts & sounds, Floating on screen, Look & accessibility, Permissions & safety, Storage & backup, Help & legal). A tile shows only its own settings; search finds any switch. The same section never shows twice.
-- Menu: every tile has a custom duotone icon in a raised squircle, a one-line description and a gentle press effect.
-- Header: one sun / moon button for Light / Dark (the same single setting as in Settings).
-- Home: the All tile has a globe emblem; the Breadth tile has a green / red ratio bar; the DXY tile always shows "DXY · US Dollar Index".
+# MintooSuite 1.7.1
 
 ## Fixed
-- Settings showed the Settings / Permissions / Safety tab row twice.
-- Ticker tiles: names no longer cut off.
-- Trade-box button: two drag systems were fighting (stuck, jerky); now one smooth drag that keeps hold of your finger.
-- Ideas: the "Read this before you act" box no longer jumps on every refresh.
+- Markets: the exchange buttons (All, Binance, MEXC, Bitget, Bybit, OKX) no longer flicker, jump or wrap to a second line. Logo above, coin count below, fixed size, one scrolling row.
+- OKX: when OKX cannot be reached from your phone, Markets and Ideas say "not reachable" instead of a misleading empty count or 0.
+- Ideas › Pumping: a "Sudden moves right now" row shows exactly what Pump TV is tracking (1–5 minute moves). The list below it is the slower 24-hour pumping list, so the two no longer seem to disagree.
+
+## New
+- Ideas: the six exchange buttons are one dark live-TV panel with official logos; cards and buttons freshened.
 

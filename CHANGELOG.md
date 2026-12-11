@@ -1,3 +1,3 @@
-## 1.7 (build 720)
-- Settings hub (search + 8 tiles), duotone menu icons, header theme toggle, dock globe, breadth bar, DXY tile, dup tab-strip fix, trade-box drag fix, Ideas jump fix.
+## 1.7.1 (build 721)
+- Markets exchange row CSS-only (no flicker), OKX not reachable label, Ideas live-TV exchange panel, sudden-moves row, Ideas restyle.
 
