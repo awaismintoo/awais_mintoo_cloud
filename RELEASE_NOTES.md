@@ -1,5 +1,5 @@
-# MintooSuite 1.9.3
+# MintooSuite 1.9.4
 
-- Reopen within 2 minutes = same place; later = Home.
-- GitHub app build: a failed check is named on the page.
+- Markets mini charts: no black box.
+- Home market tiles (DXY…): text never cut.
 
