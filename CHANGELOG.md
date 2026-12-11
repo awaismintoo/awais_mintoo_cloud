@@ -1,3 +1,3 @@
-## 1.6.1 (build 719)
-- Pump TV folded + live-only list; single Floating on screen list (12 items); Settings sections remember open state; ? help with pictures in Advanced orders + AI answers.
+## 1.7 (build 720)
+- Settings hub (search + 8 tiles), duotone menu icons, header theme toggle, dock globe, breadth bar, DXY tile, dup tab-strip fix, trade-box drag fix, Ideas jump fix.
 
