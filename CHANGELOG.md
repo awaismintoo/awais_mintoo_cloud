@@ -1,3 +1,3 @@
-## 1.5.1 (build 717)
-- Official exchange logos everywhere; single Floating buttons list (Pump TV added, duplicate removed, old settings migrated).
+## 1.6 (build 718)
+- Advanced orders (paper): TWAP, scaled, conditional, TP/SL by price / $ PnL / ROI %.
 
