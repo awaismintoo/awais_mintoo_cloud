@@ -1,9 +1,13 @@
-# MintooSuite 1.8.1
+# MintooSuite 1.8.2
 
 ## New
-- MSAATB trade sizing (pump & dump and planned, paper and real alike), in MSAATB › 💰 MSAATB money:
-  - Every trade risks your risk % (default 2%) of the pot's value now, so trades grow after profits and shrink after losses.
-  - Optional "Per trade" amount: no trade's margin goes above it, and at most pot ÷ amount trades run at once (e.g. $400 ÷ $50 = 8).
-  - Empty = MSAATB decides: all open trades together never use more margin than the pot.
-  - Never more than 8 trades at once per pot. The existing safety limits stay (planned trades: total open risk at most 3% of the account).
+- Home: your orb designs for All, Exness, Gold and PSX (the Exness orb's "130+ pairs" text was removed because it could not be verified).
+- MSAATB money: risk per trade is editable (0.5–3% of the pot; most professionals use 1–2%).
+- Charts: Binance-style timeframe row (15m, 1h, 4h, 1D and the one in use) with More ▾ for all timeframes, and a ⟲ Reset button for zoom and position.
+
+## Changed (decided as judge)
+- Planned trades: total open risk may now be up to 6% of the account (Elder's 6% rule), instead of 3%, which allowed only one planned trade at 2% each.
+
+## Fixed
+- Home ticker tiles and Ideas' sudden-moves row are re-applied in the same moment the page redraws (no blink).
 
