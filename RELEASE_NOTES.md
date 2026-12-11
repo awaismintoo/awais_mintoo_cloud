@@ -1,13 +1,8 @@
-# MintooSuite 1.8.2
-
-## New
-- Home: your orb designs for All, Exness, Gold and PSX (the Exness orb's "130+ pairs" text was removed because it could not be verified).
-- MSAATB money: risk per trade is editable (0.5–3% of the pot; most professionals use 1–2%).
-- Charts: Binance-style timeframe row (15m, 1h, 4h, 1D and the one in use) with More ▾ for all timeframes, and a ⟲ Reset button for zoom and position.
-
-## Changed (decided as judge)
-- Planned trades: total open risk may now be up to 6% of the account (Elder's 6% rule), instead of 3%, which allowed only one planned trade at 2% each.
+# MintooSuite 1.8.3
 
 ## Fixed
-- Home ticker tiles and Ideas' sudden-moves row are re-applied in the same moment the page redraws (no blink).
+- Ideas › Bot alerts › Pumping + gold: the "⚡ Sudden moves right now" row (same list as Pump TV) never appeared because of a text-matching bug; it now shows at the top of the tab and updates live.
+
+## New
+- Real coin logos everywhere a coin is shown (Markets, cards, Home tiles, lists), loaded from public coin-logo libraries. The letter badge stays underneath as a fixed placeholder, so nothing moves while a logo loads, and coins with no public logo keep their badge.
 

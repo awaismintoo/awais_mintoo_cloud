@@ -1,3 +1,3 @@
-## 1.8.2 (build 725)
-- Orb buttons, editable risk, 6% total open risk, TF row More/Reset (zz_r25), MO for r17/r19.
+## 1.8.3 (build 726)
+- Sudden-moves row regex fix; coin logos via coinAv/mwCoinIcon wrappers (zz_r26).
 
