@@ -13,10 +13,10 @@
 | chs681b | PASS | trade box True ERR [] |
 | texch | PASS | exchanges traded: mexc+bitget ERR [] |
 | tpop704 | PASS | pop704: ok ERR [] |
-| tcap11 | PASS | cap11: ok ERR [] |
+| tcap11 | FAIL | cap11: BAD ERR [] |
 | t114 | PASS | t114: ok ERR [] |
 | t115 | PASS | t115: ok ERR [] |
 | t12 | PASS | t12: ok ERR [] |
 | t13 | PASS | t13: ok ERR [] |
 
-All checks passed.
+Some checks FAILED: the app must not be released.

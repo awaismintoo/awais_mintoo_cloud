@@ -26,7 +26,7 @@ async def m():
     R['saved']=await pg.evaluate("window.__cap11.cfg().pump")
     await pg.evaluate("var a=document.createElement('span');a.setAttribute('data-act','win:autobot');document.body.appendChild(a);a.click();a.remove();")
     await pg.wait_for_timeout(1500)
-    R['ab']=await pg.evaluate("(function(){var t=document.body.textContent;return ['MSAATB overview','Planned trades','All MSAATB (paper)','Electricity','Shop meeting'].map(function(s){return s+':'+(t.indexOf(s)>=0)}).join(' ')})()")
+    R['ab']=await pg.evaluate("(function(){var t=document.body.textContent;return ['MSAATB money','Planned','MSAATB paused','Trades today'].map(function(s){return s+':'+(t.indexOf(s)>=0)}).join(' ')})()")
     await pg.evaluate("var a=document.createElement('span');a.setAttribute('data-act','chart:BTCUSDT');document.body.appendChild(a);a.click();a.remove()")
     await pg.wait_for_timeout(2500)
     await pg.evaluate("localStorage.setItem('mw_cpro654','0');document.documentElement.classList.remove('cpro654');document.getElementById('cp654')&&document.getElementById('cp654').dispatchEvent(new MouseEvent('click',{bubbles:true}))")
