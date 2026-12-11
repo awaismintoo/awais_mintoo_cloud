@@ -1,8 +1,9 @@
-# MintooSuite 1.8
+# MintooSuite 1.8.1
 
 ## New
-- MSAATB paper money is now a full simulator of real money. With My capital on, each pot (pump & dump, planned) = what you allocated + paper profits − paper losses. Paper pump & dump trades are sized from the pot × your risk %, like real ones. At $0 the pot stops trading and MSAATB asks you to deposit more (message + notification). Real money uses the same pots and keeps relaying the exchange's own messages.
-- MSAATB › 💰 MSAATB money: each pot's allocated amount, value now and profit / loss.
-- "Start paper from zero" (tap twice): old paper results are saved in Old results and the pots restart from your allocation, so MSAATB's performance can be judged cleanly. Open trades must be closed first.
-- Old results: delete by age (7 days, 1 month, 3 months, all), or let the app delete results older than 6 months by itself.
+- MSAATB trade sizing (pump & dump and planned, paper and real alike), in MSAATB › 💰 MSAATB money:
+  - Every trade risks your risk % (default 2%) of the pot's value now, so trades grow after profits and shrink after losses.
+  - Optional "Per trade" amount: no trade's margin goes above it, and at most pot ÷ amount trades run at once (e.g. $400 ÷ $50 = 8).
+  - Empty = MSAATB decides: all open trades together never use more margin than the pot.
+  - Never more than 8 trades at once per pot. The existing safety limits stay (planned trades: total open risk at most 3% of the account).
 
