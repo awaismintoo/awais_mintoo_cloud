@@ -1,7 +1,5 @@
-# MintooSuite 1.9.1
+# MintooSuite 1.9.3
 
-- Markets: real 24 h neon mini charts for every coin (Binance, MEXC, Bybit, Bitget).
-- Return from other apps: same place, no OFFLINE flash, no jump to top.
-- Pump TV ▾ stays collapsed.
-- Page watchdog waits 90 s before rebuilding.
+- Reopen within 2 minutes = same place; later = Home.
+- GitHub app build: a failed check is named on the page.
 
