@@ -1,5 +1,4 @@
-# MintooSuite 1.8.9
+# MintooSuite 1.8.10
 
-## Fixed
-- Android install no longer hangs on "Installing…": the installer first opens MintooSuite App info so you tap Force stop, then opens the install box.
+- Installer is short again: no Enter prompts.
 
