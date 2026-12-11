@@ -1,3 +1,3 @@
-## 1.7.1 (build 721)
-- Markets exchange row CSS-only (no flicker), OKX not reachable label, Ideas live-TV exchange panel, sudden-moves row, Ideas restyle.
+## 1.7.2 (build 722)
+- Live-price watchdog + ban only on heavy requests; Home exchange round buttons (zz_r23) opening Markets; header button via MutationObserver; TEST note in view; MSAATB dedupe via MO; lighter menu, cheaper observers.
 

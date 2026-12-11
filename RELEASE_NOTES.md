@@ -1,10 +1,10 @@
-# MintooSuite 1.7.1
+# MintooSuite 1.7.2
 
 ## Fixed
-- Markets: the exchange buttons (All, Binance, MEXC, Bitget, Bybit, OKX) no longer flicker, jump or wrap to a second line. Logo above, coin count below, fixed size, one scrolling row.
-- OKX: when OKX cannot be reached from your phone, Markets and Ideas say "not reachable" instead of a misleading empty count or 0.
-- Ideas › Pumping: a "Sudden moves right now" row shows exactly what Pump TV is tracking (1–5 minute moves). The list below it is the slower 24-hour pumping list, so the two no longer seem to disagree.
-
-## New
-- Ideas: the six exchange buttons are one dark live-TV panel with official logos; cards and buttons freshened.
+- Prices going offline: a watchdog re-opens the live stream as soon as prices are 6 seconds old (before, a half-dead connection could wait 50–130 s). A Binance request-limit pause now only holds back heavy requests, never live prices.
+- Home exchange buttons: same style as the welcome tile's round buttons (glossy circle, official logo, white name), drawn with no flicker, one smooth sideways row; "● LIVE" removed. Tapping Binance, MEXC or Bitget opens Markets on that exchange instead of the old scanner pages.
+- Header: the sun / moon button no longer shifts the page by 8 px when the header redraws (that was the jumping in Real exchanges and Home).
+- Real exchanges: the TEST-mode note is drawn with the window (no more appearing / disappearing) and explains why a LIVE key can still trade in TEST.
+- MSAATB window: repeated notes removed in the same moment the list is drawn (no jump).
+- Menu: lighter, flat tiles and smoother scrolling (background helpers no longer wake up on every price tick).
 
