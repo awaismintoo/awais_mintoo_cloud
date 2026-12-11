@@ -26,6 +26,11 @@ jobs:
         run: |
           git clone -q --depth 1 -b media "https://github.com/${{ github.repository }}.git" media || (mkdir -p media && cd media && git init -q -b media)
           rm -rf media/.git
+      - name: Official coin logos for every exchange coin (2.1)
+        continue-on-error: true
+        env:
+          TIME_BUDGET: '1500'
+        run: python data/fetch_logos.py media
       - name: Offline places for the big cities (OpenStreetMap)
         run: python data/fetch_places.py media || true
       - name: Free photos for every item (Wikimedia Commons, then Openverse)
