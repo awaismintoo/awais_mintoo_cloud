@@ -177,10 +177,10 @@ final class WebHolder {
         if (w == null) { return; }
         long now = System.currentTimeMillis();
         if (!w.isShown() || !fgOn) { wdLastOk = now; return; }
-        if (now - wdLastOk > 45000) {
+        if (now - wdLastOk > 90000) { /* 1.9.1: 90 s (was 45 s): a busy moment, e.g. right after coming back to the app, was taken for a dead page and the app rebuilt itself */
             if (now - wdWinStart > 600000) { wdWinStart = now; wdReloads = 0; }
             wdLastOk = now;
-            why("page silent for 45 s: app restarted itself");
+            why("page silent for 90 s: app restarted itself");
             try { rebuild(); } catch (Throwable ignored) { }
             if (false) {
                 wdReloads++;
