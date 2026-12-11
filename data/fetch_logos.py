@@ -92,6 +92,21 @@ def gecko_map():
     return m
 
 
+def binance_map():
+    """Binance's own asset list: the official logos Binance shows next to each coin"""
+    m = {}
+    r = get('https://www.binance.com/bapi/asset/v2/public/asset/asset/get-all-asset')
+    if r:
+        try:
+            for a in r.json().get('data') or []:
+                u = a.get('logoUrl') or a.get('fullLogoUrl')
+                if a.get('assetCode') and u:
+                    m[str(a['assetCode']).upper()] = u
+        except Exception:
+            pass
+    return m
+
+
 def save(sym, data):
     if data and len(data) > 300 and (data[:4] == b'\x89PNG' or data[:3] == b'\xff\xd8\xff' or data[:4] == b'RIFF'):
         with open(os.path.join(OUT, sym + '.png'), 'wb') as f:
@@ -105,12 +120,14 @@ def main():
     have = {f[:-4] for f in os.listdir(OUT) if f.endswith('.png')}
     need = [s for s in syms if s not in have]
     print('coins', len(syms), 'already', len(have), 'to fetch', len(need))
+    bm = binance_map()
+    print('binance logos', len(bm))
     gm = gecko_map()
     got = 0
     for s in need:
         if time.time() > BUDGET:
             break
-        urls = ([gm[s]] if s in gm else []) + [
+        urls = ([bm[s]] if s in bm else []) + ([gm[s]] if s in gm else []) + [
             'https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/' + s.lower() + '.png',
             'https://bin.bnbstatic.com/static/assets/logos/' + s + '.png']
         for u in urls:
