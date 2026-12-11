@@ -165,7 +165,7 @@ final class Bridge {
     public void orient(String tok, String mode) {
         if (!ok(tok)) { return; }
         final MainActivity a = MainActivity.cur; if (a == null) { return; }
-        final int o = "land".equals(mode) ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ("port".equals(mode) ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        final int o = "sensor".equals(mode) ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR : "land".equals(mode) ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ("port".equals(mode) ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         a.runOnUiThread(new Runnable() { public void run() { try { a.setRequestedOrientation(o); } catch (Exception e) { } } });
     }
 
