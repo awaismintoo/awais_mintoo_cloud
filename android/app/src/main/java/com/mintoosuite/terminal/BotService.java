@@ -26,15 +26,22 @@ public class BotService extends Service {
     private final Runnable beatRun = new Runnable() {
         @Override
         public void run() {
-            try { if (isOn(BotService.this)) { WebHolder.keepAlive(); } } catch (Exception ignored) { } /*alerts-only mode does not wake the page, so no bot trades while bots are stopped */
+            try { if (keep(BotService.this)) { WebHolder.keepAlive(); } } catch (Exception ignored) { } /*alerts-only mode does not wake the page, so no bot trades while bots are stopped */
             try { if (wl != null && wl.isHeld()) { wl.acquire(30L * 60L * 1000L); } } catch (Exception ignored) { }
-            beat.postDelayed(this, 45000L);
+            beat.postDelayed(this, live(BotService.this) ? 15000L : 45000L);
         }
     };
 
     static SharedPreferences sp(Context c) { return c.getApplicationContext().getSharedPreferences("mw_svc", Context.MODE_PRIVATE); }
 
     static boolean isOn(Context c) { return sp(c).getBoolean("on", false); }
+    /* 2.7.1: "keep prices live in background" keeps the page and its price feed running while the app is minimised (needs this notice; uses some battery) */
+    static boolean live(Context c) { return sp(c).getBoolean("live", false); }
+    static boolean keep(Context c) { return isOn(c) || live(c); }
+    static void setLive(Context c, boolean on) {
+        sp(c).edit().putBoolean("live", on).apply();
+        if (on) { Intent i = new Intent(c, BotService.class); if (Build.VERSION.SDK_INT >= 26) { c.startForegroundService(i); } else { c.startService(i); } }
+    }
 
     static void start(Context c) {
         sp(c).edit().putBoolean("on", true).putBoolean("wasOn", true).apply();
@@ -74,7 +81,7 @@ public class BotService extends Service {
         boolean paused = p.getBoolean("paused", false);
         boolean quiet = !isOn(c); /* bots off, only pump / dump alerts running: a silent, minimized notice (no status-bar icon); Android needs one to keep alerts running */
         if (quiet && Build.VERSION.SDK_INT >= 26) { try { NotificationManager nm0 = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE); if (nm0.getNotificationChannel("mw_quiet692") == null) { android.app.NotificationChannel q = new android.app.NotificationChannel("mw_quiet692", "Alerts running (silent)", NotificationManager.IMPORTANCE_MIN); q.setShowBadge(false); q.setSound(null, null); nm0.createNotificationChannel(q); } } catch (Throwable ignored) { } }
-        if (quiet) { title = "MintooSuite"; text = "Tap to open"; } /* neutral notice; the explanation lives in help, the start guide and the AI helper */
+        if (quiet) { title = "MintooSuite"; text = live(c) ? "Prices live in background · tap to open" : "Tap to open"; } /* neutral notice; the explanation lives in help, the start guide and the AI helper */
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, quiet ? "mw_quiet692" : CH) : new Notification.Builder(c);
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent openPi = PendingIntent.getActivity(c, 10, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
@@ -104,7 +111,7 @@ public class BotService extends Service {
         ensureChannel(this);
         MainActivity.alertChannel(this);
         try { show(); } catch (Exception ignored) { }
-        try { if (isOn(this)) { WebHolder.get(this); } } catch (Exception ignored) { } /*alerts-only mode never starts the page (no bot trades while bots are off) */
+        try { if (keep(this)) { WebHolder.get(this); } } catch (Exception ignored) { } /*alerts-only mode never starts the page (no bot trades while bots are off) */
     }
 
     private void show() {
@@ -158,7 +165,8 @@ public class BotService extends Service {
         show();
         try { NativeAlerts.start(this); } catch (Exception ignored) { }
         beat.removeCallbacks(beatRun); beat.post(beatRun);
-        wake(sp(this).getBoolean("wake", false));
+        wake(sp(this).getBoolean("wake", false) || live(this));
+        if (keep(this)) { try { WebHolder.get(this); } catch (Exception ignored) { } }
         return START_STICKY;
     }
 
@@ -172,7 +180,7 @@ public class BotService extends Service {
     public void onDestroy() {
         beat.removeCallbacks(beatRun);
         wake(false);
-        if (!isOn(this)) {
+        if (!keep(this)) {
             try { NativeAlerts.stop(); } catch (Exception ignored) { }
             WebHolder.js("window.__mwSvcCmd&&window.__mwSvcCmd('svcoff');");
             if (MainActivity.cur == null) { WebHolder.destroy(); }

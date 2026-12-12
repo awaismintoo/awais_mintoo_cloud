@@ -116,6 +116,7 @@ public class MainActivity extends AppCompatActivity {
         AdsHelper.pause();
         WebHolder.fg(false);
         super.onPause();
+        try { if (BotService.live(this)) { WebHolder.keepAlive(); } } catch (Throwable ignored) { } /* 2.7.1 prices keep flowing while minimised */
     }
 
     @Override
@@ -179,7 +180,7 @@ public class MainActivity extends AppCompatActivity {
         if (cur == this) { cur = null; }
         AdsHelper.destroy();
         WebHolder.detach();
-        if (!BotService.isOn(this)) { WebHolder.destroy(); }
+        if (!BotService.keep(this)) { WebHolder.destroy(); }
         super.onDestroy();
     }
 

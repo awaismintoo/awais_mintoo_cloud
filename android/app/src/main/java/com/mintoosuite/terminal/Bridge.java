@@ -428,6 +428,12 @@ final class Bridge {
     }
 
     @JavascriptInterface
+    public boolean liveSet(String tok, boolean on) { if (!ok(tok)) { return false; } try { BotService.setLive(ctx, on); return true; } catch (Exception e) { return false; } }
+
+    @JavascriptInterface
+    public boolean liveGet() { try { return BotService.live(ctx); } catch (Exception e) { return false; } }
+
+    @JavascriptInterface
     public void svcStop(String tok) {
         if (!ok(tok)) { return; }
         BotService.stop(ctx);
