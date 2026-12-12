@@ -27,8 +27,8 @@ async def m():
     for _ in range(80):
       await pg.wait_for_timeout(500)
       if await pg.evaluate("window.__pa643.O().length===0"): break
-    H=await pg.evaluate("JSON.stringify(window.__pa643.H().slice(0,2).map(function(h){return h.x}))")
-    print('closed',await pg.evaluate("JSON.stringify(window.__pa643.H().slice(0,2).map(function(h){return [h.sym,h.x,h.why,h.pnl]}))"))
+    H=await pg.evaluate("JSON.stringify(window.__pa643.H().slice(0,6).map(function(h){return h.x}))")
+    print('closed',await pg.evaluate("JSON.stringify(window.__pa643.H().slice(0,2).map(function(h){return [h.sym,h.x,h.why,h.pnl,h.add,h.en,h.t,h.m]}))"))
     ok='mexc' in H and 'bitget' in H
     print('exchanges traded:', 'mexc+bitget' if ok else 'MISSING '+H, 'ERR', errs)
     #.map(function(o){return [o.sym,o.ex,o.stp]}))"), await pg.evaluate("JSON.stringify(window.__pa643.SK().slice(0,4).map(function(x){return x.sym+': '+x.why}))"),'ERR',errs)
