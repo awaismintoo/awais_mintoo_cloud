@@ -103,13 +103,28 @@ final class NativeAlerts {
     private static final HashMap<String, Long> FIRED = new HashMap<>();
     private static final HashMap<String, Integer> FTIER = new HashMap<>();
     private static final HashMap<String, Double> FPX = new HashMap<>();
-    private static void feed(Context c, String ex, String sym, double p, double vol, long now, java.util.ArrayList<String[]> out) {
+    /* 2.9.2: stablecoins, leveraged and index tokens are never pumps */
+    private static final java.util.regex.Pattern EXCL = java.util.regex.Pattern.compile("^(USDC|FDUSD|TUSD|DAI|USDE|USD1|USDP|BUSD|PYUSD|EURI|EUR|AEUR|RLUSD|XUSD|BTCDOM|DEFI)$");
+    private static final HashMap<String, ArrayDeque<double[]>> RINGV = new HashMap<>();
+    private static final HashMap<String, Long> FIREDC = new HashMap<>();
+    private static final HashMap<String, Long> PEND = new HashMap<>();
+    /* volume traded in the last `win` ms, from the change of the exchange's rolling 24h volume */
+    private static double burst(ArrayDeque<double[]> r, long win, long now, double vol) { if (r == null) { return Double.NaN; } double[] ref = null; for (double[] x : r) { if (now - x[0] >= win) { ref = x; } else { break; } } if (ref == null) { return Double.NaN; } return Math.max(0, vol - ref[1]); }
+    private static void feed(Context c, String ex, String sym, double p, double vol, long now, java.util.ArrayList<String[]> out) { feed(c, ex, sym, p, vol, Double.NaN, now, out); }
+    private static void feed(Context c, String ex, String sym, double p, double vol, double spread, long now, java.util.ArrayList<String[]> out) {
         if (!(p > 0)) { return; }
+        if (EXCL.matcher(sym).matches()) { return; }
         String k = ex + ":" + sym; ArrayDeque<double[]> r = RING.get(k); if (r == null) { r = new ArrayDeque<>(); RING.put(k, r); }
         double[] last = r.peekLast(); if (last != null && (p / last[1] > 6 || p / last[1] < 1.0 / 6)) { r.clear(); }
         r.addLast(new double[]{now, p}); while (!r.isEmpty() && now - r.peekFirst()[0] > 6 * 60000L) { r.pollFirst(); }
         SharedPreferences ps = PumpAlert.sp(c);
-        if (vol < ps.getFloat("minVol", 3e6f)) { return; }
+        ArrayDeque<double[]> rv = RINGV.get(k); if (rv == null) { rv = new ArrayDeque<>(); RINGV.put(k, rv); } rv.addLast(new double[]{now, vol}); while (!rv.isEmpty() && now - rv.peekFirst()[0] > 6 * 60000L) { rv.pollFirst(); }
+        /* 2.9.2 two-stage filter: the owner's volume floor as before, plus an early low-cap lane (24h volume 1.5M up to the floor) that alerts only when real money is arriving right now: 50k+ traded in about 2 minutes and at least 5x the coin's normal minute */
+        float floor = ps.getFloat("minVol", 3e6f); boolean low = false;
+        double b1 = burst(rv, 60000L, now, vol), b2 = burst(rv, 120000L, now, vol), avgMin = vol / 1440.0;
+        if (vol < floor) { if (vol < 1.5e6 || Double.isNaN(b2) || b2 < 50000 || Double.isNaN(b1) || b1 < 5 * avgMin) { return; } low = true; }
+        else if (!Double.isNaN(b1) && avgMin > 0 && b1 < 1.5 * avgMin) { return; } /* price jump without volume behind it (fake wick / thin book) */
+        if (!Double.isNaN(spread) && spread > 0.01) { return; } /* gap between buy and sell over 1%: slippage would eat the move */
         double d1 = rise(r, 60000L, now, p), d3 = rise(r, 180000L, now, p), d5 = rise(r, 300000L, now, p);
         double t1 = Math.max(4.0, ps.getFloat("p1", 4f)), t3 = Math.max(7.0, ps.getFloat("p3", 7f)), t5 = Math.max(10.0, ps.getFloat("p5", 10f)); /* 1.3 owner: the agreed standard rule on all 5 exchanges (4% in 1 min, 7% in 3 min, 10% in 5 min); lower levels made bullish / bearish moves look like pumps */
         int tier = 0; String why = ""; boolean up = true; double mv = 0;
@@ -137,9 +152,7 @@ final class NativeAlerts {
         /* a coin that keeps pumping / dumping alerts again once it has moved one more trigger step beyond the last alert (at most every 2 min) */
         Double lp = FPX.get(fk); boolean further = lp != null && lp > 0 && (up ? (p / lp - 1) * 100 >= t1 : (1 - p / lp) * 100 >= t1) && ft != null && now - ft >= 2 * 60000L;
         if (ft != null && now - ft < 15 * 60000L && (fti == null || tier <= fti) && !further) { return; }
-        FIRED.put(fk, now); FTIER.put(fk, tier); FPX.put(fk, p);
-        try { org.json.JSONArray lg = new org.json.JSONArray(ps.getString("log563", "[]")); lg.put(new org.json.JSONObject().put("s", sym).put("u", up ? 1 : 0).put("t", now).put("p", p)); while (lg.length() > 200) { lg.remove(0); } ps.edit().putString("log563", lg.toString()).apply(); } catch (Exception ignore) { }
-        out.add(new String[]{up ? "1" : "0", ex, sym, why, trim(p), String.valueOf(Math.round(vol)), String.valueOf(mv)});
+        out.add(new String[]{up ? "1" : "0", ex, sym, why + (low ? " · early low-cap" : ""), trim(p), String.valueOf(Math.round(vol)), String.valueOf(mv), fk, String.valueOf(tier), String.valueOf(p), low ? "1" : "0"});
     }
     private static boolean quiet(Context c) {
         SharedPreferences ps = PumpAlert.sp(c); int a = ps.getInt("qs", -1), b = ps.getInt("qe", -1); if (a < 0 || b < 0 || a == b) { return false; }
@@ -150,10 +163,28 @@ final class NativeAlerts {
         SharedPreferences ps = PumpAlert.sp(c); if (!ps.getBoolean("on", true)) { return; }
         String ex = ps.getString("ex", "bmygo"); long now = System.currentTimeMillis(); java.util.ArrayList<String[]> out = new java.util.ArrayList<>();
         if (ex.indexOf('b') >= 0) { try { JSONArray a = new JSONArray(get("https://fapi.binance.com/fapi/v1/ticker/24hr")); for (int i = 0; i < a.length(); i++) { JSONObject o = a.getJSONObject(i); String s = o.optString("symbol"); if (s.endsWith("USDT") && !s.contains("_")) { feed(c, "Binance", s.substring(0, s.length() - 4), o.optDouble("lastPrice", 0), o.optDouble("quoteVolume", 0), now, out); } } } catch (Exception ignored) { } }
-        if (ex.indexOf('m') >= 0) { try { JSONArray a = new JSONObject(get("https://api.mexc.com/api/v1/contract/ticker")).optJSONArray("data"); for (int i = 0; a != null && i < a.length(); i++) { JSONObject o = a.getJSONObject(i); String s = o.optString("symbol"); if (s.endsWith("_USDT")) { feed(c, "MEXC", s.substring(0, s.length() - 5), o.optDouble("lastPrice", 0), o.optDouble("amount24", 0), now, out); } } } catch (Exception ignored) { } }
-        if (ex.indexOf('y') >= 0) { try { JSONArray a = new JSONObject(get("https://api.bybit.com/v5/market/tickers?category=linear")).getJSONObject("result").optJSONArray("list"); for (int i = 0; a != null && i < a.length(); i++) { JSONObject o = a.getJSONObject(i); String s = o.optString("symbol"); if (s.endsWith("USDT")) { feed(c, "Bybit", s.substring(0, s.length() - 4), o.optDouble("lastPrice", 0), o.optDouble("turnover24h", 0), now, out); } } } catch (Exception ignored) { } }
-        if (ex.indexOf('g') >= 0) { try { JSONArray a = new JSONObject(get("https://api.bitget.com/api/v2/mix/market/tickers?productType=USDT-FUTURES")).optJSONArray("data"); for (int i = 0; a != null && i < a.length(); i++) { JSONObject o = a.getJSONObject(i); String s = o.optString("symbol"); if (s.endsWith("USDT")) { feed(c, "Bitget", s.substring(0, s.length() - 4), o.optDouble("lastPr", 0), o.optDouble("usdtVolume", o.optDouble("quoteVolume", 0)), now, out); } } } catch (Exception ignored) { } }
-        if (ex.indexOf('o') >= 0) { try { JSONArray a = new JSONObject(get("https://www.okx.com/api/v5/market/tickers?instType=SWAP")).optJSONArray("data"); for (int i = 0; a != null && i < a.length(); i++) { JSONObject o = a.getJSONObject(i); String s = o.optString("instId"); if (s.endsWith("-USDT-SWAP")) { double l = o.optDouble("last", 0); feed(c, "OKX", s.substring(0, s.length() - 10), l, o.optDouble("volCcy24h", 0) * l, now, out); } } } catch (Exception ignored) { } }
+        if (ex.indexOf('m') >= 0) { try { JSONArray a = new JSONObject(get("https://api.mexc.com/api/v1/contract/ticker")).optJSONArray("data"); for (int i = 0; a != null && i < a.length(); i++) { JSONObject o = a.getJSONObject(i); String s = o.optString("symbol"); if (s.endsWith("_USDT")) { double bi = o.optDouble("bid1", 0), ak = o.optDouble("ask1", 0); feed(c, "MEXC", s.substring(0, s.length() - 5), o.optDouble("lastPrice", 0), o.optDouble("amount24", 0), bi > 0 && ak > 0 ? (ak - bi) / ak : Double.NaN, now, out); } } } catch (Exception ignored) { } }
+        if (ex.indexOf('y') >= 0) { try { JSONArray a = new JSONObject(get("https://api.bybit.com/v5/market/tickers?category=linear")).getJSONObject("result").optJSONArray("list"); for (int i = 0; a != null && i < a.length(); i++) { JSONObject o = a.getJSONObject(i); String s = o.optString("symbol"); if (s.endsWith("USDT")) { double bi = o.optDouble("bid1Price", 0), ak = o.optDouble("ask1Price", 0); feed(c, "Bybit", s.substring(0, s.length() - 4), o.optDouble("lastPrice", 0), o.optDouble("turnover24h", 0), bi > 0 && ak > 0 ? (ak - bi) / ak : Double.NaN, now, out); } } } catch (Exception ignored) { } }
+        if (ex.indexOf('g') >= 0) { try { JSONArray a = new JSONObject(get("https://api.bitget.com/api/v2/mix/market/tickers?productType=USDT-FUTURES")).optJSONArray("data"); for (int i = 0; a != null && i < a.length(); i++) { JSONObject o = a.getJSONObject(i); String s = o.optString("symbol"); if (s.endsWith("USDT")) { double bi = o.optDouble("bidPr", 0), ak = o.optDouble("askPr", 0); feed(c, "Bitget", s.substring(0, s.length() - 4), o.optDouble("lastPr", 0), o.optDouble("usdtVolume", o.optDouble("quoteVolume", 0)), bi > 0 && ak > 0 ? (ak - bi) / ak : Double.NaN, now, out); } } } catch (Exception ignored) { } }
+        if (ex.indexOf('o') >= 0) { try { JSONArray a = new JSONObject(get("https://www.okx.com/api/v5/market/tickers?instType=SWAP")).optJSONArray("data"); for (int i = 0; a != null && i < a.length(); i++) { JSONObject o = a.getJSONObject(i); String s = o.optString("instId"); if (s.endsWith("-USDT-SWAP")) { double l = o.optDouble("last", 0), bi = o.optDouble("bidPx", 0), ak = o.optDouble("askPx", 0); feed(c, "OKX", s.substring(0, s.length() - 10), l, o.optDouble("volCcy24h", 0) * l, bi > 0 && ak > 0 ? (ak - bi) / ak : Double.NaN, now, out); } } } catch (Exception ignored) { } }
+        /* 2.9.2: other exchanges must confirm (when the coin trades there), one alert per coin and direction, every alert logged with what it was based on (for the comparison table) */
+        java.util.ArrayList<String[]> ok = new java.util.ArrayList<>();
+        java.util.HashSet<String> coinDone = new java.util.HashSet<>();
+        for (String[] a : out) {
+            boolean up = "1".equals(a[0]); String coin = a[2], dir = up ? "+" : "-", ck = coin + dir;
+            if (coinDone.contains(ck)) { continue; }
+            int others = 0, conf = 0;
+            for (String ek : new String[]{"Binance", "MEXC", "Bybit", "Bitget", "OKX"}) { if (ek.equals(a[1])) { continue; } ArrayDeque<double[]> r2 = RING.get(ek + ":" + coin); if (r2 == null || r2.isEmpty() || now - r2.peekLast()[0] > 60000L) { continue; } others++; double d = rise(r2, 60000L, now, r2.peekLast()[1]), d3 = rise(r2, 180000L, now, r2.peekLast()[1]); double best = Double.isNaN(d) ? d3 : (Double.isNaN(d3) ? d : (up ? Math.max(d, d3) : Math.min(d, d3))); if (!Double.isNaN(best) && (up ? best >= 1.5 : best <= -1.5)) { conf++; } }
+            if (others > 0 && conf == 0) { Long pt = PEND.get(ck); if (pt == null) { PEND.put(ck, now); continue; } if (now - pt < 20000L) { continue; } } /* wait up to ~20 s for another exchange to show the move */
+            PEND.remove(ck);
+            Long fc = FIREDC.get(ck); boolean further = false; try { Double lp = FPX.get(a[7]); further = lp != null && lp > 0 && Math.abs(Double.parseDouble(a[9]) / lp - 1) * 100 >= 4; } catch (Exception ignored) { }
+            if (fc != null && now - fc < 10 * 60000L && !further) { continue; }
+            coinDone.add(ck); FIREDC.put(ck, now); FIRED.put(a[7], now); try { FTIER.put(a[7], Integer.parseInt(a[8])); FPX.put(a[7], Double.parseDouble(a[9])); } catch (Exception ignored) { }
+            if (others > 0) { a[3] = a[3] + " · " + (conf > 0 ? "confirmed on " + (conf + 1) + " exchanges" : "only on " + a[1] + " so far"); }
+            try { org.json.JSONArray lg = new org.json.JSONArray(ps.getString("log563", "[]")); lg.put(new org.json.JSONObject().put("s", coin).put("u", up ? 1 : 0).put("t", now).put("p", Double.parseDouble(a[9])).put("x", a[1]).put("v", Double.parseDouble(a[5])).put("lc", "1".equals(a[10]) ? 1 : 0).put("cf", conf).put("w", a[3])); while (lg.length() > 400) { lg.remove(0); } ps.edit().putString("log563", lg.toString()).apply(); } catch (Exception ignore) { }
+            ok.add(new String[]{a[0], a[1], a[2], a[3], a[4], a[5], a[6]});
+        }
+        out = ok;
         if (out.isEmpty() || quiet(c)) { return; }
         if (c.getSharedPreferences("mw_mode538", Context.MODE_PRIVATE).getBoolean("tradeOff", false)) { return; }
         java.util.Collections.sort(out, (x, y) -> Double.compare(Double.parseDouble(y[6]), Double.parseDouble(x[6])));
@@ -164,7 +195,7 @@ final class NativeAlerts {
             String body = a[3] + " · now " + a[4] + " · 24h volume $" + String.format(java.util.Locale.US, "%,d", Long.parseLong(a[5])) + ". Fast moves reverse fast: use a stop.";
             String js = "window.__pump545&&window.__pump545(" + new JSONArray(java.util.Arrays.asList(a)).toString() + ");";
             if (WebHolder.isFg()) { WebHolder.js(js); }
-            else { try { if (WebHolder.alive()) { WebHolder.js("window.__mwBgPump=1;" + js + "window.__mwBgPump=0;"); } } catch (Throwable ignored) { } PumpAlert.fire(c, up, a[1] + ":" + a[2], title, body); } /* 1.2.2: MSAATB also gets the alert while the app is in the background */
+            else { try { if (WebHolder.alive()) { WebHolder.js("window.__mwBgPump=1;" + js + "window.__mwBgPump=0;"); } } catch (Throwable ignored) { } if (System.currentTimeMillis() - sp(c).getLong("js_" + a[2], 0) > 180000L) { PumpAlert.fire(c, up, a[1] + ":" + a[2], title, body); } } /* 2.9.2: the old scanner already alerted this coin in the last 3 min: no second notification */ /* 1.2.2: MSAATB also gets the alert while the app is in the background */
         }
     }
 
