@@ -918,6 +918,34 @@ final class Bridge {
         return false;
     }
 
+    /* 2.9: list the backup files the app saved in Downloads/MintooSuite, and delete the ones the owner picks (the app may delete its own files without any permission) */
+    @JavascriptInterface
+    public String bkList(String tok) {
+        if (!ok(tok)) { return "[]"; }
+        org.json.JSONArray out = new org.json.JSONArray();
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                String[] cols = { android.provider.MediaStore.MediaColumns._ID, android.provider.MediaStore.MediaColumns.DISPLAY_NAME, android.provider.MediaStore.MediaColumns.SIZE, android.provider.MediaStore.MediaColumns.DATE_MODIFIED };
+                android.database.Cursor c = ctx.getContentResolver().query(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cols, android.provider.MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?", new String[] { "MintooSuite_backup_%" }, android.provider.MediaStore.MediaColumns.DATE_MODIFIED + " DESC");
+                if (c != null) { try { while (c.moveToNext()) { org.json.JSONObject o = new org.json.JSONObject(); o.put("id", c.getLong(0)); o.put("n", c.getString(1)); o.put("s", c.getLong(2)); o.put("t", c.getLong(3) * 1000L); out.put(o); } } finally { c.close(); } }
+            }
+        } catch (Exception ignored) { }
+        return out.toString();
+    }
+
+    @JavascriptInterface
+    public int bkDel(String tok, String idsJson) {
+        if (!ok(tok)) { return 0; }
+        int n = 0;
+        try {
+            org.json.JSONArray a = new org.json.JSONArray(idsJson);
+            for (int i = 0; i < a.length(); i++) {
+                try { android.net.Uri u = android.content.ContentUris.withAppendedId(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, a.getLong(i)); n += ctx.getContentResolver().delete(u, null, null); } catch (Exception ignored) { }
+            }
+        } catch (Exception ignored) { }
+        return n;
+    }
+
     @JavascriptInterface
     public void shareText(String tok, String title, String text) {
         if (!ok(tok)) { return; }
