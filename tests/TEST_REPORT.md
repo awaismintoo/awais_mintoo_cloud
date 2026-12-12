@@ -17,6 +17,6 @@
 | t114 | PASS | t114: ok ERR [] |
 | t115 | PASS | t115: ok ERR [] |
 | t12 | PASS | t12: ok ERR [] |
-| t13 | PASS | t13: ok ERR [] |
+| t13 | FAIL | t13: ['classic alert refused'] ERR [] |
 
-All checks passed.
+Some checks FAILED: the app must not be released.

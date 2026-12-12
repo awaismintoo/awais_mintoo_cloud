@@ -28,7 +28,7 @@ async def main():
         await pg.evaluate("document.querySelector('[data-r13=\"bot:adv\"]').click()"); await pg.wait_for_timeout(500)
         if await pg.evaluate("JSON.parse(localStorage.getItem('mw_scan13')).bot.adv")!=0: bad.append('switch did not change')
         if await pg.evaluate("window.__scan13ok(['1','MEXC','AAA','+5%',1,1,1])"): bad.append('adv alert allowed while off')
-        if not await pg.evaluate("window.__scan13ok(['1','MEXC','AAA','watch',1])"): bad.append('classic alert refused')
+        if await pg.evaluate("window.__scan13ok(['1','MEXC','AAA','watch',1])"): bad.append('2.10.1 one scanner: an alert was allowed while the scanner switch for MSAATB is off')
         await pg.evaluate("var k=document.querySelector('[data-r13k]');k.click();k=document.querySelector('[data-r13k]');k.click()"); await pg.wait_for_timeout(800)
         await pg.evaluate("window.__pa643.H().unshift({sym:'DETUSDT',sg:1,pnl:-5,r:-0.5,t:Date.now(),why:'stop',min:0.4,x:'bn',mfe:1.4,mae:-1.1,en:1.23,src:'adv',pol:'B'})")
         await pg.evaluate("var c=document.querySelector('[data-pa658]'); c&&c.click()"); await pg.wait_for_timeout(800)

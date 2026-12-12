@@ -919,6 +919,10 @@ final class Bridge {
     }
 
     /* 2.9: list the backup files the app saved in Downloads/MintooSuite, and delete the ones the owner picks (the app may delete its own files without any permission) */
+    /* 2.10.1: true once after the owner closed the app himself (back / swiped away): the app then opens on Home */
+    @JavascriptInterface
+    public boolean closedFlag(String tok) { if (!ok(tok)) { return false; } try { android.content.SharedPreferences s = ctx.getSharedPreferences("mw_open", 0); boolean c = s.getBoolean("closed", false); s.edit().putBoolean("closed", false).apply(); return c; } catch (Exception e) { return false; } }
+
     @JavascriptInterface
     public String bkList(String tok) {
         if (!ok(tok)) { return "[]"; }

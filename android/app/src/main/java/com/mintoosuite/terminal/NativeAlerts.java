@@ -123,8 +123,9 @@ final class NativeAlerts {
         float floor = ps.getFloat("minVol", 3e6f); boolean low = false;
         double b1 = burst(rv, 60000L, now, vol), b2 = burst(rv, 120000L, now, vol), avgMin = vol / 1440.0;
         if (vol < floor) { if (vol < 1.5e6 || Double.isNaN(b2) || b2 < 50000 || Double.isNaN(b1) || b1 < 5 * avgMin) { return; } low = true; }
-        else if (!Double.isNaN(b1) && avgMin > 0 && b1 < 1.5 * avgMin) { return; } /* price jump without volume behind it (fake wick / thin book) */
-        if (!Double.isNaN(spread) && spread > 0.01) { return; } /* gap between buy and sell over 1%: slippage would eat the move */
+        String note = ""; /* 2.10.1: these checks label the alert (and feed MSAATB's checks); they no longer block it */
+        if (!low && !Double.isNaN(b1) && avgMin > 0 && b1 < 1.5 * avgMin) { note += " · little volume behind it"; }
+        if (!Double.isNaN(spread) && spread > 0.01) { note += " · wide buy/sell gap"; }
         double d1 = rise(r, 60000L, now, p), d3 = rise(r, 180000L, now, p), d5 = rise(r, 300000L, now, p);
         double t1 = Math.max(4.0, ps.getFloat("p1", 4f)), t3 = Math.max(7.0, ps.getFloat("p3", 7f)), t5 = Math.max(10.0, ps.getFloat("p5", 10f)); /* 1.3 owner: the agreed standard rule on all 5 exchanges (4% in 1 min, 7% in 3 min, 10% in 5 min); lower levels made bullish / bearish moves look like pumps */
         int tier = 0; String why = ""; boolean up = true; double mv = 0;
@@ -152,7 +153,7 @@ final class NativeAlerts {
         /* a coin that keeps pumping / dumping alerts again once it has moved one more trigger step beyond the last alert (at most every 2 min) */
         Double lp = FPX.get(fk); boolean further = lp != null && lp > 0 && (up ? (p / lp - 1) * 100 >= t1 : (1 - p / lp) * 100 >= t1) && ft != null && now - ft >= 2 * 60000L;
         if (ft != null && now - ft < 15 * 60000L && (fti == null || tier <= fti) && !further) { return; }
-        out.add(new String[]{up ? "1" : "0", ex, sym, why + (low ? " · early low-cap" : ""), trim(p), String.valueOf(Math.round(vol)), String.valueOf(mv), fk, String.valueOf(tier), String.valueOf(p), low ? "1" : "0"});
+        out.add(new String[]{up ? "1" : "0", ex, sym, why + (low ? " · early low-cap" : "") + note, trim(p), String.valueOf(Math.round(vol)), String.valueOf(mv), fk, String.valueOf(tier), String.valueOf(p), low ? "1" : "0"});
     }
     private static boolean quiet(Context c) {
         SharedPreferences ps = PumpAlert.sp(c); int a = ps.getInt("qs", -1), b = ps.getInt("qe", -1); if (a < 0 || b < 0 || a == b) { return false; }
@@ -175,7 +176,6 @@ final class NativeAlerts {
             if (coinDone.contains(ck)) { continue; }
             int others = 0, conf = 0;
             for (String ek : new String[]{"Binance", "MEXC", "Bybit", "Bitget", "OKX"}) { if (ek.equals(a[1])) { continue; } ArrayDeque<double[]> r2 = RING.get(ek + ":" + coin); if (r2 == null || r2.isEmpty() || now - r2.peekLast()[0] > 60000L) { continue; } others++; double d = rise(r2, 60000L, now, r2.peekLast()[1]), d3 = rise(r2, 180000L, now, r2.peekLast()[1]); double best = Double.isNaN(d) ? d3 : (Double.isNaN(d3) ? d : (up ? Math.max(d, d3) : Math.min(d, d3))); if (!Double.isNaN(best) && (up ? best >= 1.5 : best <= -1.5)) { conf++; } }
-            if (others > 0 && conf == 0) { Long pt = PEND.get(ck); if (pt == null) { PEND.put(ck, now); continue; } if (now - pt < 20000L) { continue; } } /* wait up to ~20 s for another exchange to show the move */
             PEND.remove(ck);
             Long fc = FIREDC.get(ck); boolean further = false; try { Double lp = FPX.get(a[7]); further = lp != null && lp > 0 && Math.abs(Double.parseDouble(a[9]) / lp - 1) * 100 >= 4; } catch (Exception ignored) { }
             if (fc != null && now - fc < 10 * 60000L && !further) { continue; }

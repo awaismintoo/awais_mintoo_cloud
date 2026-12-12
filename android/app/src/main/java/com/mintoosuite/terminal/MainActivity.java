@@ -177,6 +177,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        try { if (isFinishing() && !isChangingConfigurations()) { getSharedPreferences("mw_open", 0).edit().putBoolean("closed", true).apply(); } } catch (Throwable ignored) { } /* 2.10.1: closed by the owner */
         if (cur == this) { cur = null; }
         AdsHelper.destroy();
         WebHolder.detach();
