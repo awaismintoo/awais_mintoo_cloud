@@ -11,7 +11,7 @@ def mock(url):
             t=now-(n-1-i)*iv; c=100+8*math.sin(i/9.0)+3*math.sin(i/2.3); o=100+8*math.sin((i-1)/9.0)+3*math.sin((i-1)/2.3)
             rows.append([t,str(o),str(max(o,c)+0.6),str(min(o,c)-0.6),str(c),'1000',t+iv-1,'100000',50,'500','50000','0'])
         return rows
-    if 'fapi/v1/ticker/24hr?symbol=' in url:
+    if 'fapi/v1/ticker/24hr?symbol=' in url and 'BTC' not in url:
         import re
         sy=re.search(r'symbol=(\w+)',url).group(1)
         px={'BTCUSDT':'104055.3','ETHUSDT':'3890.12','XAUUSDT':'2650.55'}.get(sy,'1.0')
