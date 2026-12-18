@@ -129,7 +129,7 @@ public class MainActivity extends AppCompatActivity {
 
     /* a tapped notification carries its title and text; the page asks for them and opens that coin's chart */
     static int sat629 = 24;
-    private String notifJson;
+    String notifJson;
 
     void grabNotif(Intent in) {
         try {

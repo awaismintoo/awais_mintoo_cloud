@@ -785,6 +785,10 @@ final class Bridge {
         return f;
     }
 
+    /* 3.1: lets the page know at start-up that a notification tap is waiting, so it does not jump to Home first */
+    @JavascriptInterface
+    public boolean hasNotif() { try { MainActivity a = MainActivity.cur; return a != null && a.notifJson != null; } catch (Throwable e) { return false; } }
+
     @JavascriptInterface
     public String notifOpen(String tok) {
         if (!ok(tok)) { return ""; }
