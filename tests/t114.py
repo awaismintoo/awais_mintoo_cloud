@@ -12,7 +12,7 @@ async def m():
     await pg.wait_for_timeout(2500)
     await pg.evaluate("""(function(){var S=window.__S;var k=[],p=100,t=Date.now()-200*60000;for(var i=0;i<200;i++){var o=p;p=p*(1+(Math.sin(i/7)*0.004));k.push({t:t+i*60000,o:o,h:Math.max(o,p)*1.002,l:Math.min(o,p)*0.998,c:p,v:1000});}S.chart.k=k;})()""")
     await pg.wait_for_timeout(1500)
-    px="(function(){var c=document.getElementById('cv');if(!c)return -1;var d=c.getContext('2d').getImageData(10,10,1,1).data;return d[0]+d[1]+d[2]})()"
+    px="(function(){var c=document.getElementById('cv');if(!c)return -1;var d=c.getContext('2d').getImageData(1,1,1,1).data;return d[0]+d[1]+d[2]})()"
     light=await pg.evaluate(px)
     await pg.evaluate("document.getElementById('cp654').dispatchEvent(new MouseEvent('click',{bubbles:true}))")
     await pg.wait_for_timeout(1500)
