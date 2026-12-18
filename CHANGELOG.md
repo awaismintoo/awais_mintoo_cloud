@@ -1,3 +1,189 @@
-## 1.8.7 (build 730)
-- ct652 box recreated when re-rendered away; loading state; installer wait countdown.
+# MintooSuite changelog
 
+Developed by Muhammad Awais in collaboration with Claude by Anthropic.
+
+## 3.2.5 (18 Dec 2026)
+- Much lighter app: the hidden All-windows grid (4,600 screen elements) is now built only when you open it, cutting screen elements by about 70% and making every window switch faster
+- If Android restarts the app while you open a pump/dump alert, it remembers the coin and goes straight to its chart, not Home
+- Every window (chart, MSAATB, Home and others) appears only once it has settled: no jumps or flicker while it loads
+- Opening a coin chart from Ideas or an alert: one positioning step only, no second adjustment afterwards
+- Coming back to the app on a chart keeps the chart exactly where it was
+- Chart layers panel tidied: compact buttons that wrap (nothing cut off), clearer background, and a bigger ✕ that always closes it
+- ✏️ Drawing-tools button can be dragged anywhere (place remembered for portrait and landscape); dragging it no longer moves the chart
+- Installer opens only one Android Install box: the second install the app started by itself (which made the box hang on Installing…) is removed
+
+## 3.2.4 (18 Dec 2026)
+- Chart: glass candles (light shine and depth), candles fill the whole chart area, one top bar with price, % change and MA7 / MA25 / MA99 (no second copy lower down)
+- MSAATB early/middle/late tag moved up, just under the top bar
+- Chart layer rows (My trades, Tags %, App calls) no longer flash in and out: they live only in the ☰ Layers panel
+- Dragging the ☰ Layers button no longer moves the chart
+- Landscape to portrait: the chart appears once, already centred, with no flicker or jumps
+- Prices restart within about 12 seconds if they stop, and straight away when you come back to the app or the internet returns
+- Menu scrolls much more smoothly: the page behind it no longer scrolls or redraws
+- Tapping a pump/dump alert always opens that exact coin and exchange, also when a chart of another coin is already open
+- Chart price scale stays steady: candles no longer jump up and down with every price tick
+- Your live trade bar on the chart no longer appears and vanishes, so the chart no longer jumps down after tapping ▲L / ▼S
+- Moon button moved a little away from the search button
+- Gold & Markets tile on Home: light green-yellow-orange colour with its name and live gold price always readable
+
+## 3.2.3 (18 Dec 2026)
+- Chart drawing brought back exactly as on 16 Dec: wide bright candles, live green/red price box with countdown, clean price scale
+- Pro chart button removed: the moon button at the top switches dark mode for the chart too
+- Tapping a pump/dump alert (lock screen or notification shade) opens that coin's chart straight away, without passing through Home
+
+## 3.2.2 (18 Dec 2026)
+- Pump & dump: peak protection — when a pump or dump is up at least 3% and each new push is smaller than the one before, the stop tightens to just beyond the last minute\u2019s swing, so the peak is not given back. It only tightens, never loosens; your 3 tiers stay as they are
+- Grid trades now run: its on-switch was never set, so it had never traded (paper first, strict sideways-range rules)
+- 📊 Weekly report card in the MSAATB window: trades, win rate, profit factor, net, best and worst coin, best time of day
+- Kill switch: after it runs, a card lists every item stopped (✅) or failed (❌) with the reason; it closes by itself after 20 seconds
+- Tapping the logo opens your Profile (the search button no longer blocks it)
+- INFO button keeps its size when pressed
+- Home: My results · MSAATB · Master kill switch · Money Quest in one sliding row
+- Opening the app after closing it always starts on Home; switching to another app and back keeps you where you were
+- Much smoother Home, Markets and Menu: the app no longer redraws the whole page every 3 seconds while you touch or scroll, and no longer rebuilds the Menu while it is open
+- Gold & Markets tile shows its text again
+- Charts: fewer, wider candles in portrait and landscape, deeper green and red like the 16 Dec look
+- Switching away and back no longer sends you to Home
+
+## 3.2.1 (18 Dec 2026)
+- Pump & dump: each trade can lose at most 3% of your pump money
+- Pump & dump: 3-tier trailing stop — at +3% the stop moves to break-even, at +6% it locks half the gain, at +12% it locks 75%
+- Pump & dump: when the move halts and starts giving back, MSAATB takes the profit; if it restarts in the same direction within 10 minutes it can enter again (up to 3 times)
+- Pump & dump: halt memory — MSAATB stops re-entering coins that usually reverse after a halt
+- Pump & dump trades show whether the move is fresh money or a short squeeze (Binance open interest)
+- MSAATB planned trades: Scalp pauses for 24 h when it is losing; Trend and Grid keep running
+- Smaller ▲L ▼S buttons
+
+## 3.2.0 (18 Dec 2026)
+- Instant start: MintooSuite shows Home the moment you open it, while the rest loads behind it (from the second start after this update)
+- Chart: Projected path and signal boxes keep their size, so the page no longer shifts when they refresh
+- MSAATB window: control cards keep their size while loading
+
+## 3.1.9 (18 Dec 2026)
+- Updates: MintooSuite now installs its own update. Tap Update in the Android box; the app reopens by itself (first time only: allow MintooSuite to install updates)
+- Coming back after a minute: Home stays; the last window no longer comes back a moment later
+- Landscape chart shows about 70% more candles
+- Faster start: less work while the app opens
+
+## 3.1.8 (18 Dec 2026)
+- Chart: bright, pure green and red candles (Binance colours), wider bodies, lighter grid; solid candles by default
+- Removed the two-tone and striped overlays inside candles that made them look muddy
+- New ✏️ drawing toolbar on the left of the chart: trend line, horizontal line, ray, zone box, Fibonacci, Long and Short plans, measure, text, magnet, undo, delete all; drawings are saved for each coin
+- No long explanation boxes when you pick a drawing tool
+
+## 3.1.7 (18 Dec 2026)
+- Home: My results · MSAATB · Master kill switch · Money Quest in one 2×2 block
+- Tap the logo to open your Profile; the separate profile button is removed
+- Turning the phone back from landscape: the chart is back in place at once, no delay or jump
+- Coming back to the app after a minute: Home shows at once, without the last window flashing first
+- Gold & Markets tile updates every half second and flashes green or red on each price tick
+- Menu: one Expand all / Collapse all button that switches, in a 3D style; smoother scrolling
+- No empty space under the last tile in every window
+- Scanners & live data has a coloured 3D icon
+- Chart: much lighter background work (the long freezes are gone in testing); layers panel rows stay one line each so nothing jumps; ☰ button drags smoothly anywhere
+
+## 3.1.6 (18 Dec 2026)
+- Chart: sharper candles at your phone's full screen quality, solid candles with slight depth
+- Much smoother: removed loops that rebuilt the chart tab row hundreds of times a second; news strips run as smooth native animations
+- No more jump back while scrolling (old scroll guard removed); MSAATB window stays where you scroll
+- Hidden items no longer flash before hiding (Money Quest Tip of the day and Bull vs Bear, and every other window)
+- Icons no longer switch between emoji and line icons
+- Menu opens without sliding and without white boxes behind icons
+- % under Gold, Bitcoin and Ethereum stays put
+- Home: Gem of the day back under Word of the day; MSAATB button back (new icon); Losing streaks bar right under its title
+- Opening the app always starts on Home
+- Gold window: no empty grey box; Gold & Markets tile always shows its text and live colour
+- All · every market on Home opens Markets
+- Make this my home screen bar and its empty space removed from all windows
+- MSAATB window: bottom Amount to trade copy and widget tile removed; Activity folded under an arrow
+- Chart layers: Reset height and Reset chart removed (top Reset is enough); zoom explanation removed
+
+## 3.1.5 (18 Dec 2026)
+- Chart fills the space above the trade buttons: candles, volume and time line all visible, no empty gap above or below
+- New 👁 Stop lines button (chart › More tools): shows or hides the stop lines; signals stay
+- News strip runs without stopping or restarting
+- Gold, Bitcoin and Ethereum tiles always show a price
+- Recommendation tile under the chart is shown in full again; empty spaces under section titles removed
+- Landscape: the two blue arrow buttons moved clear of the phone bars so they respond to taps
+- Home Gold desk and Ideas no longer shift while loading
+- Chart layers: all chart buttons now sit in one see-through panel over the chart, opened with the small ☰ button at the top-left of the chart; tick and untick and watch the chart change live
+- 🏷 tags switch lives inside that panel, so it no longer floats or flickers
+- UT Bot and MSAATB signal marks are smaller and a little see-through so they do not hide candles
+
+## 3.1.4 (18 Dec 2026)
+- Menu: 3D icons with names only, no white squares or description lines
+- Bottom buttons no longer show big text when tapped
+- Losing streaks back to its original look with the live bar
+- No offline flash when you come back to the app after minimising or switching apps
+
+## 3.1.3 (18 Dec 2026)
+- Drag-trade bar and its risk box removed for good (it showed on Home)
+- Chart: one-line coin line on top and slimmer volume strip, so the candles get more room
+- Chart: Open-on-top-sites and Test-my-live-connections boxes removed; landscape top and bottom tabs fixed (small at the edge, fully tappable)
+- Chart window: boxes below the chart start folded (tap a title to open), so nothing pushes the page around; empty space and the ⋯ box at the bottom of windows removed
+- Chart: Buy/Sell bar at the very bottom; previous/next coin row removed; indicator buttons smaller and aligned, Values beside VOL, tools moved up under the indicator rows
+- Tapping an alert while the app is open now switches the chart
+- Full-screen button keeps its place after leaving full screen
+- Chart: clean price column like 15 Dec (no level boxes or % box on it), bigger candle area
+- Chart: all signal explanations in one 📋 Signal details bar (closed), so the window no longer jumps
+- Home: thin date · time · Hijri · prayer strip under the title; welcome tile restored; Gem of the day back; the 8 shortcut buttons back (Trading Analyst first, Strategy last)
+- Market tiles: names on the left; DXY tile readable
+- Profile: Account cards no longer flash
+- Opening a chart from an alert reconnects prices at once
+
+## 3.1.2 (18 Dec 2026)
+- Bigger, clearer chart: fills the screen height, slimmer price column, tighter margins, slimmer volume
+- Welcome tile restored; date, time, Hijri and next prayer now in the top header
+- No more empty spaces or growing boxes (the box-height lock was removed); Ideas and Profile no longer jump
+- Profile: Account cards stay put (no appearing and disappearing); header text readable
+- Status dot turns red only after 20 s without live prices (no more offline/online blinking)
+- MSAATB: no fixed coin limit; the pump money is the only limit
+- Notification opens the chart with live prices at once
+- Long / Short / Bots / MSAATB AI bar keeps fixed sizes; full-screen button returns to its place
+- Version line removed from the bottom of every window (it is in Menu › About)
+- MSAATB AI shortcut back in My shortcuts
+
+## 3.1.1 (18 Dec 2026)
+- Chart: 🧠 Smart money layer (BOS · CHoCH · order blocks) in 🧰 More tools
+- Chart: stop-hunt marks are labelled SH and sit away from the wick; older MSAATB signals are small M circles; softer timeframe pills
+- MSAATB control shows the live planned-trades account (equity, free cash, open); tap a figure for its details
+- Dictionary: one search box with English → اردو / اردو → English; Urdu words show the Urdu meaning
+- Movers and markets keep their order for 10 s, so rows stop jumping
+- New Scanners & live data window (Menu › Trading)
+- Offline downloads without the duplicate Backup box; long shop lists fold under ▾
+
+## 3.0.5 (18 Dec 2026)
+- Chart signals back: UT Bot line and BUY/SELL tags, MSAATB signal marks and support/resistance lines are drawn again
+- Chart buttons in one row: UT Bot · MSAATB signals · Support/Resistance · Replay; Reset height, Reset chart, Calmer and Drag trade removed
+- ⇅ drag-to-trade handle removed from the chart
+- ⚡ Go live now says why a trade cannot be copied to real money
+- Prices reconnect at once when you come back to the app; no flashing Live data paused bar
+- Home: date, time, Hijri and next prayer inside the welcome tile; Gold & DXY live; Losing streaks back; Pick what you use most removed; Gem of the day has no ✕
+- Gold desk buttons aligned; Profile text readable; Market heat in Menu › Trading
+- Home boxes keep their height (no jumping); Alert replay tile no longer disappears
+
+## 3.0.4 (18 Dec 2026)
+- Calmer windows: boxes in MSAATB, Alert centre, Ideas, Chart and Menu no longer jump or change size while you scroll or while the window refreshes.
+- Icons are drawn in the same moment as the window, so they no longer change in front of you.
+- New 3D Menu icons, one per item, coloured by section, with no boxes behind them.
+- MSAATB has its own android icon everywhere: Menu, the floating MSAATB button and the MSAATB AI button.
+- Settings: removed Trading & MSAATB, Trading level, Signal feed, Look & accessibility, 3D presenter & 360° launcher and Read this window aloud (they live in Menu or were not needed).
+- Chart: the price scale fits the candles, so a leftover average line can no longer squeeze them into a thin strip.
+
+## 3.0.3 (18 Dec 2026)
+- MSAATB window: the background-running line no longer sits inside the window, so boxes below it stop jumping up and down.
+- Menu: Collapse all works again.
+- Chart: turns to landscape when you turn the phone; the round 🔄 button (bottom right) locks it upright 🔒 and unlocks it.
+- Smoother scrolling: the page-position guard runs half as often and ignores tiny moves.
+- Installer: every phone command has a time limit, so it cannot hang.
+
+## 3.0.2 (18 Dec 2026)
+- After an update the app opens on Home.
+- Home date line shows the next prayer (Islamabad until you choose your place in Namaz timings).
+- News strips move smoothly at one steady speed, like a TV ticker; touch to pause.
+- Alert centre: no more tall empty cards; long text is cut to 3 lines so cards keep one size.
+- Report (bash ~/mw_report.sh) now opens the app first and includes a small log of jumps and blank screens, kept inside the app only.
+- Installer: if Android is slow on the Install box, it opens it again by itself.
+
+## 3.0.1 (18 Dec 2026)
+- Chart BUY / SELL tags are off unless you switch them on with the 🏷 button.

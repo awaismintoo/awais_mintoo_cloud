@@ -2,7 +2,7 @@
 
 MintooSuite, developed by Muhammad Awais in collaboration with Claude by Anthropic.
 
-Version 1.0.1. This document describes how the web app and the Android app are put together, where data comes from, how trading and alerts flow, and the safety rules the code enforces.
+Version 3.2.5 (build 2026-12-18.783). This document describes how the web app and the Android app are put together, where data comes from, how trading and alerts flow, and the safety rules the code enforces.
 
 ## 1. Overview
 

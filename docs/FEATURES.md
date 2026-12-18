@@ -2,7 +2,7 @@
 
 MintooSuite, developed by Muhammad Awais in collaboration with Claude by Anthropic.
 
-Version 1.0.1. Catalogue of windows and features, one line each. Window IDs are shown in brackets and can be opened directly with `?w=<id>`.
+Version 3.2.5 (build 2026-12-18.783). Catalogue of windows and features, one line each. Window IDs are shown in brackets and can be opened directly with `?w=<id>`.
 
 ## Trading & markets
 
