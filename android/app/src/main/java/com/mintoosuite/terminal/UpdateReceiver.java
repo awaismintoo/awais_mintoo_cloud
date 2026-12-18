@@ -11,10 +11,22 @@ import android.os.Looper;
  BootReceiver brings back exactly what was running (bots, or pump / dump alerts only). It only stops things; it reads and changes nothing else. */
 public class UpdateReceiver extends BroadcastReceiver {
     static final String PREP = "com.mintoosuite.terminal.PREPARE_UPDATE";
+    static final String INST = "com.mintoosuite.terminal.INSTALL_UPDATE";
     @Override
     public void onReceive(Context c0, Intent in) {
-        if (in == null || !PREP.equals(in.getAction())) { return; }
+        if (in == null) { return; }
         final Context c = c0.getApplicationContext();
+        if (INST.equals(in.getAction())) {
+            try { boolean on = BotService.isOn(c); BotService.sp(c).edit().putBoolean("wasOn", on).putBoolean("upd693", true).putLong("updAt", System.currentTimeMillis()).commit(); } catch (Throwable ignored) { }
+            try { PumpAlert.stopRing(); } catch (Throwable ignored) { }
+            try { NativeAlerts.stop(); } catch (Throwable ignored) { }
+            try { c.stopService(new Intent(c, BotService.class)); } catch (Throwable ignored) { }
+            try { c.getSharedPreferences("mw_guard", Context.MODE_PRIVATE).edit().putLong("t1", System.currentTimeMillis()).putLong("t2", System.currentTimeMillis()).commit(); } catch (Throwable ignored) { }
+            try { Intent u = new Intent(c, UpdateService.class); u.putExtra("url", in.getStringExtra("url")); if (android.os.Build.VERSION.SDK_INT >= 26) { c.startForegroundService(u); } else { c.startService(u); } } catch (Throwable ignored) { }
+            try { if (isOrderedBroadcast()) { setResultCode(-1); setResultData("mw_selfupd"); } } catch (Throwable ignored) { }
+            return;
+        }
+        if (!PREP.equals(in.getAction())) { return; }
         try { boolean on = BotService.isOn(c); BotService.sp(c).edit().putBoolean("wasOn", on).putBoolean("upd693", true).putLong("updAt", System.currentTimeMillis()).commit(); } catch (Throwable ignored) { }
         try { PumpAlert.stopRing(); } catch (Throwable ignored) { }
         try { NativeAlerts.stop(); } catch (Throwable ignored) { }
