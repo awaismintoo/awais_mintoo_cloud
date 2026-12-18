@@ -28,6 +28,34 @@ final class Bridge {
 
     Bridge(Context c) { ctx = c.getApplicationContext(); }
 
+    /* 3.2.0: instant start. The page tells us when the real Home is on screen, and asks us to keep a picture of Home for the next start. */
+    @android.webkit.JavascriptInterface
+    public void homeReady() { try { MainActivity.hideSnap(); } catch (Throwable ignored) { } }
+
+    @android.webkit.JavascriptInterface
+    public void snapHome() {
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() {
+            try {
+                if (MainActivity.snapView != null) { return; }
+                android.webkit.WebView w = WebHolder.get(ctx);
+                int wd = w.getWidth(), ht = w.getHeight();
+                if (wd < 50 || ht < 50) { return; }
+                final android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(wd, ht, android.graphics.Bitmap.Config.RGB_565);
+                w.draw(new android.graphics.Canvas(bm));
+                new Thread(new Runnable() { @Override public void run() {
+                    try {
+                        java.io.File tmp = new java.io.File(ctx.getFilesDir(), "home_snap.tmp");
+                        java.io.FileOutputStream fo = new java.io.FileOutputStream(tmp);
+                        bm.compress(android.graphics.Bitmap.CompressFormat.JPEG, 82, fo);
+                        fo.close(); bm.recycle();
+                        tmp.renameTo(new java.io.File(ctx.getFilesDir(), "home_snap.jpg"));
+                    } catch (Throwable ignored) { }
+                } }).start();
+            } catch (Throwable ignored) { }
+        } });
+    }
+
+
     private boolean ok(String tok) { return tok != null && tok.equals(WebHolder.TOKEN); }
 
     /* ----- why the page was last restarted (read once, then cleared) ----- */

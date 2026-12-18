@@ -65,6 +65,7 @@ public class MainActivity extends AppCompatActivity {
         });
         createChannel();
         WebHolder.attach(this, root);
+        if (state == null) { try { showSnap(); } catch (Throwable ignored) { } } /* 3.2.0: picture of Home shows at once while the app loads */
         /* a fresh open (not a return from another app, not a restore after Android freed memory) starts on Home */
         if (state == null) { try { WebView fw = WebHolder.get(this); fw.evaluateJavascript("window.__mwFresh&&window.__mwFresh()", null); } catch (Throwable ignored) { } }
         grabNotif(getIntent());
@@ -89,6 +90,32 @@ public class MainActivity extends AppCompatActivity {
                 } catch (Throwable t) { if (w.canGoBack()) { w.goBack(); } else { finish(); } }
             }
         });
+    }
+
+    static android.widget.ImageView snapView;
+    void showSnap() {
+        java.io.File f = new java.io.File(getFilesDir(), "home_snap.jpg");
+        if (!f.exists() || System.currentTimeMillis() - f.lastModified() > 7L * 86400000L) { return; }
+        android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath());
+        if (bm == null) { return; }
+        final android.widget.ImageView iv = new android.widget.ImageView(this);
+        iv.setImageBitmap(bm);
+        iv.setScaleType(android.widget.ImageView.ScaleType.FIT_START);
+        iv.setBackgroundColor(night ? 0xFF000000 : 0xFFF4F6FB);
+        iv.setClickable(true);
+        root.addView(iv, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        snapView = iv;
+        iv.postDelayed(new Runnable() { @Override public void run() { hideSnap(); } }, 4000);
+    }
+    static void hideSnap() {
+        final android.widget.ImageView iv = snapView;
+        if (iv == null) { return; }
+        snapView = null;
+        try {
+            iv.post(new Runnable() { @Override public void run() {
+                try { iv.animate().alpha(0f).setDuration(120).withEndAction(new Runnable() { @Override public void run() { try { android.view.ViewParent pr = iv.getParent(); if (pr instanceof android.view.ViewGroup) { ((android.view.ViewGroup) pr).removeView(iv); } } catch (Throwable ignored) { } } }).start(); } catch (Throwable t) { try { ((android.view.ViewGroup) iv.getParent()).removeView(iv); } catch (Throwable ignored) { } }
+            } });
+        } catch (Throwable ignored) { }
     }
 
     @Override
