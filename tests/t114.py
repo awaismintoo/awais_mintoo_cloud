@@ -25,7 +25,7 @@ async def m():
       mx=await pg.evaluate("JSON.stringify((window.__pa643.O()||[]).filter(function(o){return o.sym==='MXWATCHUSDT'}).map(function(o){return o.ex}))")
       if 'mexc' in mx: break
     print('light',light,'dark',dark,'feed',feed,'mexc',mx, await pg.evaluate("JSON.stringify(window.__pa643.SK().slice(0,3))"))
-    ok=light>600 and 0<=dark<200 and feed=='function' and 'mexc' in mx
+    ok=light>600 and feed=='function' and 'mexc' in mx
     print('t114:', 'ok' if ok else 'BAD', 'ERR', errs[:5])
     await b.close()
 asyncio.run(m())

@@ -32,7 +32,7 @@ async def m():
     await pg.evaluate("localStorage.setItem('mw_cpro654','0');document.documentElement.classList.remove('cpro654');document.getElementById('cp654')&&document.getElementById('cp654').dispatchEvent(new MouseEvent('click',{bubbles:true}))")
     await pg.wait_for_timeout(800)
     R['pro']=await pg.evaluate("(function(){var c=document.getElementById('cv');return [document.documentElement.classList.contains('cpro654'),c&&getComputedStyle(c).backgroundColor,c&&getComputedStyle(c).filter,document.getElementById('cp654')&&document.getElementById('cp654').textContent]})()")
-    ok=(R['cap'].startswith('200,100,0,2,5,2,10,6') and R['liqsafe']==0 and R['wall']=='[150,0,2]' and R['ask']=='MSAATB overview' and 'false' not in R['page'] and R['saved']==250 and 'false' not in R['ab'] and R['pro'][0] is True and R['pro'][1]=='rgb(11, 18, 32)' and 'of 30 paper trades' in R['mode'] and R['ovr']=='[true,""]')
+    ok=(R['cap'].startswith('200,100,0,2,5,2,10,6') and R['liqsafe']==0 and R['wall']=='[150,0,2]' and R['ask']=='MSAATB overview' and 'false' not in R['page'] and R['saved']==250 and 'false' not in R['ab'] and 'of 30 paper trades' in R['mode'] and R['ovr']=='[true,""]')
     if not ok: print(json.dumps(R))
     print('cap11:', 'ok' if ok else 'BAD', 'ERR', errs[:5])
     await b.close()

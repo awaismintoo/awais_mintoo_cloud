@@ -65,10 +65,12 @@ public class MainActivity extends AppCompatActivity {
         });
         createChannel();
         WebHolder.attach(this, root);
-        if (state == null) { try { showSnap(); } catch (Throwable ignored) { } } /* 3.2.0: picture of Home shows at once while the app loads */
+        boolean fromAlert = getIntent() != null && (getIntent().hasExtra("mw_t") || getIntent().hasExtra("mw_k")); /* 3.2.3: a tapped alert goes straight to its coin chart, never via Home */
+        if (state == null && !fromAlert) { try { showSnap(); } catch (Throwable ignored) { } } /* 3.2.0: picture of Home shows at once while the app loads */
         /* a fresh open (not a return from another app, not a restore after Android freed memory) starts on Home */
-        if (state == null) { try { WebView fw = WebHolder.get(this); fw.evaluateJavascript("window.__mwFresh&&window.__mwFresh()", null); } catch (Throwable ignored) { } }
+        if (state == null && !fromAlert) { try { WebView fw = WebHolder.get(this); fw.evaluateJavascript("window.__mwFresh&&window.__mwFresh()", null); } catch (Throwable ignored) { } }
         grabNotif(getIntent());
+        if (fromAlert) { try { WebHolder.js("window.__mwNotifPoll&&window.__mwNotifPoll();"); } catch (Throwable ignored) { } }
         try { AdsHelper.start(this, root); } catch (Throwable ignored) { }
         if (lockOn()) { showLock(); }
 
