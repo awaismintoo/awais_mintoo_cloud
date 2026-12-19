@@ -571,6 +571,7 @@ final class Bridge {
     @JavascriptInterface
     public void exitApp(String tok) {
         if (!ok(tok)) { return; }
+        try { ctx.getSharedPreferences("mw_open", 0).edit().putBoolean("closed", true).apply(); } catch (Exception e) { } /* 3.3.3: deliberate exit, next open starts on Home */
         final MainActivity a = MainActivity.cur;
         if (a != null) { a.runOnUiThread(new Runnable() { @Override public void run() { a.finishAffinity(); } }); }
     }

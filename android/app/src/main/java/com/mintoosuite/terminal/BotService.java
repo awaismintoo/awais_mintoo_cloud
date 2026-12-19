@@ -172,7 +172,7 @@ public class BotService extends Service {
 
     @Override
     public void onTaskRemoved(Intent rootIntent) {
-        try { getSharedPreferences("mw_open", 0).edit().putBoolean("closed", true).apply(); } catch (Throwable ignored) { } /* 2.10.1: swiped away from recent apps */
+        /* 3.3.3: swiping away from recent apps is NOT a close; the app returns to the last place */
         try { show(); } catch (Exception ignored) { }
         super.onTaskRemoved(rootIntent);
     }

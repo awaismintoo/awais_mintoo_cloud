@@ -66,9 +66,10 @@ public class MainActivity extends AppCompatActivity {
         createChannel();
         WebHolder.attach(this, root);
         boolean fromAlert = getIntent() != null && (getIntent().hasExtra("mw_t") || getIntent().hasExtra("mw_k")); /* 3.2.3: a tapped alert goes straight to its coin chart, never via Home */
-        if (state == null && !fromAlert) { try { showSnap(); } catch (Throwable ignored) { } } /* 3.2.0: picture of Home shows at once while the app loads */
+        boolean exited333 = false; try { exited333 = getSharedPreferences("mw_open", 0).getBoolean("closed", false); } catch (Throwable ignored) { } /* 3.3.3: only a deliberate exit (back on Home or Menu > Exit app) starts on Home; swipe-away, restart, minimise return to the last place */
+        if (state == null && !fromAlert && exited333) { try { showSnap(); } catch (Throwable ignored) { } } /* picture of Home shows at once while the app loads */
         /* a fresh open (not a return from another app, not a restore after Android freed memory) starts on Home */
-        if (state == null && !fromAlert) { try { WebView fw = WebHolder.get(this); fw.evaluateJavascript("window.__mwFresh&&window.__mwFresh()", null); } catch (Throwable ignored) { } }
+        if (state == null && !fromAlert && exited333) { try { WebView fw = WebHolder.get(this); fw.evaluateJavascript("window.__mwFresh&&window.__mwFresh()", null); } catch (Throwable ignored) { } }
         grabNotif(getIntent());
         if (fromAlert) { try { WebHolder.js("window.__mwNotifPoll&&window.__mwNotifPoll();"); } catch (Throwable ignored) { } }
         try { AdsHelper.start(this, root); } catch (Throwable ignored) { }
@@ -85,8 +86,8 @@ public class MainActivity extends AppCompatActivity {
                         @Override
                         public void onReceiveValue(String v) {
                             if (v != null && v.indexOf('1') >= 0) { return; }
-                            if (v != null && v.indexOf('0') >= 0) { try { w.evaluateJavascript("try{localStorage.setItem('mw_closedAt',String(Date.now()))}catch(e){}", null); } catch (Throwable ig) { } MainActivity.this.finish(); return; } /* 1.4: closing with Back = next open starts on Home */
-                            if (w.canGoBack()) { w.goBack(); } else { try { w.evaluateJavascript("try{localStorage.setItem('mw_closedAt',String(Date.now()))}catch(e){}", null); } catch (Throwable ig) { } MainActivity.this.finish(); }
+                            if (v != null && v.indexOf('0') >= 0) { try { getSharedPreferences("mw_open", 0).edit().putBoolean("closed", true).apply(); } catch (Throwable ig2) { } try { w.evaluateJavascript("try{localStorage.setItem('mw_closedAt',String(Date.now()))}catch(e){}", null); } catch (Throwable ig) { } MainActivity.this.finish(); return; } /* 1.4: closing with Back = next open starts on Home */
+                            if (w.canGoBack()) { w.goBack(); } else { try { getSharedPreferences("mw_open", 0).edit().putBoolean("closed", true).apply(); } catch (Throwable ig2) { } try { w.evaluateJavascript("try{localStorage.setItem('mw_closedAt',String(Date.now()))}catch(e){}", null); } catch (Throwable ig) { } MainActivity.this.finish(); }
                         }
                     });
                 } catch (Throwable t) { if (w.canGoBack()) { w.goBack(); } else { finish(); } }
@@ -206,7 +207,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        try { if (isFinishing() && !isChangingConfigurations()) { getSharedPreferences("mw_open", 0).edit().putBoolean("closed", true).apply(); } } catch (Throwable ignored) { } /* 2.10.1: closed by the owner */
+        /* 3.3.3: the "closed" mark is now set only by a deliberate exit (back on Home, Menu > Exit app) */
         if (cur == this) { cur = null; }
         AdsHelper.destroy();
         WebHolder.detach();
