@@ -67,6 +67,7 @@ public class MainActivity extends AppCompatActivity {
         WebHolder.attach(this, root);
         try { if (BotService.live(this)) { Intent li = new Intent(this, BotService.class); if (android.os.Build.VERSION.SDK_INT >= 26) { startForegroundService(li); } else { startService(li); } } } catch (Throwable ignored) { } /* 3.3.6: start the always-connected service with the app */
         boolean fromAlert = getIntent() != null && (getIntent().hasExtra("mw_t") || getIntent().hasExtra("mw_k")); /* 3.2.3: a tapped alert goes straight to its coin chart, never via Home */
+        if (fromAlert) { try { getSharedPreferences("mw_open", 0).edit().putBoolean("closed", false).commit(); } catch (Throwable ignored) { } } /* 3.4.0: an alert tap opens its coin, so it must not also trigger the go-Home start */
         boolean exited333 = false; try { exited333 = getSharedPreferences("mw_open", 0).getBoolean("closed", false); } catch (Throwable ignored) { } /* 3.3.3: only a deliberate exit (back on Home or Menu > Exit app) starts on Home; swipe-away, restart, minimise return to the last place */
         if (state == null && !fromAlert && exited333) { try { showSnap(); } catch (Throwable ignored) { } } /* picture of Home shows at once while the app loads */
         /* a fresh open (not a return from another app, not a restore after Android freed memory) starts on Home */
@@ -109,7 +110,7 @@ public class MainActivity extends AppCompatActivity {
         iv.setClickable(true);
         root.addView(iv, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         snapView = iv;
-        iv.postDelayed(new Runnable() { @Override public void run() { hideSnap(); } }, 4000);
+        iv.postDelayed(new Runnable() { @Override public void run() { hideSnap(); } }, 1200); /* 3.4.0: the old Home picture stays at most 1.2 s */
     }
     static void hideSnap() {
         final android.widget.ImageView iv = snapView;
@@ -207,7 +208,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onDestroy() {
+    protected void onDestroy() { try { if (isFinishing() && !isChangingConfigurations()) { getSharedPreferences("mw_open", 0).edit().putBoolean("closed", true).commit(); } } catch (Throwable ignored) { } /* 3.4.0: swiped away / finished = closed, next open on Home */
         /* 3.3.3: the "closed" mark is now set only by a deliberate exit (back on Home, Menu > Exit app) */
         if (cur == this) { cur = null; }
         AdsHelper.destroy();
