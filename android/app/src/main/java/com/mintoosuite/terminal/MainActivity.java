@@ -65,6 +65,7 @@ public class MainActivity extends AppCompatActivity {
         });
         createChannel();
         WebHolder.attach(this, root);
+        try { if (BotService.live(this)) { Intent li = new Intent(this, BotService.class); if (android.os.Build.VERSION.SDK_INT >= 26) { startForegroundService(li); } else { startService(li); } } } catch (Throwable ignored) { } /* 3.3.6: start the always-connected service with the app */
         boolean fromAlert = getIntent() != null && (getIntent().hasExtra("mw_t") || getIntent().hasExtra("mw_k")); /* 3.2.3: a tapped alert goes straight to its coin chart, never via Home */
         boolean exited333 = false; try { exited333 = getSharedPreferences("mw_open", 0).getBoolean("closed", false); } catch (Throwable ignored) { } /* 3.3.3: only a deliberate exit (back on Home or Menu > Exit app) starts on Home; swipe-away, restart, minimise return to the last place */
         if (state == null && !fromAlert && exited333) { try { showSnap(); } catch (Throwable ignored) { } } /* picture of Home shows at once while the app loads */

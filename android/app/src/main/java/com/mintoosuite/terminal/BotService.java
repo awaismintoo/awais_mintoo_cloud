@@ -22,6 +22,7 @@ public class BotService extends Service {
     static final String A_PAUSE = "com.mintoosuite.terminal.PAUSE";
     static final String A_STOP = "com.mintoosuite.terminal.STOP";
     private PowerManager.WakeLock wl;
+    private android.net.wifi.WifiManager.WifiLock wfl; /* 3.3.6: keeps Wi-Fi awake while live, so the price feed is not dropped when the screen is off */
     private final android.os.Handler beat = new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable beatRun = new Runnable() {
         @Override
@@ -36,7 +37,7 @@ public class BotService extends Service {
 
     static boolean isOn(Context c) { return sp(c).getBoolean("on", false); }
     /* 2.7.1: "keep prices live in background" keeps the page and its price feed running while the app is minimised (needs this notice; uses some battery) */
-    static boolean live(Context c) { return sp(c).getBoolean("live", false); }
+    static boolean live(Context c) { return sp(c).getBoolean("live", true); } /* 3.3.6: always connected by default (live prices + MSAATB keep running when minimised or swiped away) */
     static boolean keep(Context c) { return isOn(c) || live(c); }
     static void setLive(Context c, boolean on) {
         sp(c).edit().putBoolean("live", on).apply();
@@ -132,8 +133,10 @@ public class BotService extends Service {
                     wl.setReferenceCounted(false);
                 }
                 wl.acquire(30L * 60L * 1000L);
-            } else if (wl != null && wl.isHeld()) {
-                wl.release();
+                try { if (wfl == null) { android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE); if (wm != null) { wfl = wm.createWifiLock(Build.VERSION.SDK_INT >= 29 ? android.net.wifi.WifiManager.WIFI_MODE_FULL_LOW_LATENCY : android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF, "MintooSuite:live"); wfl.setReferenceCounted(false); } } if (wfl != null && !wfl.isHeld()) { wfl.acquire(); } } catch (Throwable ignored) { }
+            } else {
+                if (wl != null && wl.isHeld()) { wl.release(); }
+                try { if (wfl != null && wfl.isHeld()) { wfl.release(); } } catch (Throwable ignored) { }
             }
         } catch (Exception ignored) { }
     }
@@ -172,7 +175,7 @@ public class BotService extends Service {
 
     @Override
     public void onTaskRemoved(Intent rootIntent) {
-        /* 3.3.3: swiping away from recent apps is NOT a close; the app returns to the last place */
+        try { getSharedPreferences("mw_open", 0).edit().putBoolean("closed", true).apply(); } catch (Exception ignored) { } /* 3.3.6 owner: swiping the app away from recent apps closes it, so the next open starts on Home (prices and MSAATB keep running in the background) */
         try { show(); } catch (Exception ignored) { }
         super.onTaskRemoved(rootIntent);
     }
