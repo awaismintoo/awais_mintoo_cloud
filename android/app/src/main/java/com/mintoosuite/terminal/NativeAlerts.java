@@ -191,7 +191,7 @@ final class NativeAlerts {
         int n = 0;
         for (String[] a : out) {
             if (n++ >= 3) { break; }
-            boolean up = "1".equals(a[0]); String title = (up ? "🟢 " : "🔴 ") + a[2] + (up ? " pumping" : " dumping") + " · " + a[1];
+            boolean up = "1".equals(a[0]); String title = (up ? "🟢 " : "🔴 ") + a[1].toUpperCase(java.util.Locale.US) + " · " + a[2] + (up ? " pumping" : " dumping");
             String body = a[3] + " · now " + a[4] + " · 24h volume $" + String.format(java.util.Locale.US, "%,d", Long.parseLong(a[5])) + ". Fast moves reverse fast: use a stop.";
             String js = "window.__pump545&&window.__pump545(" + new JSONArray(java.util.Arrays.asList(a)).toString() + ");";
             if (WebHolder.isFg()) { WebHolder.js(js); }
