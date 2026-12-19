@@ -652,7 +652,7 @@ final class Bridge {
             e.putBoolean("on", o.optBoolean("on", true)).putBoolean("pump", o.optBoolean("pump", true)).putBoolean("dump", o.optBoolean("dump", true))
              .putBoolean("beep", o.optBoolean("beep", true)).putBoolean("loop", o.optBoolean("loop", true)).putBoolean("loud", o.optBoolean("loud", true)).putBoolean("full", o.optBoolean("full", true)).putString("tone", o.optString("tone", "beep"))
              .putString("ex", o.optString("ex", "bmygo")).putFloat("p1", (float) o.optDouble("p1", 2.5)).putFloat("p3", (float) o.optDouble("p3", 4)).putFloat("p5", (float) o.optDouble("p5", 6))
-             .putFloat("minVol", (float) o.optDouble("minVol", 3e6)).putInt("qs", o.optInt("qs", -1)).putInt("qe", o.optInt("qe", -1)).apply();
+             .putFloat("minVol", (float) o.optDouble("minVol", 2.5e5)).putInt("qs", o.optInt("qs", -1)).putInt("qe", o.optInt("qe", -1)).apply();
         } catch (Exception ignored) { }
     }
     @JavascriptInterface
@@ -1032,6 +1032,40 @@ final class Bridge {
             c.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
             ctx.startActivity(c);
             return u != null;
+        } catch (Exception e) { return false; }
+    }
+
+    /* 3.3.7: one-tap report. The page builds the zip; this saves it in Downloads/MintooSuite/Reports and opens the share box. Only when the owner taps the button. */
+    @JavascriptInterface
+    public boolean shareZip(String tok, String name, String b64, String text) {
+        if (!ok(tok)) { return false; }
+        try {
+            byte[] data = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+            android.net.Uri u = null;
+            if (Build.VERSION.SDK_INT >= 29) {
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+                v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/zip");
+                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/MintooSuite/Reports");
+                u = ctx.getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (u != null) {
+                    java.io.OutputStream o = ctx.getContentResolver().openOutputStream(u);
+                    if (o != null) { o.write(data); o.close(); } else { u = null; }
+                }
+            } else {
+                if (!writeDownload(name, "application/zip", data)) { return false; }
+            }
+            if (u != null) {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("application/zip");
+                i.putExtra(Intent.EXTRA_STREAM, u);
+                i.putExtra(Intent.EXTRA_TEXT, text == null ? "" : text);
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                Intent c = Intent.createChooser(i, "Send report");
+                c.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                ctx.startActivity(c);
+            }
+            return true;
         } catch (Exception e) { return false; }
     }
 

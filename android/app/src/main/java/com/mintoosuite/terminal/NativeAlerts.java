@@ -66,7 +66,7 @@ final class NativeAlerts {
                 try {
                     if (true) { tick(c); sp(c).edit().remove("err").apply(); }
                 } catch (Throwable e) { String m = String.valueOf(e); if (!m.equals(sp(c).getString("err", ""))) { sp(c).edit().putString("err", m).apply(); } }
-                try { if (running && hh == h) { hh.postDelayed(this, 10000L); } } catch (Throwable ignored) { }
+                try { if (running && hh == h) { hh.postDelayed(this, 5000L); } } catch (Throwable ignored) { } /* 3.3.7: every 5 s (was 10 s), so short pumps are caught near their start */
             }
         }, 8000L);
     }
@@ -120,9 +120,9 @@ final class NativeAlerts {
         SharedPreferences ps = PumpAlert.sp(c);
         ArrayDeque<double[]> rv = RINGV.get(k); if (rv == null) { rv = new ArrayDeque<>(); RINGV.put(k, rv); } rv.addLast(new double[]{now, vol}); while (!rv.isEmpty() && now - rv.peekFirst()[0] > 6 * 60000L) { rv.pollFirst(); }
         /* 2.9.2 two-stage filter: the owner's volume floor as before, plus an early low-cap lane (24h volume 1.5M up to the floor) that alerts only when real money is arriving right now: 50k+ traded in about 2 minutes and at least 5x the coin's normal minute */
-        float floor = ps.getFloat("minVol", 3e6f); boolean low = false;
+        float floor = ps.getFloat("minVol", 2.5e5f); boolean low = false; /* 3.3.7 owner: every coin is hunted; only a fill check (24 h volume 250K) keeps out coins where an order cannot fill */
         double b1 = burst(rv, 60000L, now, vol), b2 = burst(rv, 120000L, now, vol), avgMin = vol / 1440.0;
-        if (vol < floor) { if (vol < 1.5e6 || Double.isNaN(b2) || b2 < 50000 || Double.isNaN(b1) || b1 < 5 * avgMin) { return; } low = true; }
+        if (vol < 2.5e5) { return; } if (vol < floor) { if (vol < 2.5e5 || Double.isNaN(b2) || b2 < 50000 || Double.isNaN(b1) || b1 < 5 * avgMin) { return; } low = true; }
         String note = ""; /* 2.10.1: these checks label the alert (and feed MSAATB's checks); they no longer block it */
         if (!low && !Double.isNaN(b1) && avgMin > 0 && b1 < 1.5 * avgMin) { note += " · little volume behind it"; }
         if (!Double.isNaN(spread) && spread > 0.01) { note += " · wide buy/sell gap"; }
