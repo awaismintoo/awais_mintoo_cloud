@@ -33,6 +33,20 @@ public class BotService extends Service {
         }
     };
 
+
+    static void wd804(Context c) {
+        android.app.AlarmManager am = (android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) { return; }
+        Intent i = new Intent(c, BotService.class).setAction("com.mintoosuite.terminal.WD");
+        int fl = android.app.PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? android.app.PendingIntent.FLAG_IMMUTABLE : 0);
+        android.app.PendingIntent pi = Build.VERSION.SDK_INT >= 26 ? android.app.PendingIntent.getForegroundService(c, 804, i, fl) : android.app.PendingIntent.getService(c, 804, i, fl);
+        long at = System.currentTimeMillis() + 240000L;
+        boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
+        if (Build.VERSION.SDK_INT >= 23) {
+            if (exact) { am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, at, pi); } else { am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, at, pi); }
+        } else { am.set(android.app.AlarmManager.RTC_WAKEUP, at, pi); }
+    }
+
     static SharedPreferences sp(Context c) { return c.getApplicationContext().getSharedPreferences("mw_svc", Context.MODE_PRIVATE); }
 
     static boolean isOn(Context c) { return sp(c).getBoolean("on", false); }
@@ -170,6 +184,7 @@ public class BotService extends Service {
         beat.removeCallbacks(beatRun); beat.post(beatRun);
         wake(sp(this).getBoolean("wake", false) || live(this));
         if (keep(this)) { try { WebHolder.get(this); } catch (Exception ignored) { } }
+        try { if (keep(this)) { wd804(this); } } catch (Throwable ignored) { } /* 3.4.3: an alarm wakes the service every 4 min even in Doze or Samsung sleep, so prices and MSAATB never stop */
         return START_STICKY;
     }
 
