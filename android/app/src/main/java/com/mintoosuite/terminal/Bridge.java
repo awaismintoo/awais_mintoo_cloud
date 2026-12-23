@@ -667,6 +667,8 @@ final class Bridge {
     public void pumpFire(String tok, boolean up, String key, String title, String body) { if (ok(tok)) { try { PumpAlert.fire(ctx, up, key == null ? "JS:" : key, title == null ? "" : title, body == null ? "" : body); } catch (Throwable ignored) { } } }
 
     @JavascriptInterface
+    @android.webkit.JavascriptInterface
+    public void exAlerts(String tok, String csv) { if (ok(tok)) { try { PumpAlert.sp(ctx).edit().putString("alx342", csv == null ? "" : csv).apply(); } catch (Throwable ignored) { } } }
     public void pumpStop(String tok) { if (ok(tok)) { PumpAlert.stopRing(); } }
     @JavascriptInterface
     public void onChart(String tok, String base) { if (ok(tok)) { PumpAlert.onChart626 = base == null ? "" : base.toUpperCase().replace("USDT", ""); } }

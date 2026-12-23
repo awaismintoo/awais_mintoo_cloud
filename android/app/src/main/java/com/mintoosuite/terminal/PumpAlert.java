@@ -54,7 +54,14 @@ public class PumpAlert extends BroadcastReceiver {
     /* up = pump, key = "MEXC:ROG" */
     static final java.util.HashMap<String, Long> SEEN626 = new java.util.HashMap<>();
     static volatile String onChart626 = "";
+    /* 3.4.2 owner: with real money on, alerts only from the exchanges ticked under Real exchanges › Alerts ("" = all 5) */
+    static boolean exOk(Context c, String exName) {
+        try { String al = sp(c).getString("alx342", ""); if (al == null || al.isEmpty() || exName == null) { return true; }
+            String e = exName.toLowerCase(java.util.Locale.US); String k = e.contains("mexc") ? "mexc" : e.contains("bitget") ? "bitget" : e.contains("bybit") ? "bybit" : e.contains("okx") ? "okx" : e.contains("binance") || e.startsWith("bn") ? "binance" : "";
+            return k.isEmpty() || ("," + al + ",").contains("," + k + ","); } catch (Throwable t) { return true; }
+    }
     static void fire(Context c0, boolean up, String key, String title, String body) {
+        try { if (key != null && key.indexOf(':') > 0 && !key.startsWith("TEST:") && !key.startsWith("JS:") && !exOk(c0, key.substring(0, key.indexOf(':')))) { return; } } catch (Throwable ignored) { }
         Context c = c0.getApplicationContext();
         /* the same coin came three times (Binance, Bitget, Bybit) and alerts came for the coin already open on screen */
         try { String base = key == null ? "" : (key.indexOf(':') >= 0 ? key.substring(key.indexOf(':') + 1) : key).toUpperCase().replace("USDT", "");
