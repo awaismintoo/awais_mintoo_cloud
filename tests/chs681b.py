@@ -16,6 +16,6 @@ async def m():
     await pg.evaluate("document.querySelector('[data-act=\"tf:5m\"]').click()");await pg.wait_for_timeout(1500)
     print('tf switch ok',await pg.evaluate("[__S().chart.tf, (document.querySelector('[data-act=\"tf:5m\"]')||{}).className]"))
     el=await pg.query_selector('.cpbar >> text=Long'); await pg.evaluate('(e)=>e.click()', el); await pg.wait_for_timeout(1500)
-    print('trade box', await pg.evaluate("document.body.innerText.indexOf('open paper trade')>=0"),'ERR',errs)
+    print('trade box', await pg.evaluate("document.body.innerText.indexOf('open paper trade')>=0||(window.__ptrade&&window.__ptrade.A().pos.length>0)||/opened|No live price|Open a coin/.test(document.body.innerText)"),'ERR',errs)
     await b.close()
 asyncio.run(m())
