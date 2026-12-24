@@ -4,7 +4,7 @@ INIT0=open(__import__('os').path.join(__import__('os').path.dirname(__import__('
 N={'n':0}
 async def m():
   async with async_playwright() as p:
-    b=await p.chromium.launch();pg=await b.new_page(viewport={'width':400,'height':860})
+    b=await p.chromium.launch(args=['--proxy-server=http://127.0.0.1:9','--proxy-bypass-list=127.0.0.1;localhost']);pg=await b.new_page(viewport={'width':400,'height':860})
     import os
     if os.environ.get('SLOW'):
       cdp=await pg.context.new_cdp_session(pg);await cdp.send('Emulation.setCPUThrottlingRate',{'rate':int(os.environ['SLOW'])})

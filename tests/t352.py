@@ -47,7 +47,7 @@ def ck(n,ok,info=''):
     if not ok:bad.append(n)
 async def main():
   async with async_playwright() as p:
-    b=await p.chromium.launch()
+    b=await p.chromium.launch(args=['--proxy-server=http://127.0.0.1:9','--proxy-bypass-list=127.0.0.1;localhost'])
     pg=await page(b,False,"localStorage.setItem('mintoosuite_tmode','pm');localStorage.setItem('mw_pa670real','0');window.__KL=[];(function(){var F=window.fetch;window.fetch=function(u,o){u=String(u&&u.url||u);var m=/kline|candle/i.test(u)&&/(BTC|ETH|SOL)[-_]?USDT/.exec(u);if(!m)return F.apply(this,arguments);__KL.push(u);var P={BTC:100000,ETH:4000,SOL:200}[m[1]],n=300,iv=/interval=1h|60m/.test(u)?36e5:9e5,now=Math.floor(Date.now()/iv)*iv,R=[];for(var i=0;i<n;i++){var o1=P*(1+Math.sin(i/9)*.01),c=P*(1+Math.sin((i+1)/9)*.01);R.push([now-(n-1-i)*iv,String(o1),String(Math.max(o1,c)*1.002),String(Math.min(o1,c)*.998),String(c),'500',now-(n-1-i)*iv+iv-1,String(500*c),100,'250',String(250*c),'0'])}return new Promise(function(d){setTimeout(function(){d(new Response(JSON.stringify(/binance/.test(u)?R:[]),{status:200,headers:{'Content-Type':'application/json'}}))},m[1]==='ETH'?500:60)})}})();")
     J=pg.evaluate
     await J("setInterval(function(){__n350('binance:BTC=100000@50;binance:SOL=200@50;okx:ETH=4000@50;mexc:PEPE=0.00001@50');['mwmodeov','wtour','mwAgree','mwcoach'].forEach(function(i){var e=document.getElementById(i);e&&e.remove()})},200)")

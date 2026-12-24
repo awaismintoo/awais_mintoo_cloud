@@ -5,7 +5,7 @@ from playwright.async_api import async_playwright
 def act(a): return "(function(){var x=document.createElement('span');x.setAttribute('data-"+a[0]+"','"+a[1]+"');document.body.appendChild(x);x.click();x.remove();})();0"
 async def main():
     async with async_playwright() as pw:
-        b=await pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+        b=await pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--proxy-server=http://127.0.0.1:9','--proxy-bypass-list=127.0.0.1;localhost'])
         pg=await b.new_page(viewport={'width':400,'height':860})
         errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)[:200]))
         async def route(r):

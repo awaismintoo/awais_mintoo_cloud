@@ -7,7 +7,10 @@ HERE="$(cd "$(dirname "$0")" && pwd)"; SRC="${1:-index.html}"; HOOK="${TMPDIR:-/
 export KL=1; FAIL=0; REPORT="${REPORT:-$HERE/TEST_REPORT.md}"
 echo "# Test report" > "$REPORT"; echo "" >> "$REPORT"; echo "| Test | Result | Detail |" >> "$REPORT"; echo "|---|---|---|" >> "$REPORT"
 D=$(mktemp -d); JOBS="${JOBS:-$(nproc 2>/dev/null || echo 2)}"; NAMES=""
-one(){ out=$(timeout 300 "${PY:-python3}" "$HERE/$1.py" "$HOOK" 2>&1 | grep -v '^\[agent' | tail -1); echo "$out" | grep -Eq "$2" || { echo "$1: once more"; out=$(timeout 300 "${PY:-python3}" "$HERE/$1.py" "$HOOK" 2>&1 | grep -v '^\[agent' | tail -1); }; echo "$out" | grep -Eq "$2" && r=PASS || r=FAIL; echo "$r|$out" > "$D/$1"; echo "$1: $r  $out"; }
+# a check never sees the real internet (a dead proxy is set in every check): real prices would mix with the test prices
+go(){ timeout 300 "${PY:-python3}" "$HERE/$1.py" "$HOOK" > "$D/$1.$2.log" 2>&1; grep -v '^\[agent' "$D/$1.$2.log" | tail -1; }
+why(){ grep -hE '^BAD|Error|line [0-9]+, in' "$D/$1".*.log 2>/dev/null | grep -v '^\[agent' | tail -6 | cut -c1-300 | sed "s/^/   $1: /"; }
+one(){ out=$(go "$1" 1); echo "$out" | grep -Eq "$2" || { echo "$1: once more"; why "$1"; out=$(go "$1" 2); }; echo "$out" | grep -Eq "$2" && r=PASS || { r=FAIL; why "$1"; }; echo "$r|$out" > "$D/$1"; echo "$1: $r  $out"; }
 check(){ NAMES="$NAMES $1"; while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do sleep 0.3; done; one "$1" "$2" & }
 out=$(bash "$HERE/noname.sh" "$SRC" | tail -1); case "$out" in 'noname: ok'*) r=PASS;; *) r=FAIL; FAIL=1;; esac; echo "noname: $r  $out"; echo "| noname | $r | $out |" >> "$REPORT"
 check tguardian 'ERRS \[\]$'

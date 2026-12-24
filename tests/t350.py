@@ -47,7 +47,7 @@ def ck(n,ok,info=''):
     if not ok:bad.append(n)
 async def main():
   async with async_playwright() as p:
-    b=await p.chromium.launch()
+    b=await p.chromium.launch(args=['--proxy-server=http://127.0.0.1:9','--proxy-bypass-list=127.0.0.1;localhost'])
     # 1. exchange stops
     keys="localStorage.setItem('mintoosuite_tk','k');localStorage.setItem('mintoosuite_ts','s');"+"".join("localStorage.setItem('mintoosuite_x_%s',JSON.stringify({key:'k',sec:'s',pass:'p'}));"%x for x in('mexc','bitget','bybit','okx'))
     pg=await page(b,False,keys+"localStorage.setItem('mintoosuite_tmode','rm');localStorage.setItem('mintoosuite_tnet','live');window.__trNet630='live';"+EXM)

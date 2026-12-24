@@ -3,7 +3,7 @@ from playwright.async_api import async_playwright
 INIT0=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'menu636.py')).read().split('INIT="')[1].split('"\n')[0]
 async def m():
   async with async_playwright() as p:
-    b=await p.chromium.launch();pg=await b.new_page(viewport={'width':400,'height':860})
+    b=await p.chromium.launch(args=['--proxy-server=http://127.0.0.1:9','--proxy-bypass-list=127.0.0.1;localhost']);pg=await b.new_page(viewport={'width':400,'height':860})
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:150]))
     async def h(route):
       return await route.abort()

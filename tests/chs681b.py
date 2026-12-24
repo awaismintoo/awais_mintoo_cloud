@@ -3,7 +3,7 @@ from playwright.async_api import async_playwright
 INIT0=open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'menu636.py')).read().split('INIT="')[1].split('"\n')[0]
 async def m():
   async with async_playwright() as p:
-    b=await p.chromium.launch();pg=await b.new_page(viewport={'width':400,'height':860})
+    b=await p.chromium.launch(args=['--proxy-server=http://127.0.0.1:9','--proxy-bypass-list=127.0.0.1;localhost']);pg=await b.new_page(viewport={'width':400,'height':860})
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:150]))
     await pg.route('http*://**',lambda r: r.abort())
     await pg.add_init_script(INIT0+r''';(function(){window.__IH=[];var d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(Element.prototype,'innerHTML',{get:d.get,set:function(v){if(this.id==='view'||(this.querySelector&&this.querySelector('#cv')))window.__IH.push((this.id||this.className)+' '+(new Error().stack||'').split('\n').slice(2,6).join(' | ').replace(/file:\/\/\/tmp\/hook.html/g,''));return d.set.call(this,v)},configurable:true})})();''');await pg.goto('file://'+sys.argv[1]);await pg.wait_for_timeout(6000)

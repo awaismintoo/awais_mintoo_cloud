@@ -4,7 +4,7 @@ exec(open(__import__('os').path.join(__import__('os').path.dirname(__import__('o
 LOG=[]
 async def main():
     async with async_playwright() as pw:
-        b=await pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+        b=await pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--proxy-server=http://127.0.0.1:9','--proxy-bypass-list=127.0.0.1;localhost'])
         pg=await b.new_page(viewport={'width':400,'height':860}); errs=[]
         pg.on('pageerror',lambda e: errs.append(str(e)[:200]))
         async def route(r):

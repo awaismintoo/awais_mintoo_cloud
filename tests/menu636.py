@@ -4,7 +4,7 @@ INIT="try{localStorage.setItem('mintoosuite_agree',JSON.stringify({v:'1',t:Date.
 JS="""(function(){var t=[].slice.call(document.querySelectorAll('.tabbar *')).filter(function(x){return /Menu/.test(x.textContent)&&x.children.length<4});t[t.length-1].click();return t.length;})()"""
 async def m():
   async with async_playwright() as p:
-    b=await p.chromium.launch();pg=await b.new_page(viewport={'width':400,'height':860},device_scale_factor=2)
+    b=await p.chromium.launch(args=['--proxy-server=http://127.0.0.1:9','--proxy-bypass-list=127.0.0.1;localhost']);pg=await b.new_page(viewport={'width':400,'height':860},device_scale_factor=2)
     await pg.add_init_script(INIT)
     await pg.goto('file://'+sys.argv[1]);await pg.wait_for_timeout(6000)
     await pg.click('text=All in one');await pg.wait_for_timeout(1500)

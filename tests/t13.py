@@ -3,7 +3,7 @@ sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__
 exec(open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'look.py')).read().split('async def main')[0])
 async def main():
     async with async_playwright() as pw:
-        b=await pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+        b=await pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--proxy-server=http://127.0.0.1:9','--proxy-bypass-list=127.0.0.1;localhost'])
         ctx=await b.new_context(viewport={'width':400,'height':860},has_touch=True,is_mobile=True)
         pg=await ctx.new_page(); errs=[]; bad=[]
         pg.on('pageerror',lambda e: errs.append(str(e)[:300]))

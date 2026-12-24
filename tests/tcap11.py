@@ -3,7 +3,7 @@ from playwright.async_api import async_playwright
 INIT0=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'menu636.py')).read().split('INIT="')[1].split('"\n')[0]
 async def m():
   async with async_playwright() as p:
-    b=await p.chromium.launch();pg=await b.new_page(viewport={'width':400,'height':860})
+    b=await p.chromium.launch(args=['--proxy-server=http://127.0.0.1:9','--proxy-bypass-list=127.0.0.1;localhost']);pg=await b.new_page(viewport={'width':400,'height':860})
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:150]))
     await pg.route('http*://**',lambda r: r.abort())
     await pg.add_init_script(INIT0+";localStorage.setItem('mw_wtour','done');var _d=new Date();localStorage.setItem('mw_myev',JSON.stringify([{n:'Shop meeting',d:_d.getFullYear()+'-'+('0'+(_d.getMonth()+1)).slice(-2)+'-'+('0'+_d.getDate()).slice(-2)}]));localStorage.setItem('mw_rem',JSON.stringify([{n:'Electricity',amt:5400,due:Date.now()-864e5},{n:'Gas',amt:1200,due:Date.now()+2*864e5}]));")
