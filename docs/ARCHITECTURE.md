@@ -2,7 +2,7 @@
 
 MintooSuite, developed by Muhammad Awais in collaboration with Claude by Anthropic.
 
-Version 3.2.5 (build 2026-12-18.783). This document describes how the web app and the Android app are put together, where data comes from, how trading and alerts flow, and the safety rules the code enforces.
+Version 3.5.0 (24 December 2026). This document describes how the web app and the Android app are put together, where data comes from, how trading and alerts flow, and the safety rules the code enforces.
 
 ## 1. Overview
 
@@ -10,7 +10,7 @@ Version 3.2.5 (build 2026-12-18.783). This document describes how the web app an
                  +-------------------------------------------------------------+
                  |                   Android app (com.mintoosuite.terminal)    |
                  |                                                             |
-  Exchanges  --->|  NativeAlerts (background ticker scan, 5 exchanges)         |
+  Exchanges  --->|  LiveFeed (5 WebSocket feeds) -> NativeAlerts              |
   (REST/WS)      |        |                                                    |
                  |        v                                                    |
                  |  PumpAlert -> notification / alarm sound / lock-screen card |
@@ -56,7 +56,7 @@ Why this layout:
 ### Module conventions
 
 - A module registers windows with `VIEWS[id] = function (el) { ... }` and adds its entry to the window list used by More, search and the menu.
-- Help and search text is added with `PF_APP.push([keywords, title, text, target])`. Every user-visible feature has an entry; Baba AI, the help panel, the glossary and the search index read from the same list.
+- Help and search text is added with `PF_APP.push([keywords, title, text, target])`. Every user-visible feature has an entry; MSAATB AI, the help panel, the glossary and the search index read from the same list.
 - Cross-module hooks are exposed on `window` (for example `__abHand`, `__closeReal`, `__dockClose`, `__stopAll`, `__abPanicItem`). A module checks for a hook before using it, so modules can be removed independently.
 - Layout rule: tiles, thumbnails, media and placeholders reserve fixed sizes so windows do not shift while data loads; no banners that appear and disappear.
 
@@ -181,3 +181,13 @@ If the quality gate or build fails, the installer stops and the installed app is
 - **Single large page**: one HTML file with large inline scripts; startup is managed by lazy loading of the search index and idle-time background checks.
 
 **Plan**: consolidate each window into one module (base code plus its overrides merged) the next time that window is changed, and remove the corresponding replacement pairs. No big-bang rewrite; behaviour must stay identical, verified by the quality gate.
+
+## Added in 3.5.0
+
+- `LiveFeed.java` + `WsLite.java`: one thread per exchange (Binance `/market` streams, MEXC, Bybit, Bitget, OKX). REST seed, then WebSocket; list reads every 5 s as fallback and on mobile data. It detects moves (4% in 1 min, 7% in 3 min, 10% in 5 min) and early starts, and keeps a price map.
+- Page hand-over: `liveSnap` gives every price in one call when the page becomes visible; `__n350` pushes open trades and the chart coin.
+- `core350` script: price map, one signal entrance (`__sig350`), doubts to size (`__doubt350`), coverage list (`__cov350`), paper simulator (`__sim350`), proof (`__proof350`), exchange stop hand-off (`__stop350`), clock offset.
+- Stops: `__autobot.mv` changes the stop order on the trade's own exchange and reads it back before the app shows it as moved.
+- `hz350` script: parents are marked by the page (`data-hz`) in place of CSS `:has()`, which made the browser restyle the page after every change.
+- `ui350` script: Alerts, Profile & Accounts, floating button choices. Window decorators run once at open time (`__sched.kick`).
+- Tests: `tests/t350.py`, `tests/noname.sh`.

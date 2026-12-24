@@ -284,6 +284,13 @@ final class WebHolder {
         });
     }
 
+    /* live prices for the page: at most one message waiting, so a busy page is never flooded */
+    private static volatile long liveAt = 0;
+    static void jsLive(final String code) {
+        long n = System.currentTimeMillis(); if (liveAt > 0 && n - liveAt < 3000) { return; } liveAt = n;
+        MAIN.post(new Runnable() { @Override public void run() { try { if (web != null) { web.evaluateJavascript(code, new ValueCallback<String>() { @Override public void onReceiveValue(String v) { liveAt = 0; } }); } else { liveAt = 0; } } catch (Throwable e) { liveAt = 0; } } });
+    }
+
     static void js(final String code) {
         MAIN.post(new Runnable() {
             @Override
@@ -297,6 +304,7 @@ final class WebHolder {
  Listen to the phone's own network state and tell the page at once (this is what sets navigator.onLine). */
     private static boolean netOn;
     private static void tellNet(final boolean up) {
+        if (up) { NativeAlerts.kick(); }
         MAIN.post(new Runnable() { public void run() {
             try { if (web != null) { web.setNetworkAvailable(up); web.evaluateJavascript("window.__mwNet&&window.__mwNet(" + (up ? 1 : 0) + ");", null); } } catch (Throwable ignored) { }
         } });

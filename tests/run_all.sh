@@ -23,5 +23,7 @@ check t114      't114: ok ERR \[\]$'
 check t115      't115: ok ERR \[\]$'
 check t12       't12: ok ERR \[\]$'
 check t13       't13: ok ERR \[\]$'
+check t350      't350: ok ERR \[\]$'
+out=$(bash "$HERE/noname.sh" "$SRC" | tail -1); case "$out" in 'noname: ok'*) r=PASS;; *) r=FAIL; FAIL=1;; esac; echo "noname: $r  $out"; echo "| noname | $r | $out |" >> "$REPORT"
 echo "" >> "$REPORT"; [ $FAIL = 0 ] && echo "All checks passed." >> "$REPORT" || echo "Some checks FAILED: the app must not be released." >> "$REPORT"
 exit $FAIL

@@ -20,6 +20,7 @@ public class UpdateReceiver extends BroadcastReceiver {
             try { boolean on = BotService.isOn(c); BotService.sp(c).edit().putBoolean("wasOn", on).putBoolean("upd693", true).putLong("updAt", System.currentTimeMillis()).commit(); } catch (Throwable ignored) { }
             try { PumpAlert.stopRing(); } catch (Throwable ignored) { }
             try { NativeAlerts.stop(); } catch (Throwable ignored) { }
+        BotService.wdOff(c);
             try { c.stopService(new Intent(c, BotService.class)); } catch (Throwable ignored) { }
             try { c.getSharedPreferences("mw_guard", Context.MODE_PRIVATE).edit().putLong("t1", System.currentTimeMillis()).putLong("t2", System.currentTimeMillis()).commit(); } catch (Throwable ignored) { }
             try { Intent u = new Intent(c, UpdateService.class); u.putExtra("url", in.getStringExtra("url")); if (android.os.Build.VERSION.SDK_INT >= 26) { c.startForegroundService(u); } else { c.startService(u); } } catch (Throwable ignored) { }
@@ -30,6 +31,7 @@ public class UpdateReceiver extends BroadcastReceiver {
         try { boolean on = BotService.isOn(c); BotService.sp(c).edit().putBoolean("wasOn", on).putBoolean("upd693", true).putLong("updAt", System.currentTimeMillis()).commit(); } catch (Throwable ignored) { }
         try { PumpAlert.stopRing(); } catch (Throwable ignored) { }
         try { NativeAlerts.stop(); } catch (Throwable ignored) { }
+        BotService.wdOff(c);
         try { c.stopService(new Intent(c, BotService.class)); } catch (Throwable ignored) { }
         try { c.getSharedPreferences("mw_guard", Context.MODE_PRIVATE).edit().putLong("t1", System.currentTimeMillis()).putLong("t2", System.currentTimeMillis()).commit(); } catch (Throwable ignored) { } /* 1.2.2: the freeze guard must not reopen the app during the install */
         try { if (isOrderedBroadcast()) { setResultCode(-1); setResultData("mw_stopped"); } } catch (Throwable ignored) { } /* 1.8.11: tells the installer everything was stopped */

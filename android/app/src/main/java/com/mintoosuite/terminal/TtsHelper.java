@@ -5,7 +5,7 @@ import android.speech.tts.TextToSpeech;
 
 import java.util.Locale;
 
-/* Baba AI reads answers aloud with the phone's own text-to-speech engine (more reliable than the web page's speech). */
+/* MSAATB AI reads answers aloud with the phone's own text-to-speech engine (more reliable than the web page's speech). */
 final class TtsHelper {
     private static TextToSpeech tts;
     private static boolean ready = false;

@@ -47,6 +47,17 @@ public class BotService extends Service {
         } else { am.set(android.app.AlarmManager.RTC_WAKEUP, at, pi); }
     }
 
+    /* 3.5: during an update nothing may wake the app; this alarm restarted the service while Android was installing, and the install hung */
+    static void wdOff(Context c) {
+        try {
+            android.app.AlarmManager am = (android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            Intent i = new Intent(c, BotService.class).setAction("com.mintoosuite.terminal.WD");
+            int fl = android.app.PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? android.app.PendingIntent.FLAG_IMMUTABLE : 0);
+            android.app.PendingIntent pi = Build.VERSION.SDK_INT >= 26 ? android.app.PendingIntent.getForegroundService(c, 804, i, fl) : android.app.PendingIntent.getService(c, 804, i, fl);
+            if (am != null) { am.cancel(pi); } pi.cancel();
+        } catch (Throwable ignored) { }
+    }
+
     static SharedPreferences sp(Context c) { return c.getApplicationContext().getSharedPreferences("mw_svc", Context.MODE_PRIVATE); }
 
     static boolean isOn(Context c) { return sp(c).getBoolean("on", false); }

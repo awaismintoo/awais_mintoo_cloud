@@ -18,5 +18,7 @@
 | t115 | PASS | t115: ok ERR [] |
 | t12 | PASS | t12: ok ERR [] |
 | t13 | PASS | t13: ok ERR [] |
+| t350 | PASS | t350: ok ERR [] |
+| noname | PASS | noname: ok ERR [] |
 
 All checks passed.

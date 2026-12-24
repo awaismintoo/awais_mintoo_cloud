@@ -666,6 +666,16 @@ final class Bridge {
     @JavascriptInterface
     public void pumpFire(String tok, boolean up, String key, String title, String body) { if (ok(tok)) { try { PumpAlert.fire(ctx, up, key == null ? "JS:" : key, title == null ? "" : title, body == null ? "" : body); } catch (Throwable ignored) { } } }
 
+    /* 3.5: live prices held by the background service */
+    @JavascriptInterface
+    public String liveSnap(String tok) { LiveFeed f = NativeAlerts.feed; return ok(tok) && f != null ? f.snapshot() : ""; }
+    @JavascriptInterface
+    public void liveWatch(String tok, String csv) { LiveFeed f = NativeAlerts.feed; if (ok(tok) && f != null) { f.setWatch(csv); } }
+    @JavascriptInterface
+    public String liveStat(String tok) { LiveFeed f = NativeAlerts.feed; return ok(tok) && f != null ? f.status() : ""; }
+    @JavascriptInterface
+    public void liveMode(String tok, String m) { if (ok(tok)) { NativeAlerts.sp(ctx).edit().putString("stream", "always".equals(m) || "off".equals(m) ? m : "wifi").apply(); } }
+
     @JavascriptInterface
     public void exAlerts(String tok, String csv) { if (ok(tok)) { try { PumpAlert.sp(ctx).edit().putString("alx342", csv == null ? "" : csv).apply(); } catch (Throwable ignored) { } } }
     @JavascriptInterface
@@ -855,7 +865,7 @@ final class Bridge {
         if (Build.VERSION.SDK_INT >= 33 && ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) { return; }
         try { NativeAlerts.jsNotified(ctx, title); } catch (Exception ignored) { }
         MainActivity.alertChannel(ctx);
-        if (quiet && Build.VERSION.SDK_INT >= 26) { try { NotificationManager qm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE); if (qm.getNotificationChannel(QCH) == null) { android.app.NotificationChannel q = new android.app.NotificationChannel(QCH, "Quiet messages (Baba ideas, bot news)", NotificationManager.IMPORTANCE_LOW); q.setSound(null, null); q.enableVibration(false); qm.createNotificationChannel(q); } } catch (Exception ignored) { } }
+        if (quiet && Build.VERSION.SDK_INT >= 26) { try { NotificationManager qm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE); if (qm.getNotificationChannel(QCH) == null) { android.app.NotificationChannel q = new android.app.NotificationChannel(QCH, "Quiet messages (MSAATB ideas, news)", NotificationManager.IMPORTANCE_LOW); q.setSound(null, null); q.enableVibration(false); qm.createNotificationChannel(q); } } catch (Exception ignored) { } }
         Intent open = new Intent(ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
         final int slot = nid++ % 50;
         open.putExtra("mw_t", title == null ? "" : title).putExtra("mw_b", body == null ? "" : body);
@@ -1151,7 +1161,7 @@ final class Bridge {
     @JavascriptInterface
     public void vpnDown(String tok) { if (ok(tok)) { VpnHelper.down(ctx); } }
 
-    /* ----- Baba AI reads aloud with the phone's own voice ----- */
+    /* ----- MSAATB AI reads aloud with the phone's own voice ----- */
     @JavascriptInterface
     public String ttsSpeak(String tok, String text, String lang) { return ok(tok) ? TtsHelper.speak(ctx, text, lang) : "no"; }
 

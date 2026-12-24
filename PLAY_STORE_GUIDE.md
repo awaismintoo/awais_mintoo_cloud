@@ -29,7 +29,7 @@ Your old APK (from the website wrapper) was signed with a key named "MintooSuite
      Shared: advertising ID with Google AdMob; location with weather, prayer-time and map services (Open-Meteo, AlAdhan, OpenStreetMap); photos and AI text with OpenAI / Gemini only when the user runs that feature with their own key.
      Not collected: exchange API keys and wallet words (they stay on the phone and go only to the chosen exchange).
    - Financial features: declare the non-custodial software wallet and the crypto order tools (user's own exchange accounts); leave out countries where you do not hold the licences Google lists (for example US, UK, EU, Japan, South Korea). Pakistan: see the audit (Virtual Assets Act 2026 / PVARA).
-   - AI-generated content: the app has in-app reporting (Baba AI answers and Photo studio pictures).
+   - AI-generated content: the app has in-app reporting (MSAATB AI answers and Photo studio pictures).
    - VPN: from build 497 the Play version (app-release.aab, flavour "play") is built without the VPN library, so it declares no VpnService and needs no VPN declaration. The full APK from GitHub keeps MintooSuiteVPN.
 5. Store listing:
    - Title: MintooSuite

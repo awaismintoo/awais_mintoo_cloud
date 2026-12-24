@@ -8,7 +8,7 @@
 | RECEIVE_BOOT_COMPLETED | restarts alerts / background run after a restart if the user left them on | - |
 | VIBRATE | alert vibration; Azan and Namaz notifications vibrate for deaf and hard-of-hearing users | - |
 | SCHEDULE_EXACT_ALARM | Azan / Namaz reminder at the exact prayer time (the user chooses Azan; the app checks canScheduleExactAlarms and asks the user to allow it in Settings) | when the user turns on Azan |
-| RECORD_AUDIO | voice questions to Baba AI and 🎤 voice search | when the user taps the mic |
+| RECORD_AUDIO | voice questions to MSAATB AI and 🎤 voice search | when the user taps the mic |
 | CAMERA | attach a photo, scan a wallet QR code | when the user taps it |
 | ACCESS_COARSE/FINE_LOCATION | optional: weather, prayer times, places near the user and live turn-by-turn navigation while the navigation screen is open (no background location) | when the user taps it |
 | (Play version: no VPN) | The Google Play AAB is built without the WireGuard library, so it has no VpnService. Only the full APK from GitHub has MintooSuiteVPN. | - |

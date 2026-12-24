@@ -2,7 +2,7 @@
 
 MintooSuite, developed by Muhammad Awais in collaboration with Claude by Anthropic.
 
-Version 3.2.5 (build 2026-12-18.783). How the web app is assembled, tested, packaged and released, and how to roll back.
+Version 3.5.0 (24 December 2026). How the web app is assembled, tested, packaged and released, and how to roll back.
 
 ## 1. Prerequisites
 

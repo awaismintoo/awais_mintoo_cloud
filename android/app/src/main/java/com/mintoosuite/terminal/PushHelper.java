@@ -18,7 +18,7 @@ final class PushHelper {
         try {
             if (Build.VERSION.SDK_INT >= 26) {
                 NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-                nm.createNotificationChannel(new NotificationChannel(CH, "Baba picks (app closed)", NotificationManager.IMPORTANCE_DEFAULT));
+                nm.createNotificationChannel(new NotificationChannel(CH, "MSAATB picks (app closed)", NotificationManager.IMPORTANCE_DEFAULT));
             }
         } catch (Throwable ignored) { }
     }

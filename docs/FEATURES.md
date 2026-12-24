@@ -2,7 +2,7 @@
 
 MintooSuite, developed by Muhammad Awais in collaboration with Claude by Anthropic.
 
-Version 3.2.5 (build 2026-12-18.783). Catalogue of windows and features, one line each. Window IDs are shown in brackets and can be opened directly with `?w=<id>`.
+Version 3.5.0 (24 December 2026). Catalogue of windows and features, one line each. Window IDs are shown in brackets and can be opened directly with `?w=<id>`.
 
 ## Trading & markets
 
@@ -37,7 +37,7 @@ Version 3.2.5 (build 2026-12-18.783). Catalogue of windows and features, one lin
 ## MSAATB & bots
 
 - **MSAATB** [autobot]: the single auto trading bot; paper or real, grid/trend regime switching, 1% risk, three-tier stop, loss limits, Autopilot.
-- **MSAATB AI** [baba]: Baba AI assistant for questions, search and app guidance.
+- **MSAATB AI** [baba]: MSAATB AI assistant for questions, search and app guidance.
 - **AI strategy builder** [agent]: describe a strategy and test it on paper.
 - **Gold & forex bots** [fxbots]: gold and forex bot plans, including the Exness MT5 package.
 
@@ -127,6 +127,19 @@ Version 3.2.5 (build 2026-12-18.783). Catalogue of windows and features, one lin
 - **Storage** [storage546]: storage use and SD card.
 - **Start here** [launch]: onboarding and welcome tour.
 - **Credits** [credits]: licences and attributions.
+
+## New in 3.5
+
+- **Every pump and dump, last 24 hours** [alertc]: Alerts and MSAATB show each real pump and dump on the 5 exchanges: time, coin, exchange, how many seconds after the start it was caught, and the result or the reason why MSAATB did not trade it.
+- **Live prices of 5 exchanges** [alertc]: One service keeps Binance, MEXC, Bybit, Bitget and OKX prices live, also with the app in the background. Alerts › Live prices shows the state of each. On mobile data it reads every 5 seconds to save data, unless you set live streams to always.
+- **Floating buttons** [allset]: Settings › Floating buttons: switch each button on or off. Trade buttons, kill switch, drawing pencil, turn screen and the MSAATB helper are on at first.
+- **Profile & Accounts** [me]: One short list: account, exchange keys, real money, my results, lock and safety, backup, personal details, checklist, settings.
+- **How real is paper trading** [ptrade]: By hand and MSAATB use the same simulator: your size is filled from the live order book after a third of a second, only partly if the book is thin, with the exchange's fee, live funding at its real times, liquidation, and a $5 minimum. Stops fill at the price that was really there. Real trading can still differ.
+- **Proof before real money** [autobot]: MSAATB shows a bar: 100 paper trades with a profit factor of 1.3 or more. Until then the Real money switch tells you it is not proven. When it is proven, start small: a paper record is no promise.
+- **Stock coins** [autobot]: Company shares as coins (names ending in STOCK, TSLA, NVDA and similar) lost money in the old paper record, so with real money on they still trade on paper only, until 30 paper trades show a profit factor of 1.3.
+- **Where the trailing stop is** [autobot]: The stop of a real trade sits on its own exchange. When it trails, the app moves the order there and shows it as moved only after reading it back. If a move fails it tries again and the last stop stays in place. The phone watches too.
+- **When all pump money is in use** [autobot]: If a new pump comes and every slot is taken, MSAATB closes the weakest trade (older than 45 seconds, not moving, under 1% ahead) and gives its money to the new one.
+- **Paper results from zero** [proof]: Version 3.5 started all paper results from zero because the simulator is new. The old results stay in Old results. Real trades were not touched.
 
 ## Settings & safety
 

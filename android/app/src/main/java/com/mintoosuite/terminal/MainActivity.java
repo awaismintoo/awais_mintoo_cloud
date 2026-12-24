@@ -157,6 +157,7 @@ public class MainActivity extends AppCompatActivity {
         WebHolder.fg(true);
         AdsHelper.resume();
         try { PumpAlert.stopRing(); } catch (Throwable ignored) { } /* beep kept ringing after he opened the app */
+        try { NativeAlerts.kick(); WebHolder.js("window.__back350&&window.__back350()"); } catch (Throwable ignored) { } /* 3.5: the page gets every current price at once */
     }
 
     /* a tapped notification carries its title and text; the page asks for them and opens that coin's chart */
