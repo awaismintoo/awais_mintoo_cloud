@@ -34,13 +34,15 @@ public class BotService extends Service {
     };
 
 
-    static void wd804(Context c) {
+    static void wd804(Context c) { wdAt(c, 240000L); }
+
+    static void wdAt(Context c, long in) {
         android.app.AlarmManager am = (android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) { return; }
         Intent i = new Intent(c, BotService.class).setAction("com.mintoosuite.terminal.WD");
         int fl = android.app.PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? android.app.PendingIntent.FLAG_IMMUTABLE : 0);
         android.app.PendingIntent pi = Build.VERSION.SDK_INT >= 26 ? android.app.PendingIntent.getForegroundService(c, 804, i, fl) : android.app.PendingIntent.getService(c, 804, i, fl);
-        long at = System.currentTimeMillis() + 240000L;
+        long at = System.currentTimeMillis() + in;
         boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
         if (Build.VERSION.SDK_INT >= 23) {
             if (exact) { am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, at, pi); } else { am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, at, pi); }
@@ -169,7 +171,7 @@ public class BotService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         String a = intent == null ? null : intent.getAction();
-        try { long ua = sp(this).getLong("updAt", 0); if (ua > 0 && System.currentTimeMillis() - ua < 600000) { stopSelf(); return START_NOT_STICKY; } } catch (Throwable ignored) { } /* 1.2.2 owner (install hung at "Installing..." twice): Android restarted this service while the update was being installed, which held the install; during an update it stays off until the new version starts it */
+        try { long ua = sp(this).getLong("updAt", 0); if (ua > 0 && System.currentTimeMillis() - ua < 300000) { stopSelf(); return START_NOT_STICKY; } } catch (Throwable ignored) { } /* 1.2.2 owner (install hung at "Installing..." twice): Android restarted this service while the update was being installed, which held the install; during an update it stays off until the new version starts it */
         if (A_STOP.equals(a)) {
             /* Stop bots really stops (needed for updates); MSAATB's own on/off is kept, so it carries on when the app is opened again */
             sp(this).edit().putBoolean("on", false).putBoolean("wasOn", false).apply(); /*bots you stopped stay stopped after an update */

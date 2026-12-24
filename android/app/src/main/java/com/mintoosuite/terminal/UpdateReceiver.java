@@ -11,27 +11,24 @@ import android.os.Looper;
  BootReceiver brings back exactly what was running (bots, or pump / dump alerts only). It only stops things; it reads and changes nothing else. */
 public class UpdateReceiver extends BroadcastReceiver {
     static final String PREP = "com.mintoosuite.terminal.PREPARE_UPDATE";
-    static final String INST = "com.mintoosuite.terminal.INSTALL_UPDATE";
     @Override
     public void onReceive(Context c0, Intent in) {
         if (in == null) { return; }
         final Context c = c0.getApplicationContext();
-        if (INST.equals(in.getAction())) {
-            try { boolean on = BotService.isOn(c); BotService.sp(c).edit().putBoolean("wasOn", on).putBoolean("upd693", true).putLong("updAt", System.currentTimeMillis()).commit(); } catch (Throwable ignored) { }
-            try { PumpAlert.stopRing(); } catch (Throwable ignored) { }
-            try { NativeAlerts.stop(); } catch (Throwable ignored) { }
-        BotService.wdOff(c);
-            try { c.stopService(new Intent(c, BotService.class)); } catch (Throwable ignored) { }
-            try { c.getSharedPreferences("mw_guard", Context.MODE_PRIVATE).edit().putLong("t1", System.currentTimeMillis()).putLong("t2", System.currentTimeMillis()).commit(); } catch (Throwable ignored) { }
-            try { Intent u = new Intent(c, UpdateService.class); u.putExtra("url", in.getStringExtra("url")); if (android.os.Build.VERSION.SDK_INT >= 26) { c.startForegroundService(u); } else { c.startService(u); } } catch (Throwable ignored) { }
-            try { if (isOrderedBroadcast()) { setResultCode(-1); setResultData("mw_selfupd"); } } catch (Throwable ignored) { }
-            return;
-        }
         if (!PREP.equals(in.getAction())) { return; }
+        /* 3.6.0: another app could send this signal again and again to keep the trading service off: at most 4 times an hour, and the service comes back by itself after 5 minutes if no update followed */
+        try {
+            android.content.SharedPreferences sp = BotService.sp(c); long n = System.currentTimeMillis(), h = sp.getLong("updH", 0); int k = sp.getInt("updN", 0);
+            if (n - h > 3600000L || n < h) { h = n; k = 0; }
+            if (k >= 4) { return; }
+            sp.edit().putLong("updH", h).putInt("updN", k + 1).commit();
+        } catch (Throwable ignored) { }
+        final boolean keep = BotService.keep(c);
         try { boolean on = BotService.isOn(c); BotService.sp(c).edit().putBoolean("wasOn", on).putBoolean("upd693", true).putLong("updAt", System.currentTimeMillis()).commit(); } catch (Throwable ignored) { }
         try { PumpAlert.stopRing(); } catch (Throwable ignored) { }
         try { NativeAlerts.stop(); } catch (Throwable ignored) { }
         BotService.wdOff(c);
+        if (keep) { try { BotService.wdAt(c, 330000L); } catch (Throwable ignored) { } }
         try { c.stopService(new Intent(c, BotService.class)); } catch (Throwable ignored) { }
         try { c.getSharedPreferences("mw_guard", Context.MODE_PRIVATE).edit().putLong("t1", System.currentTimeMillis()).putLong("t2", System.currentTimeMillis()).commit(); } catch (Throwable ignored) { } /* 1.2.2: the freeze guard must not reopen the app during the install */
         try { if (isOrderedBroadcast()) { setResultCode(-1); setResultData("mw_stopped"); } } catch (Throwable ignored) { } /* 1.8.11: tells the installer everything was stopped */

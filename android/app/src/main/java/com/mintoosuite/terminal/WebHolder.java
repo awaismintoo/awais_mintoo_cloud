@@ -205,7 +205,7 @@ final class WebHolder {
             public void run() {
                 try {
                     long n = System.currentTimeMillis();
-                    if (n - lastRebuild < 20000) { return; }
+                    if (n - lastRebuild < 20000) { if (web == null) { MAIN.postDelayed(new Runnable() { @Override public void run() { if (web == null) { rebuild(); } } }, 20500 - (n - lastRebuild)); } return; } /* 3.6.0: a second crash within 20 s left the screen empty for good */
                     lastRebuild = n;
                     WebView old = web;
                     web = null;
@@ -217,7 +217,7 @@ final class WebHolder {
                     why("page engine rebuilt after it stopped answering");
                     wdLastOk = System.currentTimeMillis();
                     MainActivity a = MainActivity.cur;
-                    if (a != null && !a.isFinishing()) { a.recreate(); }
+                    if (a != null && !a.isFinishing()) { a.recreate(); } else if (app != null && BotService.keep(app)) { get(app); }
                 } catch (Throwable ignored) { }
             }
         });

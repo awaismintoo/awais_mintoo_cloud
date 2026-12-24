@@ -6,7 +6,7 @@ async def m():
     b=await p.chromium.launch(args=['--proxy-server=http://127.0.0.1:9','--proxy-bypass-list=127.0.0.1;localhost']);pg=await b.new_page(viewport={'width':400,'height':860})
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:150]))
     await pg.route('http*://**',lambda r: r.abort())
-    await pg.add_init_script(INIT0+";localStorage.setItem('mw_wtour','done');")
+    await pg.add_init_script(INIT0+";localStorage.setItem('mw_wtour','done');localStorage.setItem('mw_spk360',JSON.stringify({mode:'old'}));")
     await pg.goto('file://'+sys.argv[1]);await pg.wait_for_timeout(6000)
     await pg.evaluate("window.__openChart625&&window.__openChart625('BTCUSDT','bn')")
     await pg.wait_for_timeout(2500)

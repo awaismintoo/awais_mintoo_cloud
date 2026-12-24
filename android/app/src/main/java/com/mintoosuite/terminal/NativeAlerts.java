@@ -53,7 +53,7 @@ final class NativeAlerts {
         final Context c = c0.getApplicationContext();
         final LiveFeed f = new LiveFeed(new LiveFeed.Out() {
             @Override public void alert(boolean up, String ex, String coin, String why, double px, double vol, double mv, char kind, int conf, boolean low, long started) { try { found(c, up, ex, coin, why, px, vol, mv, kind, conf, low, started); } catch (Throwable e) { note(c, String.valueOf(e)); } }
-            @Override public void watched(String line) { WebHolder.jsLive("window.__n350&&window.__n350('" + line + "')"); }
+            @Override public void watched(String line) { WebHolder.jsLive("window.__n350&&window.__n350(" + org.json.JSONObject.quote(line) + ")"); }
             @Override public void log(String m) { note(c, m); }
         });
         feed = f; settings(c, f); f.start();

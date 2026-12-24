@@ -392,8 +392,44 @@ def traffic():
     elif old:
         json.dump(old, open(os.path.join(OUT, 'traffic.json'), 'w'), separators=(',', ':'))
 
+def unlocks():
+    """Token unlock dates of the next 90 days (DefiLlama's free public emissions list), condensed for the app."""
+    now = time.time(); old = None
+    try: old = json.load(open(os.path.join(OLD, 'unlocks.json')))
+    except Exception: pass
+    if old and now * 1000 - old.get('t', 0) < 5 * 36e5 and old.get('l'):
+        json.dump(old, open(os.path.join(OUT, 'unlocks.json'), 'w'), separators=(',', ':')); print('unlocks kept (fresh)'); return
+    try:
+        r = requests.get('https://defillama-datasets.llama.fi/emissionsIndex', headers=UA, timeout=90); r.raise_for_status(); j = r.json()
+        items = j if isinstance(j, list) else j.get('data') or j.get('protocols') or []
+        L = []
+        for x in items:
+            tp = (x.get('tokenPrice') or [{}])[0] or {}; sym = str(tp.get('symbol') or '').upper(); px = tp.get('price') or 0; circ = x.get('circSupply') or 0
+            if not re.fullmatch(r'[A-Z0-9]{1,15}', sym): continue
+            by = {}
+            for e in (x.get('events') or []) + (x.get('unlockEvents') or []):
+                ts = e.get('timestamp') or 0; ts = ts / 1000 if ts > 1e11 else ts
+                if not (now - 3600 < ts < now + 90 * 86400): continue
+                a = e.get('noOfTokens') or 0
+                if isinstance(a, list): a = (a[-1] - a[0]) if len(a) == 2 and str(e.get('unlockType', '')).startswith('lin') else sum(v for v in a if isinstance(v, (int, float)))
+                if 'cliffAllocations' in e: a = sum((c.get('amount') or 0) for c in e['cliffAllocations'])
+                if isinstance(a, (int, float)) and a > 0: by[int(ts // 86400)] = max(by.get(int(ts // 86400), [0])[0], 0) + a, int(ts)
+            ne = x.get('nextEvent') or {}; nd = ne.get('date') or 0; nd = nd / 1000 if nd > 1e11 else nd
+            if now - 3600 < nd < now + 90 * 86400 and ne.get('toUnlock') and int(nd // 86400) not in by: by[int(nd // 86400)] = ne['toUnlock'], int(nd)
+            for a, ts in by.values():
+                pc = a / circ * 100 if circ else 0
+                if circ and pc < .1: continue
+                if pc > 400: continue
+                L.append([sym, ts, round(a), round(a * px), round(pc, 2), str(x.get('name') or '')[:30]])
+        L.sort(key=lambda q: q[1])
+        if len(L) < 5: raise ValueError('only %d events' % len(L))
+        json.dump({'t': int(now * 1000), 'src': 'DefiLlama', 'l': L[:900]}, open(os.path.join(OUT, 'unlocks.json'), 'w'), separators=(',', ':')); print('unlocks ok', len(L))
+    except Exception as e:
+        print('unlocks fail', e); LOG.append(['unlocks', 'ERR', str(e)[:200]])
+        if old: json.dump(old, open(os.path.join(OUT, 'unlocks.json'), 'w'), separators=(',', ':'))
+
 if __name__ == '__main__':
-    for f in (weather, prices, oil, events, traffic):
+    for f in (weather, prices, oil, events, traffic, unlocks):
         try: f()
         except Exception as e: print('job fail', f.__name__, e); LOG.append(['job fail ' + f.__name__, 'ERR', str(e)[:200]])
     try: json.dump({'t': int(time.time()*1000), 'pbs': LOG[-80:], 'sample': SAMPLE, 'files': sorted(os.listdir(OUT))}, open(os.path.join(OUT, 'status.json'), 'w'))

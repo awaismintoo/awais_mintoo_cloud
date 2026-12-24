@@ -1,33 +1,30 @@
-# MintooSuite 3.5.2
+# MintooSuite 3.6.0
 
-- Money safety: when MSAATB is on Paper, no planned trade can become real; a paper trade only listens to the price of its own exchange; no order on a price older than 10 seconds; the real order form can no longer change its exchange
-- A big coloured line says PAPER or REAL MONEY on top of every order box
-- Settings show all groups again, with search and the floating button switches
-- Two trading windows only: By hand and MSAATB. Each has Paper and Real money on top, the exchanges to tick with live status and balance, open trades and results
-- Long and Short open one box with sliders for margin, leverage, stop and target. Recommended values are filled in; your own values are remembered
-- The chart says Paper or REAL on the Long and Short buttons
-- Bigger, clearer candles with depth, smooth lines, high and low cards; every chart layer has one switch in one panel that does not move the chart
-- 47 drawing tools in a panel beside the pencil; pinch zoom works in both directions
-- A chart opens at once and never shows another coin’s candles; if one exchange is slow the next one is asked
-- Prices keep running: hanging requests are dropped and the live stream is no longer restarted without need
-- Official coin pictures for coins of all 5 exchanges, also from MEXC’s own list
-- Windows change only what is new, so no blank screens and far fewer jumps; empty space removed
-- The Market window did the same work again on every screen frame; that is gone, it needs about half the power
-- Kill switch shows only while a trade by hand is open; floating buttons are dimmed and never lie over an open box
-- Old pump and dump tiles are gone when you open the app
-- One Alerts window: pumps, dumps, sound and the lock-screen card on one page; everything else is folded below
-- One Profile & Accounts window: a short list instead of tabs
-- All 5 exchanges (Binance, MEXC, Bybit, Bitget, OKX) are watched together by one live price service, also while the app is in the background; prices are there at once when you come back
-- Pump and dump alerts: no limit of 3 at a time, none lost when many coins move together, and each one says how many seconds after the start it was caught
-- New list: every pump and dump of the last 24 hours, with traded or the reason why not (Alerts and MSAATB)
-- MSAATB: doubts (Bitcoin against it, a recent loss, a weak record) make a trade smaller and no longer block it; when all money is in use the weakest trade gives its place to a stronger pump
-- Trailing stops of pump trades are now moved on the exchange itself (all 5), and shown as moved only after the exchange confirms it
-- Paper trading by hand and by MSAATB is much closer to real: live order book for your size, a third of a second order delay, part fills, each exchange’s fee, live funding, liquidation and the $5 minimum
-- Paper results start from zero once; the old ones stay under Old results. MSAATB is set to paper money at this start
-- Proof before real money: a progress bar counts 100 paper trades and the profit factor (1.3 needed)
-- Stock coins (names ending in STOCK, TSLA and similar) stay on paper until they show a profit there
-- Chart: brighter solid candles, bigger candles at first view, full screen and turn buttons in the title row, nothing over the prices
-- Floating buttons: switch each one on or off in Settings › Floating buttons
-- Back in the app: the same window at the same place; Home only after you closed it; old pump cards are gone
-- Much lighter: far less work in the background of every window, and windows no longer push themselves down while they fill
-- Updates: the app stops itself before the Android Install box, so the install should no longer hang
+- Alerts: a tap on a pump or dump notice opens that coin's chart at once, centred, with no flicker; Long, Short and Kill are ready in the same moment
+- Chart prices come only from the coin and the exchange named on the chart, tick by tick; when a coin is quiet it says “live · no trade”, and “old” only when the exchange does not answer
+- Fixed: the bar with only Long left, and the time row and tabs that disappeared after a change of coin
+- Chart layers are back under the small gear of the gamepad circle, 17 switches with one tap each; a fault that kept most of them from drawing is gone
+- MSAATB trades pumps in a new way: it waits for the turn of a sharp spike, then rides the move with a stop that follows in three steps and no fixed profit limit. Risk per trade is small and fixed
+- New: the style lab. MSAATB replays every pump and dump alert with many styles, without money, builds new styles from the best ones, and changes its own style only when the newest alerts prove it too. A style it built itself trades on paper first
+- New: one live list of all pumps and dumps in the MSAATB window. Tap one to see its live candles, entry, moving stop, profit and every step of the trade, paper or real; after it closes, the same tap has the replay
+- New: a full log for every trade: alert, entry, size, every stop move, the exchange's answer, exit and reason, with exact times
+- New: a black box for the report. It records taps, windows, old prices, missing or cut parts, movement, messages and errors with their times, never a key. Menu › Mark a problem here saves the state of the screen at that moment
+- Real orders use the live price, the stop and the leverage of their own exchange and trade; without a live price no order is sent. Kill also stops an order that is still on its way
+- Fixed: with By hand on Paper, MSAATB's real Binance orders went into the practice account, so no real Binance position ever opened. MSAATB now always uses your real account when it is on Real money
+- An order that was on its way when the app closed is found again: it is managed, or closed for safety
+- Fixed: MEXC order books were read wrongly, which charged paper trades there far too much slippage
+- Fixed: charts of 3 and 30 minutes, 2 to 12 hours, 1 day and 1 week work on all five exchanges
+- One-tap trades from the pills: $100 at 5×, stop $10, profit $49 filled in again; change them on By hand
+- Window names no longer flicker, icons in headings are visible again, phone Back closes an open box first, pretend money is never shown as an exchange balance
+- Real money opens a clear box: which exchanges are ready, what is missing, one button to confirm
+- Start paper from zero works everywhere with one box and also closes open paper trades
+- Paper equity now counts every result: planned trades, pumps and what is open now
+- All results on one page: by hand, planned and pump trades, paper beside real, for all 5 exchanges
+- Split screen: trade inside each pane, each with its own coin, exchange and time
+- The Kill number follows every tap at once
+- Official logos of more than 1,200 coins and of all 5 exchanges are inside the app, also without internet
+- Tourism: famous sights of Pakistan with pictures inside the app; a place opens on its pictures, and closing it returns to the list
+- New: Token unlocks. The coins that release new supply in the next 90 days, refreshed by itself; the order box warns before you trade one
+- One tidy header row in every window; full-screen pages keep clear of the phone's status bar
+- Messages are always visible, every button answers the finger, chips keep their place
+- About half the graphics memory on Home and Chart, so parts of the screen no longer stay white

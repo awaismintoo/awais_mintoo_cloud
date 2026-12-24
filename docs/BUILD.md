@@ -2,7 +2,7 @@
 
 MintooSuite, developed by Muhammad Awais in collaboration with Claude by Anthropic.
 
-Version 3.5.0 (24 December 2026). How the web app is assembled, tested, packaged and released, and how to roll back.
+Version 3.6.0 (24 December 2026). How the web app is assembled, tested, packaged and released, and how to roll back.
 
 ## 1. Prerequisites
 
@@ -147,3 +147,8 @@ git add -A && git commit -m "Rollback" && git push origin HEAD:main
 ```
 
 Then run "Build signed Android app" from the Actions tab. Android does not allow installing a lower `versionCode` over a newer one, so a rollback is released as a new build containing the previous code.
+
+## Added in 3.6.0
+
+- `data/pack_assets.py` runs in `android.yml` after the page is copied into the assets. It takes the coin logos and place photos from the `media` branch and Wikimedia Commons, shrinks them to WebP, and writes the two lists into the page (`/*LG360*/`, `/*PH360*/`). It has a time limit and may fail without stopping the build; the app then uses its online sources.
+- `data/fetch_data.py` also writes `unlocks.json` (token unlock dates, DefiLlama) to the `data` branch.

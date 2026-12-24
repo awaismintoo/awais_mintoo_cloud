@@ -197,6 +197,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         cur = this;
+        try { if (root != null && (!WebHolder.alive() || WebHolder.get(this).getParent() != root)) { WebHolder.attach(this, root); } } catch (Throwable ignored) { }
         if (leftAt > 0 && lockOn() && lockView == null && SystemClock.elapsedRealtime() - leftAt > RELOCK_MS) { showLock(); }
     }
 
@@ -242,7 +243,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void showLock() {
         if (lockView != null) { return; }
-        if (!lockCanAuth()) { lockPrefs().edit().putBoolean("on", false).apply(); return; }
+        if (!lockCanAuth()) { boolean none = false; try { none = BiometricManager.from(this).canAuthenticate(LOCK_AUTH) == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED; } catch (Exception ignored) { } if (none) { lockPrefs().edit().putBoolean("on", false).apply(); return; } } /* 3.6.0: a short fault of the sensor no longer switches the lock off */
         FrameLayout v = new FrameLayout(this);
         v.setBackgroundColor(night ? 0xFF000000 : 0xFFF2F2F7);
         v.setClickable(true);
@@ -291,10 +292,7 @@ public class MainActivity extends AppCompatActivity {
                     .setTitle("Unlock MintooSuite")
                     .setAllowedAuthenticators(LOCK_AUTH)
                     .build());
-        } catch (Exception e) {
-            lockPrefs().edit().putBoolean("on", false).apply();
-            hideLock();
-        }
+        } catch (Exception e) { } /* 3.6.0: stays locked; the Unlock button asks again */
     }
 
     /** Turn the lock on or off. The phone asks for the fingerprint or PIN first, so nobody else can change it. */

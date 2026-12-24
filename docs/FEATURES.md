@@ -2,7 +2,7 @@
 
 MintooSuite, developed by Muhammad Awais in collaboration with Claude by Anthropic.
 
-Version 3.5.0 (24 December 2026). Catalogue of windows and features, one line each. Window IDs are shown in brackets and can be opened directly with `?w=<id>`.
+Version 3.6.0 (24 December 2026). Catalogue of windows and features, one line each. Window IDs are shown in brackets and can be opened directly with `?w=<id>`.
 
 ## Trading & markets
 
@@ -154,3 +154,19 @@ Version 3.5.0 (24 December 2026). Catalogue of windows and features, one line ea
 - **Permissions & files** [permfiles]: grant and review permissions.
 - **VPN** [vpn]: built-in VPN (full flavor only).
 - Real money unlock with `I ACCEPT THE RISK`, kill switch, daily loss limits, trade-only API keys.
+
+## Added in 3.6.0
+
+- **Token unlocks** [unlocks]: coins that release locked supply in the next 90 days, size and days left; the order box warns within 7 days.
+- **How it trades pumps** [msaatb]: rule, risk per trade (0.5 to 2 %), coins being watched, coins left alone and why.
+- **Real money box** [msaatb, hand]: readiness of the five exchanges, switch each on, one confirmation.
+- **Start paper from zero** [msaatb, hand, autobot]: one box, closes open paper trades, keeps old results.
+- **Chart layers** [chart]: gear of the gamepad circle, 17 switches.
+- **Places** [tourism]: famous sights with pictures inside the app; direct links to pictures, reviews, videos and history.
+
+## Added in 3.6.0 (MSAATB and reports)
+
+- **Running stop in three steps** for pump trades, no fixed profit target.
+- **Style lab** (`lab360`): replays every alert with many styles without money, builds new styles, changes its own style only when the older and the newest alerts both prove it.
+- **Pumps and dumps now** (`log360`): live list, live view of each trade (paper and real), full step log, replay.
+- **Black box**: taps, windows, price age, missing parts, movement, messages, errors, orders, with times and no keys; "Mark a problem here" in the Menu; all in the Termux report.

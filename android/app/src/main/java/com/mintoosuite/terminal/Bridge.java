@@ -548,6 +548,7 @@ final class Bridge {
     @JavascriptInterface
     public String secMac(String tok, String name, String field, String msg, boolean b64) {
         if (!ok(tok) || !okName(name) || msg == null) { return ""; }
+        if (java.util.regex.Pattern.compile("/withdraw|/transfer|/sub-?account/(universal|transfer)|capital/deposit/subAddress|sapi/v1/(capital/withdraw|asset/transfer|sub-account)", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(msg).find()) { return ""; } /* money can not leave: such a request is not even signed */
         try {
             String raw = rawGet(name), key = (field == null || field.length() == 0) ? raw : new org.json.JSONObject(raw).optString(field, "");
             if (key.length() == 0 || key.startsWith("@k:")) { return ""; }

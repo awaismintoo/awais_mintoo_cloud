@@ -31,6 +31,10 @@ check t12 't12: ok ERR \[\]$'
 check t13 't13: ok ERR \[\]$'
 check t350 't350: ok ERR \[\]$'
 check t352 't352: ok ERR \[\]$'
+check t363 't363: ok ERR \[\]$'
+check t362 't362: ok ERR \[\]$'
+check t361 't361: ok ERR \[\]$'
+check t360 't360: ok ERR \[\]$'
 wait
 for n in $NAMES; do l=$(cat "$D/$n" 2>/dev/null || echo "FAIL|no answer"); r=${l%%|*}; [ "$r" = PASS ] || FAIL=1; echo "| $n | $r | $(echo "${l#*|}" | cut -c1-90 | tr '|' '/') |" >> "$REPORT"; done
 echo "" >> "$REPORT"; [ $FAIL = 0 ] && echo "All checks passed." >> "$REPORT" || echo "Some checks FAILED: the app must not be released." >> "$REPORT"

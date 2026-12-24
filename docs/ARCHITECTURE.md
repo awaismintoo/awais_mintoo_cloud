@@ -2,7 +2,7 @@
 
 MintooSuite, developed by Muhammad Awais in collaboration with Claude by Anthropic.
 
-Version 3.5.0 (24 December 2026). This document describes how the web app and the Android app are put together, where data comes from, how trading and alerts flow, and the safety rules the code enforces.
+Version 3.6.0 (24 December 2026). This document describes how the web app and the Android app are put together, where data comes from, how trading and alerts flow, and the safety rules the code enforces.
 
 ## 1. Overview
 
@@ -191,3 +191,10 @@ If the quality gate or build fails, the installer stops and the installed app is
 - `hz350` script: parents are marked by the page (`data-hz`) in place of CSS `:has()`, which made the browser restyle the page after every change.
 - `ui350` script: Alerts, Profile & Accounts, floating button choices. Window decorators run once at open time (`__sched.kick`).
 - Tests: `tests/t350.py`, `tests/noname.sh`.
+
+## Added in 3.6.0
+
+- One owner for chart candles and price: `core350` (`__one360`, `kick`, `step`, `__more360`, `__age360`). Older feeds return at once while it is active.
+- Alert landing: `tap360` sets `__land360`; every helper that restores a scroll position gives way for 4 seconds.
+- `paint352` reuses a part only for the same kind of part, and drops fold marks when its heading changes.
+- `spike360`: pump rule. `real360`: real money box, paper equity, reset, messages. `gear360`: layer list. `logo360`: logos from the assets. `tour360`: places. `unlock360`: unlock dates. `pane360`: split screen. `res360`: results. `head360`: header and shared styles.

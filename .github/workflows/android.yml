@@ -71,6 +71,16 @@ jobs:
           ls -la android/app/src/main/res/raw/ || true
           cp privacy.html manifest.json icon.svg icon-192.png icon-512.png android/app/src/main/assets/ 2>/dev/null || true
 
+      - name: Put coin logos and Pakistan place pictures inside the app (3.6.0)
+        continue-on-error: true
+        env:
+          TIME_BUDGET: '600'
+        run: |
+          python3 -m pip install --quiet pillow requests || pip install --quiet --break-system-packages pillow requests
+          git clone -q --depth 1 -b media "https://github.com/${{ github.repository }}.git" /tmp/mw_media || mkdir -p /tmp/mw_media
+          python3 data/pack_assets.py /tmp/mw_media android/app/src/main/assets
+          du -sh android/app/src/main/assets
+
       - name: Decode signing key
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}

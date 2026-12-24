@@ -27,7 +27,7 @@ async def page(b,native,extra=''):
     ctx=await b.new_context(viewport={'width':400,'height':860});pg=await ctx.new_page();pg.errs=[];pg.on('pageerror',lambda e:pg.errs.append(str(e)[:200]))
     async def h(r): return await (r.continue_() if '127.0.0.1' in r.request.url else r.abort())
     await pg.route('http*://**',h)
-    await pg.add_init_script(INIT0+";localStorage.setItem('mw_wtour','done');"+NAT.replace('%NATIVE%','1' if native else '0')+extra)
+    await pg.add_init_script(INIT0+";localStorage.setItem('mw_wtour','done');localStorage.setItem('mw_spk360',JSON.stringify({mode:'old'}));"+NAT.replace('%NATIVE%','1' if native else '0')+extra)
     await pg.goto(URL);await ready(pg);await pg.wait_for_timeout(2500);return pg
 CL="(function(w){var b=document.createElement('button');b.setAttribute('data-act','win:'+w);document.body.appendChild(b);b.click();b.remove()})"
 bad=[]
