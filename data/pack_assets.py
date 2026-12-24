@@ -7,6 +7,26 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fetch_photos as fp
 M, A = sys.argv[1], sys.argv[2]
 END = time.time() + int(os.environ.get('TIME_BUDGET', '420'))
+_S = requests.Session(); _last = [0.0]
+def GET(url, **k):
+    # Wikimedia refuses many quick requests in a row: one at a time, a short pause, and a wait and retry when it says 'too many'
+    wm = 'wikimedia.org' in url or 'wikipedia.org' in url; err = None
+    for i in range(5):
+        w = _last[0] + (0.25 if wm else 0) - time.time()
+        if w > 0: time.sleep(w)
+        _last[0] = time.time()
+        try:
+            r = _S.get(url, **k)
+            if r.status_code not in (429, 500, 502, 503, 504): return r
+            err = 'HTTP %d' % r.status_code; ra = r.headers.get('Retry-After', ''); d = min(20, int(ra)) if ra.isdigit() else 2 ** i
+        except requests.RequestException as e:
+            err = str(e)[:80]; d = 1 + i
+        if time.time() + d > END: break
+        time.sleep(d)
+    raise RuntimeError(err or 'no answer')
+class _R:
+    get = staticmethod(GET)
+fp.requests = _R
 UA = {'User-Agent': 'MintooSuiteBuild/3.6 (+https://github.com/awaismintoo/awais_mintoo_cloud)'}
 
 def webp(data, out, side, q):
@@ -44,7 +64,7 @@ def places():
     out = {}
     BAD = re.compile(r'\b(map|logo|flag|diagram|plan|portrait|coat of arms|stamp|book|sign|board|chart|graph|people|man|woman|girl|boy|minister|president|general (?!post))\b', re.I)
     def api(par):
-        r = requests.get('https://commons.wikimedia.org/w/api.php', params=dict({'action': 'query', 'format': 'json', 'prop': 'imageinfo', 'iiprop': 'url|extmetadata|size', 'iiurlwidth': 640}, **par), headers=UA, timeout=25)
+        r = GET('https://commons.wikimedia.org/w/api.php', params=dict({'action': 'query', 'format': 'json', 'prop': 'imageinfo', 'iiprop': 'url|extmetadata|size', 'iiurlwidth': 640}, **par), headers=UA, timeout=25)
         p = (r.json().get('query') or {}).get('pages') or {}; o = []
         for x in sorted(p.values(), key=lambda a: a.get('index', 0)):
             ii = (x.get('imageinfo') or [{}])[0]; m = ii.get('extmetadata') or {}; u = ii.get('thumburl'); lic = fp.strip((m.get('LicenseShortName') or {}).get('value')); ti = x.get('title', '')
@@ -54,30 +74,43 @@ def places():
     def find(s):
         if s.startswith('file:'): return api({'titles': 'File:' + s[5:]})
         if s.startswith('cat:'): return api({'generator': 'categorymembers', 'gcmtitle': 'Category:' + s[4:], 'gcmtype': 'file', 'gcmlimit': 40})
+        if s.startswith('wp:'):
+            # the lead picture of its Wikipedia article (only when that picture is a free file on Commons)
+            j = GET('https://en.wikipedia.org/w/api.php', params={'action': 'query', 'format': 'json', 'prop': 'pageimages', 'piprop': 'name', 'redirects': 1, 'titles': s[3:]}, headers=UA, timeout=25).json()
+            n = [x.get('pageimage') for x in ((j.get('query') or {}).get('pages') or {}).values() if x.get('pageimage')]
+            return api({'titles': 'File:' + n[0].replace('_', ' ')}) if n else []
         return fp.commons(s, 'pk')
     order = sorted(Q, key=lambda n: (0 if n.startswith('area ') else 1))
+    ST = {}
     for name in order:
-        q = Q[name]; qs = q if isinstance(q, list) else [q]; k = fp.norm(name); L = []; seen = set(); per = 8 if name.startswith('area ') else 4
+        k = fp.norm(name); L = []; seen = set()
         for x in (I.get(k) or [])[:2]:
             try:
                 f = 'ph/' + os.path.basename(x['f']).rsplit('.', 1)[0] + '.webp'; webp(open(os.path.join(M, x['f']), 'rb').read(), os.path.join(A, f), 420, 72); L.append({'f': f, 'a': x.get('a', ''), 'l': x.get('l', ''), 'page': x.get('page', '')}); seen.add(x.get('page', ''))
             except Exception as e:
                 print('place file', name, str(e)[:80])
-        for s in qs:
-            if len(L) >= per or time.time() > END: break
-            try:
-                for x in find(s):
-                    if len(L) >= per or time.time() > END: break
-                    if x['page'] in seen: continue
-                    seen.add(x['page']); r = requests.get(x['u'], headers=UA, timeout=20)
-                    if r.ok and len(r.content) > 3000:
-                        f = 'ph/p_' + re.sub(r'\W+', '_', k) + '_%d.webp' % len(L); webp(r.content, os.path.join(A, f), 420, 72); L.append({'f': f, 'a': x['a'][:60], 'l': x['l'], 'page': x['page']})
-            except Exception as e:
-                print('place', name, s, str(e)[:80])
-        if L:
-            out[k] = L
-        else:
-            print('no picture:', name)
+        ST[name] = (k, L, seen, {})
+    # first round: one picture for every place; second round: again for those still without; third: fill up the others
+    for rnd, want in enumerate((1, 1, 99)):
+        for name in order:
+            k, L, seen, memo = ST[name]; q = Q[name]; qs = q if isinstance(q, list) else [q]; per = min(want, 8 if name.startswith('area ') else 4)
+            for s in qs:
+                if len(L) >= per or time.time() > END: break
+                try:
+                    if s not in memo: memo[s] = find(s)
+                    for x in memo[s]:
+                        if len(L) >= per or time.time() > END: break
+                        if x['page'] in seen: continue
+                        r = GET(x['u'], headers=UA, timeout=20)
+                        if r.ok and len(r.content) > 3000:
+                            f = 'ph/p_' + re.sub(r'\W+', '_', k) + '_%d.webp' % len(L); webp(r.content, os.path.join(A, f), 420, 72); L.append({'f': f, 'a': x['a'][:60], 'l': x['l'], 'page': x['page']})
+                        seen.add(x['page'])
+                except Exception as e:
+                    print('place', name, s, str(e)[:80])
+    for name in order:
+        k, L, seen, memo = ST[name]
+        if L: out[k] = L
+        else: print('no picture:', name)
     return out, len(Q)
 
 L = P = None

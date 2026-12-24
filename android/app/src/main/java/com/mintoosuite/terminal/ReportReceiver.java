@@ -16,6 +16,8 @@ public class ReportReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c0, Intent in) {
         if (in == null || !ACT.equals(in.getAction())) { return; }
+        /* 3.6.1: only while the app is open in front of the owner, or was within the last 2 minutes: no other app can ask in secret */
+        if (!MainActivity.seenLately()) { try { setResultData("MWREPORT:NONE"); } catch (Throwable ignored) { } return; }
         final PendingResult pr = goAsync();
         final Context c = c0.getApplicationContext();
         final Handler h = new Handler(Looper.getMainLooper());

@@ -40,6 +40,8 @@ public class MainActivity extends AppCompatActivity {
 
     interface BioDo { String run(javax.crypto.Cipher c) throws Exception; }
 
+    private static volatile long seenAt = 0L; private static volatile boolean shown = false;
+    static boolean seenLately() { return shown || seenAt > 0L && android.os.SystemClock.elapsedRealtime() - seenAt < 120000L; }
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -145,13 +147,13 @@ public class MainActivity extends AppCompatActivity {
     protected void onPause() {
         AdsHelper.pause();
         WebHolder.fg(false);
-        super.onPause();
+        super.onPause(); seenAt = android.os.SystemClock.elapsedRealtime(); shown = false;
         try { if (BotService.live(this)) { WebHolder.keepAlive(); } } catch (Throwable ignored) { } /* 2.7.1 prices keep flowing while minimised */
     }
 
     @Override
     protected void onResume() {
-        super.onResume();
+        super.onResume(); seenAt = android.os.SystemClock.elapsedRealtime(); shown = true;
         WebHolder.fg(true);
         AdsHelper.resume();
         try { PumpAlert.stopRing(); } catch (Throwable ignored) { } /* beep kept ringing after he opened the app */

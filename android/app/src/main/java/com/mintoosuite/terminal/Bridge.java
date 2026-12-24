@@ -1048,7 +1048,7 @@ final class Bridge {
         } catch (Exception e) { return false; }
     }
 
-    /* 3.3.7: one-tap report. The page builds the zip; this saves it in Downloads/MintooSuite/Reports and opens the share box. Only when the owner taps the button. */
+    /* 3.3.7: one-tap report. The page builds the zip; this saves it in Downloads (3.6.1: the folder itself, so it is found at once); the share box opens only when a text is given. Only when the owner taps the button. */
     @JavascriptInterface
     public boolean shareZip(String tok, String name, String b64, String text) {
         if (!ok(tok)) { return false; }
@@ -1059,7 +1059,7 @@ final class Bridge {
                 android.content.ContentValues v = new android.content.ContentValues();
                 v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
                 v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/zip");
-                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/MintooSuite/Reports");
+                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS);
                 u = ctx.getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                 if (u != null) {
                     java.io.OutputStream o = ctx.getContentResolver().openOutputStream(u);
@@ -1068,7 +1068,8 @@ final class Bridge {
             } else {
                 if (!writeDownload(name, "application/zip", data)) { return false; }
             }
-            if (u != null) {
+            if (u == null && Build.VERSION.SDK_INT >= 29) { return false; }
+            if (u != null && text != null && !text.isEmpty()) {
                 Intent i = new Intent(Intent.ACTION_SEND);
                 i.setType("application/zip");
                 i.putExtra(Intent.EXTRA_STREAM, u);
