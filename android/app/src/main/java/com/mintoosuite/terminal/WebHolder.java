@@ -303,7 +303,10 @@ final class WebHolder {
     /* Android sometimes leaves the page thinking it is offline after Wi-Fi / mobile data / VPN changes.
  Listen to the phone's own network state and tell the page at once (this is what sets navigator.onLine). */
     private static boolean netOn;
+    private static android.net.Network lastNet;
+    private static volatile boolean lastUp;
     private static void tellNet(final boolean up) {
+        lastUp = up;
         if (up) { NativeAlerts.kick(); }
         MAIN.post(new Runnable() { public void run() {
             try { if (web != null) { web.setNetworkAvailable(up); web.evaluateJavascript("window.__mwNet&&window.__mwNet(" + (up ? 1 : 0) + ");", null); } } catch (Throwable ignored) { }
@@ -316,9 +319,11 @@ final class WebHolder {
             if (cm == null) { return; }
             netOn = true;
             cm.registerDefaultNetworkCallback(new android.net.ConnectivityManager.NetworkCallback() {
-                @Override public void onAvailable(android.net.Network n) { tellNet(true); }
+                @Override public void onAvailable(android.net.Network n) { /* 3.5.2: another network (Wi-Fi to mobile data) needs new streams */
+                    if (lastNet != null && !lastNet.equals(n)) { js("window.__nNew352=1"); }
+                    lastNet = n; tellNet(true); }
                 @Override public void onCapabilitiesChanged(android.net.Network n, android.net.NetworkCapabilities c) {
-                    try { if (c.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)) { tellNet(true); } } catch (Throwable ignored) { }
+                    try { if (c.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)) { if (!lastUp) { tellNet(true); } } } catch (Throwable ignored) { }
                 }
                 @Override public void onLost(android.net.Network n) {
                     MAIN.postDelayed(new Runnable() { public void run() {

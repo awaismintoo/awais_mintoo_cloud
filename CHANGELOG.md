@@ -2,6 +2,23 @@
 
 Developed by Muhammad Awais in collaboration with Claude by Anthropic.
 
+## 3.5.2 (24 Dec 2026)
+- Money safety: when MSAATB is on Paper, no planned trade can become real; a paper trade only listens to the price of its own exchange; no order on a price older than 10 seconds; the real order form can no longer change its exchange
+- A big coloured line says PAPER or REAL MONEY on top of every order box
+- Settings show all groups again, with search and the floating button switches
+- Two trading windows only: By hand and MSAATB. Each has Paper and Real money on top, the exchanges to tick with live status and balance, open trades and results
+- Long and Short open one box with sliders for margin, leverage, stop and target. Recommended values are filled in; your own values are remembered
+- The chart says Paper or REAL on the Long and Short buttons
+- Bigger, clearer candles with depth, smooth lines, high and low cards; every chart layer has one switch in one panel that does not move the chart
+- 47 drawing tools in a panel beside the pencil; pinch zoom works in both directions
+- A chart opens at once and never shows another coin’s candles; if one exchange is slow the next one is asked
+- Prices keep running: hanging requests are dropped and the live stream is no longer restarted without need
+- Official coin pictures for coins of all 5 exchanges, also from MEXC’s own list
+- Windows change only what is new, so no blank screens and far fewer jumps; empty space removed
+- The Market window did the same work again on every screen frame; that is gone, it needs about half the power
+- Kill switch shows only while a trade by hand is open; floating buttons are dimmed and never lie over an open box
+- Old pump and dump tiles are gone when you open the app
+
 ## 3.5.1 (24 Dec 2026)
 - All floating buttons are back, with their right names (Chart layers, Trade box, Game pad)
 - Split screen in the Menu and in the time row of the chart

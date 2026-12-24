@@ -107,7 +107,7 @@ async def main():
     ck('scrolling never restyles the page',await pg.evaluate("(async()=>{var c=document.documentElement.className;dispatchEvent(new Event('scroll'));await new Promise(r=>setTimeout(r,60));return c===document.documentElement.className})()"))
     # 4. engine restart during a visible session returns to the same window; closed app opens on Home
     await pg.evaluate("document.getElementById('al545')&&document.getElementById('al545').remove()")
-    for w in('autobot','ideas'):
+    for w in('msaatb','ideas'):
         await pg.evaluate(CL+"('"+w+"')");await pg.wait_for_timeout(2600);await pg.reload();await ready(pg);await pg.wait_for_timeout(5500)
         ck('engine restart returns to '+w,await pg.evaluate("__mintoo.win")==w,await pg.evaluate("__mintoo.win"))
     await pg.evaluate("sessionStorage.setItem('cl','1')");await pg.reload();await ready(pg);W=[]

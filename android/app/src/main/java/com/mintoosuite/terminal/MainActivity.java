@@ -100,17 +100,15 @@ public class MainActivity extends AppCompatActivity {
     static android.widget.ImageView snapView;
     void showSnap() {
         java.io.File f = new java.io.File(getFilesDir(), "home_snap.jpg");
-        if (!f.exists() || System.currentTimeMillis() - f.lastModified() > 7L * 86400000L) { return; }
-        android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath());
-        if (bm == null) { return; }
+        android.graphics.Bitmap bm = !f.exists() || System.currentTimeMillis() - f.lastModified() > 7L * 86400000L ? null : android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath());
         final android.widget.ImageView iv = new android.widget.ImageView(this);
-        iv.setImageBitmap(bm);
-        iv.setScaleType(android.widget.ImageView.ScaleType.FIT_START);
+        /* 3.5.2: with no picture yet a plain cover hides whatever window was left open last time */
+        if (bm != null) { iv.setImageBitmap(bm); iv.setScaleType(android.widget.ImageView.ScaleType.FIT_START); }
         iv.setBackgroundColor(night ? 0xFF000000 : 0xFFF4F6FB);
         iv.setClickable(true);
         root.addView(iv, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         snapView = iv;
-        iv.postDelayed(new Runnable() { @Override public void run() { hideSnap(); } }, 1200); /* 3.4.0: the old Home picture stays at most 1.2 s */
+        iv.postDelayed(new Runnable() { @Override public void run() { hideSnap(); } }, 2500); /* leaves as soon as the real Home is drawn, at most 2.5 s */
     }
     static void hideSnap() {
         final android.widget.ImageView iv = snapView;
@@ -209,8 +207,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onDestroy() { try { if (isFinishing() && !isChangingConfigurations()) { getSharedPreferences("mw_open", 0).edit().putBoolean("closed", true).commit(); } } catch (Throwable ignored) { } /* 3.4.0: swiped away / finished = closed, next open on Home */
+    protected void onDestroy() {
+        final boolean mine = cur == null || cur == this; /* 3.5.2: when a new screen is already open, the old one only leaves */
+        if (!mine) { super.onDestroy(); return; }
+        try { if (isFinishing() && !isChangingConfigurations()) { getSharedPreferences("mw_open", 0).edit().putBoolean("closed", true).commit(); } } catch (Throwable ignored) { } /* 3.4.0: swiped away / finished = closed, next open on Home */
         /* 3.3.3: the "closed" mark is now set only by a deliberate exit (back on Home, Menu > Exit app) */
+        try { if (isFinishing() && !isChangingConfigurations() && WebHolder.alive()) { WebHolder.js("window.__mwFresh&&window.__mwFresh()"); } } catch (Throwable ignored) { } /* 3.5.2: closed = the page goes to Home now, so the next opening finds Home ready */
         if (cur == this) { cur = null; }
         AdsHelper.destroy();
         WebHolder.detach();

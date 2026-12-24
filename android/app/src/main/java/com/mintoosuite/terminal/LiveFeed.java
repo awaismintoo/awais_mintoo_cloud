@@ -41,7 +41,7 @@ final class LiveFeed {
     final ConcurrentHashMap<String, Q> map = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Q[]> coins = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, double[]> pumped = new ConcurrentHashMap<>(); /* coin -> price where the pump began, time */
-    private final ConcurrentHashMap<String, Long> firedCoin = new ConcurrentHashMap<>(), earlyCoin = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Long> firedCoin = new ConcurrentHashMap<>(), softAt = new ConcurrentHashMap<>(), earlyCoin = new ConcurrentHashMap<>();
     final long[] lastAt = new long[5]; final int[] msgs = new int[5]; final boolean[] live = new boolean[5]; final String[] err = {"", "", "", "", ""};
     private final WsLite[] cur = new WsLite[5];
     private volatile boolean on; private volatile int gen = 0;
@@ -215,6 +215,7 @@ final class LiveFeed {
     private static double burst(Q q, int win, int ti) { for (int i = q.n - 1; i >= 0; i--) { int j = idx(q, i); if (ti - q.rt[j] >= win) { return Math.max(0, q.vol - q.rv[j]); } } return Double.NaN; }
 
     private void check(Q q, double p, int ti, long now) {
+        double[] pk = pumped.get(q.coin); if (pk != null && p > pk[2] && now - pk[1] < 10800000) { pk[2] = p; } /* the top of the pump */
         if (EXCL.matcher(q.coin).matches() || q.vol < 250000) { return; }
         Cfg c = cfg; double avg = q.vol / 1440, b1 = burst(q, 60000, ti), b2 = burst(q, 120000, ti); boolean low = false;
         if (q.vol < c.floor) { if (Double.isNaN(b2) || b2 < 50000 || Double.isNaN(b1) || b1 < 5 * avg) { return; } low = true; }
@@ -241,11 +242,18 @@ final class LiveFeed {
         for (int i = 0; i < q.n; i++) { int j = idx(q, i); if (ti - q.rt[j] <= wn * 60000) { lo = up ? Math.min(lo, q.rp[j]) : Math.max(lo, q.rp[j]); } }
         for (int i = 0; i < q.n; i++) { int j = idx(q, i); if (ti - q.rt[j] <= wn * 60000 && Math.abs(q.rp[j] - lo) <= Math.abs(p - lo) * .15) { start = q.rt[j]; } } /* last moment before the move left its base */
         char kind = 'P'; double[] pu = pumped.get(q.coin);
-        if (up) { pumped.put(q.coin, new double[]{lo, now, p}); }
-        else if (pu != null && now - pu[1] < 2700000 && p > pu[0] + (pu[2] - pu[0]) * .5) { kind = 'B'; } /* still above half of the pump: a pullback, not a dump */
+        if (!up && pu != null && now - pu[1] < 10800000 && p > pu[0] + (pu[2] - pu[0]) * .25) { kind = 'B'; } /* 3.5.2: in the 3 hours after a pump a fall counts as a dump only when three quarters of the pump are gone */
         int conf = 0, others = 0; Q[] all = coins.get(q.coin);
         if (all != null) { for (Q o : all) { if (o == q || now - o.t > 60000) { continue; } others++; double x = rise(o, 60000, ti, o.p), y = rise(o, 180000, ti, o.p), best = Double.isNaN(x) ? y : Double.isNaN(y) ? x : up ? Math.max(x, y) : Math.min(x, y); if (!Double.isNaN(best) && best * sg >= 1.5) { conf++; } } }
-        String why = String.format(Locale.US, "%+.1f%% in %d min", mv, wn) + (low ? " · early low-cap" : "") + (!low && !Double.isNaN(b1) && b1 < 1.5 * avg ? " · little volume behind it" : "") + (q.bid > 0 && q.ask > 0 && (q.ask - q.bid) / q.ask > .01 ? " · wide buy/sell gap" : "") + (others > 0 ? conf > 0 ? " · confirmed on " + (conf + 1) + " exchanges" : " · only on " + EX[q.e] + " so far" : "") + (kind == 'B' ? " · pullback after a pump" : "");
+        boolean soft = false;
+        if (!up && kind == 'P' && others > 0 && conf == 0) { kind = 'B'; soft = true; } /* the other exchanges do not fall with it: one thin book, not a dump */
+        if (kind == 'P' && !low && !Double.isNaN(b1) && b1 < 1.5 * avg) { kind = 'B'; soft = true; } /* no money behind the move: listed, but the phone does not ring */
+        if (soft) { /* not confirmed yet: keep looking, so that it rings as soon as the others or the money follow */
+            if (up) { q.firedUp = 0; q.tierUp = 0; } else { q.firedDn = 0; q.tierDn = 0; } firedCoin.remove(ck);
+            Long so = softAt.get(ck); if (so != null && now - so < 120000) { return; } softAt.put(ck, now);
+        }
+        if (up && kind == 'P') { pumped.put(q.coin, new double[]{lo, now, p}); } /* only a confirmed pump counts for the pullback rule */
+        String why = String.format(Locale.US, "%+.1f%% in %d min", mv, wn) + (low ? " · early low-cap" : "") + (!low && !Double.isNaN(b1) && b1 < 1.5 * avg ? " · little volume behind it" : "") + (q.bid > 0 && q.ask > 0 && (q.ask - q.bid) / q.ask > .01 ? " · wide buy/sell gap" : "") + (others > 0 ? conf > 0 ? " · confirmed on " + (conf + 1) + " exchanges" : " · only on " + EX[q.e] + " so far" : "") + (kind == 'B' && !up && pu != null && now - pu[1] < 10800000 ? " · pullback after a pump" : "");
         out.alert(up, EX[q.e], q.coin, why, p, q.vol, Math.abs(mv), kind, conf, low, now - (ti - start));
     }
 

@@ -24,7 +24,7 @@ async def m():
     await pg.evaluate("document.getElementById('cap11_pump').value='250';document.querySelector('[data-cap11=save]').click()")
     await pg.wait_for_timeout(600)
     R['saved']=await pg.evaluate("window.__cap11.cfg().pump")
-    await pg.evaluate("var a=document.createElement('span');a.setAttribute('data-act','win:autobot');document.body.appendChild(a);a.click();a.remove();")
+    await pg.evaluate("window.__full352=Date.now();var a=document.createElement('span');a.setAttribute('data-act','win:autobot');document.body.appendChild(a);a.click();a.remove();")
     await pg.wait_for_timeout(1500)
     R['ab']=await pg.evaluate("(function(){var t=document.body.textContent;return ['MSAATB money','Planned','MSAATB paused','Trades today'].map(function(s){return s+':'+(t.indexOf(s)>=0)}).join(' ')})()")
     await pg.evaluate("var a=document.createElement('span');a.setAttribute('data-act','chart:BTCUSDT');document.body.appendChild(a);a.click();a.remove()")

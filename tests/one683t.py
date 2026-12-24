@@ -11,7 +11,7 @@ async def m():
     await pg.route('http*://**',lambda r: r.abort())
     await pg.add_init_script(INIT0+";localStorage.setItem('mw_wtour','done');window.WebSocket=function(){throw new Error('offline test')};window.__toasts=[];document.addEventListener('DOMContentLoaded',function(){new MutationObserver(function(){var t=document.getElementById('mwtoast');if(t&&t.textContent&&window.__toasts[window.__toasts.length-1]!==t.textContent)window.__toasts.push(t.textContent.slice(0,80))}).observe(document.body,{subtree:true,childList:true,characterData:true})})");await pg.goto('file://'+sys.argv[1]);await pg.wait_for_timeout(6000 if not __import__('os').environ.get('SLOW') else 15000)
     await pg.click('text=All in one',timeout=120000);await pg.wait_for_timeout(1000)
-    await pg.evaluate("__S().tick['BTCUSDT']={p:50000,chg:1}");await pg.evaluate("window.__openChart625('BTCUSDT','bn')");await pg.wait_for_timeout(3000 if not __import__('os').environ.get('SLOW') else 8000)
+    await pg.evaluate("__S().tick['BTCUSDT']={p:50000,chg:1,at:Date.now()+1e6}");await pg.evaluate("window.__openChart625('BTCUSDT','bn')");await pg.wait_for_timeout(3000 if not __import__('os').environ.get('SLOW') else 8000)
     n0=await pg.evaluate("((window.__ptrade&&window.__ptrade.A().pos)||[]).length")
     r=await pg.evaluate("(function(){var e=document.querySelector('[data-fab545=\"SHORT\"]');var b=e.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]})()");print('pill at',r);await pg.touchscreen.tap(r[0],r[1])
     for _ in range(40):

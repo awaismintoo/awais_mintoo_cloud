@@ -19,7 +19,7 @@ async def main():
         await pg.evaluate("var b=document.createElement('button');b.setAttribute('data-act','chart:BTCUSDT');document.body.appendChild(b);b.click()"); await pg.wait_for_timeout(5000)
         await pg.evaluate("setInterval(function(){var t=__S.tick.BTCUSDT||(__S.tick.BTCUSDT={});t.p=50000;t.at=Date.now();t.q=1e9;},200)"); await pg.wait_for_timeout(500)
         bad=[]
-        await pg.evaluate("__go('autobot')"); await pg.wait_for_timeout(2500)
+        await pg.evaluate("window.__full352=Date.now();__go('autobot')"); await pg.wait_for_timeout(2500)
         if not await pg.evaluate("!!document.getElementById('r13card')"): bad.append('no MSAATB control card'); print('WIN', await pg.evaluate("document.documentElement.getAttribute('data-win')"), await pg.evaluate("typeof VIEWS!=='undefined' && !!(VIEWS.autobot&&VIEWS.autobot.__r13)"))
         n0=await pg.evaluate("window.__pa643.O().length")
         await pg.evaluate("window.__pump545(['1',0,'ZZTRUSDT',0,0])"); await pg.wait_for_timeout(2500)

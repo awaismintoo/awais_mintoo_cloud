@@ -107,6 +107,27 @@ def binance_map():
     return m
 
 
+def mexc_map():
+    """MEXC gives an official picture for every contract, also for stock coins such as HYUNDAI"""
+    m = {}
+    r = get('https://contract.mexc.com/api/v1/contract/detail') or get('https://api.mexc.com/api/v1/contract/detail')
+    if r:
+        for x in r.json().get('data', []):
+            u = x.get('baseCoinIconUrl')
+            if u and x.get('symbol', '').endswith('_USDT'):
+                m[clean(x['symbol'])] = u
+    return m
+
+
+# company sites: the logo of a share when no exchange has one
+SITES = {'HYUNDAI': 'hyundai.com', 'SAMSUNG': 'samsung.com', 'TSLA': 'tesla.com', 'NVDA': 'nvidia.com', 'AAPL': 'apple.com', 'AMZN': 'amazon.com', 'GOOGL': 'google.com', 'GOOG': 'google.com', 'META': 'meta.com', 'MSFT': 'microsoft.com', 'COIN': 'coinbase.com', 'MSTR': 'strategy.com', 'HOOD': 'robinhood.com', 'CRCL': 'circle.com', 'PLTR': 'palantir.com', 'INTC': 'intel.com', 'AMD': 'amd.com', 'NFLX': 'netflix.com', 'ORCL': 'oracle.com', 'MU': 'micron.com', 'GME': 'gamestop.com', 'AMC': 'amctheatres.com', 'SKHYNIX': 'skhynix.com', 'TSM': 'tsmc.com', 'AVGO': 'broadcom.com', 'ARM': 'arm.com', 'UBER': 'uber.com', 'DIS': 'disney.com', 'NKE': 'nike.com', 'KO': 'coca-cola.com', 'MCD': 'mcdonalds.com', 'BA': 'boeing.com', 'V': 'visa.com', 'MA': 'mastercard.com', 'JPM': 'jpmorganchase.com', 'WMT': 'walmart.com', 'ADBE': 'adobe.com', 'CRM': 'salesforce.com', 'PYPL': 'paypal.com', 'SHOP': 'shopify.com', 'SPOT': 'spotify.com', 'SNOW': 'snowflake.com', 'RIVN': 'rivian.com', 'NIO': 'nio.com', 'F': 'ford.com', 'GM': 'gm.com', 'TM': 'toyota.com', 'SONY': 'sony.com', 'IBM': 'ibm.com', 'CSCO': 'cisco.com', 'QCOM': 'qualcomm.com', 'SMCI': 'supermicro.com', 'DELL': 'dell.com', 'RBLX': 'roblox.com', 'ABNB': 'airbnb.com', 'JNJ': 'jnj.com', 'PFE': 'pfizer.com', 'LLY': 'lilly.com', 'XOM': 'exxonmobil.com', 'CVX': 'chevron.com', 'MARA': 'mara.com', 'RIOT': 'riotplatforms.com', 'SPCX': 'spacex.com', 'SPACEX': 'spacex.com', 'OPENAI': 'openai.com', 'ANTHROPIC': 'anthropic.com'}
+
+
+def company(sym):
+    b = re.sub(r'STOCK$', '', sym) if sym.endswith('STOCK') else sym[:-1] if len(sym) >= 5 and sym.endswith('X') else sym
+    return ['https://www.google.com/s2/favicons?sz=128&domain=' + SITES[b]] if b in SITES else []
+
+
 def save(sym, data):
     if data and len(data) > 300 and (data[:4] == b'\x89PNG' or data[:3] == b'\xff\xd8\xff' or data[:4] == b'RIFF'):
         with open(os.path.join(OUT, sym + '.png'), 'wb') as f:
@@ -122,12 +143,14 @@ def main():
     print('coins', len(syms), 'already', len(have), 'to fetch', len(need))
     bm = binance_map()
     print('binance logos', len(bm))
+    mm = mexc_map()
+    print('mexc logos', len(mm))
     gm = gecko_map()
     got = 0
     for s in need:
         if time.time() > BUDGET:
             break
-        urls = ([bm[s]] if s in bm else []) + ([gm[s]] if s in gm else []) + [
+        urls = ([bm[s]] if s in bm else []) + ([mm[s]] if s in mm else []) + company(s) + ([gm[s]] if s in gm else []) + [
             'https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/' + s.lower() + '.png',
             'https://bin.bnbstatic.com/static/assets/logos/' + s + '.png']
         for u in urls:
