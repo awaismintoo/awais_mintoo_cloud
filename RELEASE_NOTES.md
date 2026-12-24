@@ -1,4 +1,4 @@
-# MintooSuite 3.5
+# MintooSuite 3.5.1
 
 - One Alerts window: pumps, dumps, sound and the lock-screen card on one page; everything else is folded below
 - One Profile & Accounts window: a short list instead of tabs
@@ -12,7 +12,7 @@
 - Proof before real money: a progress bar counts 100 paper trades and the profit factor (1.3 needed)
 - Stock coins (names ending in STOCK, TSLA and similar) stay on paper until they show a profit there
 - Chart: brighter solid candles, bigger candles at first view, full screen and turn buttons in the title row, nothing over the prices
-- Floating buttons: choose which ones you want in Settings › Floating buttons
+- Floating buttons: switch each one on or off in Settings › Floating buttons
 - Back in the app: the same window at the same place; Home only after you closed it; old pump cards are gone
 - Much lighter: far less work in the background of every window, and windows no longer push themselves down while they fill
 - Updates: the app stops itself before the Android Install box, so the install should no longer hang

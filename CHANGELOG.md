@@ -2,6 +2,11 @@
 
 Developed by Muhammad Awais in collaboration with Claude by Anthropic.
 
+## 3.5.1 (24 Dec 2026)
+- All floating buttons are back, with their right names (Chart layers, Trade box, Game pad)
+- Split screen in the Menu and in the time row of the chart
+- Pinch to zoom has its switch again
+
 ## 3.5.0 (24 Dec 2026)
 - One Alerts window: pumps, dumps, sound and the lock-screen card on one page; everything else is folded below
 - One Profile & Accounts window: a short list instead of tabs
