@@ -2,6 +2,17 @@
 
 Developed by Muhammad Awais in collaboration with Claude by Anthropic.
 
+## 3.8 (25 Dec 2026)
+- New under chart › +: Can I get out? It reads the live order book: how many dollars can leave within 0.5%, 1% and 2%, and what closing your open trade would cost
+- New: Pump memory. Every strong hour of this coin in the last weeks: how high, how fast, and how often half of it was gone after 4 hours
+- New: Three time frames under each other (1 minute, 15 minutes, 4 hours) with the direction of each
+- New: Practice. Real past moves are replayed minute by minute with date and size hidden; no money, not even paper money
+- New on the chart: the true break-even line with both fees and funding, and your own past trades with entry, exit and result
+- New: hold ⇅ on the stop line of a paper trade by hand and pull it; it shows at once what it locks or risks
+- New: warnings while a trade by hand runs: stop near, fees covered, no new best for 45 seconds, half of the profit gone. Vibration on, voice off; both under chart › +
+- New: a private tool that opens only with your own secret code
+- Fixed: the Live trades box covered the chart although it was switched off
+
 ## 3.7 (25 Dec 2026)
 - Faster everywhere: in our test on a slowed-down machine the app starts about a quarter to a third sooner, the chart opens in 1.1 instead of 1.9 seconds and an open window does about 38% less work, so the phone stays cooler
 - Small background jobs that find nothing to do now rest and wake at your first touch. Prices, trades, stops, alerts and connections never rest

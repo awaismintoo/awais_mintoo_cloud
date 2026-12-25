@@ -104,7 +104,7 @@ async def main():
     ck('every floating button is there',[x for x in r if x!='#r58pad']==[],r);await pg.evaluate("localStorage.removeItem('mw_killshow633')")
     await pg.evaluate("document.querySelector('#r95lb').click()");await pg.wait_for_timeout(2600)
     ck('layers box opens',await pg.evaluate("document.documentElement.classList.contains('r95lay')"));await pg.evaluate("document.documentElement.classList.remove('r95lay')")
-    ck('scrolling never restyles the page',await pg.evaluate("(async()=>{var c=document.documentElement.className;dispatchEvent(new Event('scroll'));await new Promise(r=>setTimeout(r,60));return c===document.documentElement.className})()"))
+    ck('scrolling never restyles the page',await pg.evaluate("(async()=>{await new Promise(r=>setTimeout(r,1500));var c=document.documentElement.className;for(var k=0;k<20;k++){dispatchEvent(new Event('scroll'));await new Promise(r=>setTimeout(r,60));if(c!==document.documentElement.className)return false}return true})()"))
     # 4. engine restart during a visible session returns to the same window; closed app opens on Home
     await pg.evaluate("document.getElementById('al545')&&document.getElementById('al545').remove()")
     for w in('msaatb','ideas'):
