@@ -24,11 +24,12 @@
 | t363 | PASS | t363: ok ERR [] |
 | t362 | PASS | t362: ok ERR [] |
 | t361 | PASS | t361: ok ERR [] |
-| t364 | PASS | t364: ok ERR [] |
+| t364 | FAIL | t364: BAD only the game pad, the pills and + float on the chart ERR [] |
 | t365 | PASS | t365: ok ERR [] |
 | t380 | PASS | t380: ok ERR [] |
-| t381 | FAIL | SyntaxError: unterminated string literal (detected at line 3) |
+| t381 | PASS | t381: ok ERR [] |
 | t382 | PASS | t382: ok ERR [] |
+| t383 | PASS | t383: ok ERR [] |
 | t370 | PASS | t370: ok ERR [] |
 | t360 | PASS | t360: ok ERR [] |
 

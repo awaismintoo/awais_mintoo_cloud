@@ -39,6 +39,7 @@ check t365 't365: ok ERR \[\]$'
 check t380 't380: ok ERR \[\]$'
 check t381 't381: ok ERR \[\]$'
 check t382 't382: ok ERR \[\]$'
+check t383 't383: ok ERR \[\]$'
 check t370 't370: ok ERR \[\]$'
 check t360 't360: ok ERR \[\]$'
 wait

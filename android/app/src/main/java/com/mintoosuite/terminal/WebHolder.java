@@ -250,6 +250,15 @@ final class WebHolder {
         });
     }
 
+    /* 3.8.3: Android lets the page's own timers stand still some minutes after the app left the screen, while messages from here still arrive.
+       So the service gives the page its clock: one short beat a second, never more than one waiting */
+    private static volatile long beatAt = 0;
+    static void beat() {
+        if (fgOn || web == null) { return; }
+        long n = System.currentTimeMillis(); if (beatAt > 0 && n - beatAt < 8000) { return; } beatAt = n;
+        MAIN.post(new Runnable() { @Override public void run() { try { if (web != null) { web.evaluateJavascript("window.__beat383&&window.__beat383()", new ValueCallback<String>() { @Override public void onReceiveValue(String v) { beatAt = 0; } }); } else { beatAt = 0; } } catch (Throwable e) { beatAt = 0; } } });
+    }
+
     static void destroy() {
         if (web == null) { return; }
         detach();

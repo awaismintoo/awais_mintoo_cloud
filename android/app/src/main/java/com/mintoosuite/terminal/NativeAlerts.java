@@ -52,7 +52,7 @@ final class NativeAlerts {
         running = true;
         final Context c = c0.getApplicationContext();
         final LiveFeed f = new LiveFeed(new LiveFeed.Out() {
-            @Override public void alert(boolean up, String ex, String coin, String why, double px, double vol, double mv, char kind, int conf, boolean low, long started) { try { found(c, up, ex, coin, why, px, vol, mv, kind, conf, low, started); } catch (Throwable e) { note(c, String.valueOf(e)); } }
+            @Override public void alert(boolean up, String ex, String coin, String why, double px, double vol, double mv, char kind, int conf, boolean low, long started, String info) { try { found(c, up, ex, coin, why, px, vol, mv, kind, conf, low, started, info); } catch (Throwable e) { note(c, String.valueOf(e)); } }
             @Override public void watched(String line) { WebHolder.jsLive("window.__n350&&window.__n350(" + org.json.JSONObject.quote(line) + ")"); }
             @Override public void log(String m) { note(c, m); }
         });
@@ -84,14 +84,14 @@ final class NativeAlerts {
         f.restMs = g.streams ? 4000 : 5000; f.cfg = g;
     }
 
-    private static void found(Context c, boolean up, String ex, String coin, String why, double px, double vol, double mv, char kind, int conf, boolean low, long started) {
+    private static void found(Context c, boolean up, String ex, String coin, String why, double px, double vol, double mv, char kind, int conf, boolean low, long started, String info) {
         SharedPreferences ps = PumpAlert.sp(c); long now = System.currentTimeMillis();
         if (c.getSharedPreferences("mw_mode538", Context.MODE_PRIVATE).getBoolean("tradeOff", false)) { return; }
         if (kind != 'E') { synchronized (NativeAlerts.class) { try { JSONArray lg = new JSONArray(ps.getString("log563", "[]")); lg.put(new JSONObject().put("s", coin).put("u", up ? 1 : 0).put("t", now).put("p", px).put("x", ex).put("v", vol).put("lc", low ? 1 : 0).put("cf", conf).put("w", why).put("d", Math.max(0, now - started)).put("k", String.valueOf(kind))); while (lg.length() > 400) { lg.remove(0); } ps.edit().putString("log563", lg.toString()).apply(); } catch (Exception ignore) { } } }
         String arr = new JSONArray(java.util.Arrays.asList(up ? "1" : "0", ex, coin, why, LiveFeed.num(px), String.valueOf(Math.round(vol)), String.valueOf(mv))).toString();
         boolean ring = kind == 'P' && ps.getBoolean("on", true) && (up ? ps.getBoolean("pump", true) : ps.getBoolean("dump", true)) && !quiet(c), fg = WebHolder.isFg();
         /* MSAATB always gets the signal, also with notifications off, in quiet hours and in the background */
-        String js = "window.__sig350&&window.__sig350(" + arr + ",'" + kind + "'," + (ring && fg ? 1 : 0) + "," + Math.max(0, now - started) + ");";
+        String js = "window.__sig350&&window.__sig350(" + arr + ",'" + kind + "'," + (ring && fg ? 1 : 0) + "," + Math.max(0, now - started) + "," + org.json.JSONObject.quote(info) + ");";
         if (WebHolder.alive()) { WebHolder.js(js); }
         if (!ring || fg) { return; }
         String title = (up ? "🟢 " : "🔴 ") + ex.toUpperCase(java.util.Locale.US) + " · " + coin + (up ? " pumping" : " dumping");

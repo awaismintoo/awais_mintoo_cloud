@@ -24,6 +24,7 @@ public class BotService extends Service {
     private PowerManager.WakeLock wl;
     private android.net.wifi.WifiManager.WifiLock wfl; /* 3.3.6: keeps Wi-Fi awake while live, so the price feed is not dropped when the screen is off */
     private final android.os.Handler beat = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable secRun = new Runnable() { @Override public void run() { try { if (keep(BotService.this)) { WebHolder.beat(); } } catch (Throwable ignored) { } beat.postDelayed(this, 1000L); } }; /* 3.8.3: the page's clock in the background */
     private final Runnable beatRun = new Runnable() {
         @Override
         public void run() {
@@ -194,7 +195,7 @@ public class BotService extends Service {
         }
         show();
         try { NativeAlerts.start(this); } catch (Exception ignored) { }
-        beat.removeCallbacks(beatRun); beat.post(beatRun);
+        beat.removeCallbacks(beatRun); beat.post(beatRun); beat.removeCallbacks(secRun); beat.post(secRun);
         wake(sp(this).getBoolean("wake", false) || live(this));
         if (keep(this)) { try { WebHolder.get(this); } catch (Exception ignored) { } }
         try { if (keep(this)) { wd804(this); } } catch (Throwable ignored) { } /* 3.4.3: an alarm wakes the service every 4 min even in Doze or Samsung sleep, so prices and MSAATB never stop */
@@ -210,7 +211,7 @@ public class BotService extends Service {
 
     @Override
     public void onDestroy() {
-        beat.removeCallbacks(beatRun);
+        beat.removeCallbacks(beatRun); beat.removeCallbacks(secRun);
         wake(false);
         if (!keep(this)) {
             try { NativeAlerts.stop(); } catch (Exception ignored) { }

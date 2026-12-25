@@ -2,6 +2,18 @@
 
 Developed by Muhammad Awais in collaboration with Claude by Anthropic.
 
+## 3.8.3 (25 Dec 2026)
+- Chart: opening the trade box no longer leaves an empty layer over the candles. If anything ever stretches that bar again, the app puts it right by itself
+- Chart: the trade box button (⬓) shows on the chart when it is ticked in Settings › Floating on screen; it stays where you drag it
+- Chart: the price beside the candles is always the real last price, also in the Heikin-Ashi view (before, it showed the smoothed value there) and it is the same as in the title
+- Holding the M: lifting the finger no longer opens Profile
+- Pump and dump alerts, fewer false ones: one odd trade no longer rings; a rebound that only brings the price back to where it was is listed, not rung; a jump with hardly any money in it is listed, not rung; a step with no more money than the coin already had in its last hour is listed, not rung; a pump on one exchange alone rings when a second one follows, or at once with real money of its own; coins that only share the name no longer confirm each other
+- Pump and dump alerts, earlier real ones: a move of 2.5% in a minute rings as soon as a second exchange goes with it, and a steady move of 4% in 3 minutes with ten times the usual money is no longer missed
+- MSAATB and Your way go on deciding while the app is in the background: Android let the page's clock stand still there after some minutes, so alerts arrived but were answered only when the app was opened again. Now the service gives the page its clock
+- Every alert is checked by itself 10 minutes later. Menu › Save report (zip) shows how many were real, and all trades of the three Your way records
+- Ideas › Pumps & dumps: still moving? says still pumping only when the price really is above the alert
+- Less work for the phone: Home is no longer rebuilt every 5 seconds, and opening a window or a chart needs less of the processor
+
 ## 3.8.2 (25 Dec 2026)
 - Pumps and dumps: MSAATB no longer skips every dump. A dump of a coin that is still up 10% in 24 hours is traded short as soon as that minute has closed; a pump is traded short after its turn
 - New: Your way. Long at every pump and short at every dump alert at once, no filter, $100 at 5x, stop 3%, then a strict stop in 3 steps, and in again when the move goes on. Paper money with its own record; beside it, on the same alerts, Pills and kill (1, 2 or 3 quick entries by the situation, killed when not earning after 8 seconds) and Out at every halt
