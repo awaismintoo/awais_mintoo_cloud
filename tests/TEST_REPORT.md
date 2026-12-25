@@ -27,9 +27,9 @@
 | t364 | PASS | t364: ok ERR [] |
 | t365 | PASS | t365: ok ERR [] |
 | t380 | PASS | t380: ok ERR [] |
-| t381 | PASS | t381: ok ERR [] |
+| t381 | FAIL | SyntaxError: unterminated string literal (detected at line 3) |
 | t382 | PASS | t382: ok ERR [] |
 | t370 | PASS | t370: ok ERR [] |
 | t360 | PASS | t360: ok ERR [] |
 
-All checks passed.
+Some checks FAILED: the app must not be released.
