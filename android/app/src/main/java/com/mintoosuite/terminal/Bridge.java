@@ -58,6 +58,20 @@ final class Bridge {
 
     private boolean ok(String tok) { return tok != null && tok.equals(WebHolder.TOKEN); }
 
+    /* 3.8.2: a short buzz the page can ask for (the web version of it is silent without a fresh tap) */
+    @JavascriptInterface
+    public boolean haptic(String tok, int ms) {
+        if (!ok(tok)) { return false; }
+        try {
+            android.os.Vibrator v = (android.os.Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
+            if (v == null || !v.hasVibrator()) { return false; }
+            long t = Math.max(10, Math.min(300, ms));
+            if (android.os.Build.VERSION.SDK_INT >= 26) { v.vibrate(android.os.VibrationEffect.createOneShot(t, android.os.VibrationEffect.DEFAULT_AMPLITUDE)); }
+            else { v.vibrate(t); }
+            return true;
+        } catch (Throwable e) { return false; }
+    }
+
     /* ----- why the page was last restarted (read once, then cleared) ----- */
     @JavascriptInterface
     public String lastRestart(String tok) {

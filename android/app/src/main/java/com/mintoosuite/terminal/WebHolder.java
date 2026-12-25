@@ -43,6 +43,7 @@ final class WebHolder {
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(app))
                 .build();
+        w.setVerticalScrollBarEnabled(false); w.setHorizontalScrollBarEnabled(false); /* 3.8.2: one thin line, drawn by the page */
         WebSettings s = w.getSettings();
         try { float fsc = w.getContext().getResources().getConfiguration().fontScale; s.setTextZoom(Math.max(85, Math.min(130, Math.round(fsc * 100)))); } catch (Throwable ignored) { } /* follow the phone's own font size up to 130%; the app's Text size setting goes to 200% on top, without breaking fixed tiles */
         s.setJavaScriptEnabled(true);

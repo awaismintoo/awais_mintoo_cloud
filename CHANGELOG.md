@@ -2,6 +2,20 @@
 
 Developed by Muhammad Awais in collaboration with Claude by Anthropic.
 
+## 3.8.2 (25 Dec 2026)
+- Pumps and dumps: MSAATB no longer skips every dump. A dump of a coin that is still up 10% in 24 hours is traded short as soon as that minute has closed; a pump is traded short after its turn
+- New: Your way. Long at every pump and short at every dump alert at once, no filter, $100 at 5x, stop 3%, then a strict stop in 3 steps, and in again when the move goes on. Paper money with its own record; beside it, on the same alerts, Pills and kill (1, 2 or 3 quick entries by the situation, killed when not earning after 8 seconds) and Out at every halt
+- Chart: exchange logo, open, high, low, close, % and dollars, 24h line and MA values always in view; move meter on every chart, with a small box behind (i) that you can drag and close
+- Chart: zigzag, dots and pockets start switched off and wait under Layers; crosshair and every other switch stay as you set them, also after closing the app
+- Chart sideways: new arrangement with much more room for the candles; the lock icon shows upright and sideways and holds the direction you have now
+- MSAATB AI on the chart opens its own window: the move in plain words, the plan, and what you can do
+- Swipe anywhere to scroll, also inside Chart tools; one thin line only shows where you are (Settings can hide it)
+- Even gaps between tiles, no empty holes, no double Shock guard tile, no jumping tile in the MSAATB window
+- Buy & sell: the owner keeps his ID and is recognised by itself, sees waiting ads under Approve and gets a notice; the rules box shows exactly what the button copies
+- Hold the M: a ring fills while you hold, the phone buzzes, and a small movement of the finger no longer cancels it. Pump Twin opens at half height and follows the coin of the chart
+- Two thin colour lines: connection under the title, market at the very top of Home and Markets; both can be switched off
+- More coin logos
+
 ## 3.8.1 (25 Dec 2026)
 - Chart: swipe up or down on the candles, also at the right border, and the page scrolls. The chart keeps its size and always opens with its price on the screen
 - Chart: Reset brings back normal zoom, the newest candle and the chart in its place
