@@ -127,7 +127,7 @@ final class LiveFeed {
                 @Override public void message(String m) {
                     if (!alive(g)) { w.close(); return; }
                     int c = parse(e, m, false, null);
-                    if (c > 0) { live[e] = true; lastAt[e] = System.currentTimeMillis(); msgs[e]++; }
+                    if (c > 0) { live[e] = true; seen(e); msgs[e]++; }
                     long n = System.currentTimeMillis();
                     /* answers without prices (only pongs), or once an hour for new listings: open again */
                     if (n - Math.max(lastAt[e], born) > 15000 || n - born > 3600000L) { w.close(); }
@@ -155,7 +155,7 @@ final class LiveFeed {
         if (code != 200) { throw new Exception("HTTP " + code); }
         InputStream i = c.getInputStream(); String m = new String(WsLite.all(i), "UTF-8");
         ArrayList<String> l = new ArrayList<>(); int n = parse(e, m, true, l);
-        if (n > 0) { lastAt[e] = System.currentTimeMillis(); }
+        if (n > 0) { seen(e); }
         return l;
     }
 
@@ -218,6 +218,7 @@ final class LiveFeed {
             int ti = (int) (now - t0), last = (q.head + 179) % 180;
             if (q.n > 0 && ti - q.rt[last] < 2000) { /* same 2-second slot: the newest price is always used for the check, the slot keeps its first price */ }
             else { q.rp[q.head] = (float) p; q.rv[q.head] = (float) q.vol; q.rt[q.head] = ti; q.head = (q.head + 1) % 180; if (q.n < 180) { q.n++; } }
+            if (!same && !after.isEmpty()) { follow10(q, p, now); }
             if (!same || q.holdAt > 0) { check(q, p, ti, now); }
         }
         for (String w : watch) { if (w.length() == k.length() && w.equals(k)) { watchDirty = true; break; } }
@@ -243,7 +244,21 @@ final class LiveFeed {
     private static double hour(Q q, double avg) { int e = q.hn - 4; if (e < 9) { return 0; } return Math.max(avg * .5, (q.hv[e] - q.hv[0]) / (double) e); }
     /* how far the price is from the ordinary price of the last 2 to 5.5 minutes (the middle value, so one spike or one drop in between does not count) */
     private static double away(Q q, double p, int ti) { float[] a = new float[180]; int c = 0; for (int i = 0; i < q.n; i++) { int j = idx(q, i), g = ti - q.rt[j]; if (g >= 120000 && g <= 330000) { a[c++] = q.rp[j]; } } if (c < 12) { return Double.NaN; } java.util.Arrays.sort(a, 0, c); return (p / a[c / 2] - 1) * 100; }
+    private static double base(Q q) { return q.vol - (q.n > 0 && q.rv[idx(q, 0)] > 0 ? Math.max(0, q.vol - q.rv[idx(q, 0)]) : 0); }
     private static double burst(Q q, int win, int ti) { for (int i = q.n - 1; i >= 0; i--) { int j = idx(q, i); if (ti - q.rt[j] >= win) { return q.rv[j] > 0 ? Math.max(0, q.vol - q.rv[j]) : Double.NaN; } } return Double.NaN; }
+
+    /* 3.9.0: the exchange was silent (phone asleep, network gone) for more than 15 seconds: until the prices are fresh again for 45 seconds a move may be minutes old */
+    final long[] backAt = new long[5];
+    private void seen(int e) { long n = System.currentTimeMillis(); if (lastAt[e] > 0 && n - lastAt[e] > 15000) { backAt[e] = n; } lastAt[e] = n; }
+    /* 3.9.0: in how many different 2-second steps of the last 30 seconds real money came in (each at least 2% of it). One blast that falls back is one or two steps; a real move is bought again and again. 0 when one step alone is more than 60% of all */
+    private static int steps(Q q, int ti) { double all = 0, top = 0; double[] a = new double[20]; int c = 0; float nx = (float) q.vol; for (int i = q.n - 1; i >= 0 && c < 20; i--) { int j = idx(q, i); double x = Math.max(0, nx - q.rv[j]); if (q.rv[j] <= 0) { break; } nx = q.rv[j]; if (ti - q.rt[j] > 30000) { break; } a[c++] = x; all += x; top = Math.max(top, x); } if (all <= 0 || top > .6 * all) { return 0; } int k = 0; for (int i = 0; i < c; i++) { if (a[i] >= .02 * all) { k++; } } return k; }
+    /* 3.9.0: did the price leave everything it did between 1 and 6 minutes ago? If not, it only moves inside its usual swing */
+    private static boolean beyond(Q q, double p, boolean up, int ti) { double m = up ? 0 : Double.MAX_VALUE; int c = 0; for (int i = 0; i < q.n; i++) { if (ti - q.rt[idx(q, i)] < 60000) { break; } double x = mid(q, i); m = up ? Math.max(m, x) : Math.min(m, x); c++; } return c < 5 || (up ? p > m : p < m); }
+    /* 3.9.0: what the price did in the 10 minutes after each ring, followed here so that it is right also while the page sleeps: {exchange, coin, up, time, price, best %, worst %, last seen} */
+    static final class After { String ex, coin; boolean up; long at, last; double p, best, worst; }
+    final java.util.concurrent.ConcurrentLinkedDeque<After> after = new java.util.concurrent.ConcurrentLinkedDeque<>();
+    private void follow10(Q q, double p, long now) { for (After a : after) { if (now - a.at <= 600000 && a.coin.equals(q.coin) && a.ex.equals(EX[q.e])) { double x = (p / a.p - 1) * (a.up ? 100 : -100); a.best = Math.max(a.best, x); a.worst = Math.min(a.worst, x); a.last = now; } } }
+    String afters() { StringBuilder b = new StringBuilder("["); for (After a : after) { if (b.length() > 1) { b.append(','); } b.append("[\"").append(a.ex).append("\",\"").append(a.coin).append("\",").append(a.up ? 1 : 0).append(',').append(a.at).append(',').append(num(a.p)).append(',').append(Math.round(a.best * 100) / 100.0).append(',').append(Math.round(a.worst * 100) / 100.0).append(',').append(a.last).append(']'); } return b.append(']').toString(); }
 
     private void check(Q q, double p, int ti, long now) {
         double[] pk = pumped.get(q.coin); if (pk != null && p > pk[2] && now - pk[1] < 10800000) { pk[2] = p; } /* the top of the pump */
@@ -274,7 +289,9 @@ final class LiveFeed {
         if (now - f < 900000 && tier <= ft && !further) { q.holdAt = 0; return; }
         fw = follow(q, p, up, ti, now); int others = fw[0], conf = fw[1];
         /* 3.8.3: with no other exchange behind it, the move must stand for one second: a single trade does not ring */
-        if (conf == 0) { if (q.holdAt == 0 || q.holdUp != up || now - q.holdAt > 20000) { q.holdAt = now; q.holdUp = up; return; } if (now - q.holdAt < 1000) { return; } }
+        /* 3.9.0: money in at least 5 different steps of the last 30 seconds = many buyers: it rings at once. One or two blasts must first stand for 8 seconds (LISTA, 25 Dec: $20,000 in 2 seconds, gone after 6) */
+        int st = steps(q, ti); int wait = st < 5 ? 8000 : conf == 0 ? 1000 : 0;
+        if (wait > 0) { if (q.holdAt == 0 || q.holdUp != up || now - q.holdAt > 30000) { q.holdAt = now; q.holdUp = up; return; } if (now - q.holdAt < wait) { return; } }
         q.holdAt = 0;
         String ck = q.coin + (up ? "+" : "-"); Long fc = firedCoin.get(ck);
         if (up) { q.firedUp = now; q.firedUpP = p; q.tierUp = tier; } else { q.firedDn = now; q.firedDnP = p; q.tierDn = tier; }
@@ -286,7 +303,7 @@ final class LiveFeed {
         for (int i = 0; i < q.n; i++) { int j = idx(q, i); if (ti - q.rt[j] <= wn * 60000 && Math.abs(q.rp[j] - lo) <= Math.abs(p - lo) * .15) { start = q.rt[j]; } } /* last moment before the move left its base */
         char kind = 'P'; double[] pu = pumped.get(q.coin);
         if (!up && pu != null && now - pu[1] < 10800000 && p > pu[0] + (pu[2] - pu[0]) * .25) { kind = 'B'; } /* 3.5.2: in the 3 hours after a pump a fall counts as a dump only when three quarters of the pump are gone */
-        boolean soft = false, apart = false, back = false, thinm = false, usual = false, gap = false, rose = false;
+        boolean soft = false, apart = false, back = false, thinm = false, usual = false, gap = false, rose = false, inside = false, tiny = false, slept = false;
         /* 3.8.3: a pump on one exchange alone rings only with real money of its own: ten times the usual and $50,000 in the minute, or thirty times and $20,000. Otherwise it is listed and watched, and rings the moment another exchange follows */
         if (up && kind == 'P' && others > 0 && conf == 0 && !(b1 >= 10 * avg && b1 >= 50000 || b1 >= 30 * avg && b1 >= 20000)) { kind = 'B'; soft = true; }
         /* 3.8.3: real money first: a move of a few hundred dollars is no pump (SOLC, 25 Dec: 6% with $2,600 in a quarter of an hour) */
@@ -298,6 +315,11 @@ final class LiveFeed {
         if (kind == 'P' && tier < 2 && (!Double.isNaN(over) && over < (soon ? 8 : 5) || pace <= 0 && !Double.isNaN(b1) && b1 < 10 * avg)) { kind = 'B'; soft = true; usual = true; }
         /* 3.8.4: a fall that leaves the price above where it stood an hour ago only gives back a part of the rise: a pullback, no dump (CATI, 25 Dec). It rings when it falls below that */
         double ago = hourAgo(q); if (!up && kind == 'P' && tier < 2 && ago > 0 && p > ago) { kind = 'B'; soft = true; rose = true; }
+        /* 3.9.0: inside the swing of its own last minutes = no pump (CATI, BIRB, EVAA, 25 Dec) */
+        if (kind == 'P' && tier < 2 && !beyond(q, p, up, ti)) { kind = 'B'; soft = true; inside = true; }
+        /* 3.9.0: a small coin needs a day of $50,000, money in 4 different steps, and another exchange with it or $50,000 in the minute (GLXY, LQTY, 25 Dec) */
+        if (kind == 'P' && low && (base < 50000 || st < 4 || conf == 0 && b1 < 50000)) { kind = 'B'; soft = true; tiny = true; }
+        if (kind == 'P' && now - backAt[q.e] < 45000) { kind = 'B'; soft = true; slept = true; }
         /* 3.8.4: a small coin whose buyers and sellers are far apart can not be left at a fair price */
         if (kind == 'P' && low && q.e >= 2 && q.bid > 0 && q.ask > 0 && (q.ask - q.bid) / q.ask > .015) { kind = 'B'; soft = true; gap = true; }
         /* 3.8.3: only the last trade jumped, the buyers (or sellers) stayed where they were: a wide gap, not a move. Bybit, Bitget and OKX send both sides live */
@@ -309,8 +331,9 @@ final class LiveFeed {
             Long so = softAt.get(ck); if (so != null && now - so < 120000) { return; } softAt.put(ck, now);
         }
         if (up && kind == 'P') { pumped.put(q.coin, new double[]{lo, now, p}); } /* only a confirmed pump counts for the pullback rule */
-        String why = String.format(Locale.US, "%+.1f%% in %d min", mv, wn) + (low ? " · small coin" : "") + (!low && !Double.isNaN(b1) && b1 < 1.5 * avg ? " · little volume behind it" : "") + (q.bid > 0 && q.ask > 0 && (q.ask - q.bid) / q.ask > .01 ? " · wide buy/sell gap" : "") + (others > 0 ? conf > 0 ? " · confirmed on " + (conf + 1) + " exchanges" : " · only on " + EX[q.e] + " so far" : "") + (apart ? " · only on a single trade, " + (up ? "buyers" : "sellers") + " did not follow" : "") + (gap ? " · buyers and sellers too far apart" : "") + (rose ? " · a pullback in a rising coin" : "") + (thinm ? " · too little money in it" : "") + (usual ? " · no more money than in its last hour" : "") + (back ? up ? " · a rebound after a drop" : " · back from a spike" : "") + (kind == 'B' && !up && pu != null && now - pu[1] < 10800000 ? " · pullback after a pump" : "");
-        String info = (Double.isNaN(b1) ? "?" : String.valueOf(Math.round(b1 / avg))) + "x " + (Double.isNaN(over) ? "" : "hour" + Math.round(over) + "x ") + conf + "/" + others + (soon ? " soon" : "") + (low ? " thin" : "") + " $" + Math.round(Double.isNaN(b1) ? 0 : b1 / 1000) + "k";
+        String why = String.format(Locale.US, "%+.1f%% in %d min", mv, wn) + (low ? " · small coin" : "") + (!low && !Double.isNaN(b1) && b1 < 1.5 * avg ? " · little volume behind it" : "") + (q.bid > 0 && q.ask > 0 && (q.ask - q.bid) / q.ask > .01 ? " · wide buy/sell gap" : "") + (others > 0 ? conf > 0 ? " · confirmed on " + (conf + 1) + " exchanges" : " · only on " + EX[q.e] + " so far" : "") + (apart ? " · only on a single trade, " + (up ? "buyers" : "sellers") + " did not follow" : "") + (gap ? " · buyers and sellers too far apart" : "") + (inside ? " · inside its swing of the last minutes" : "") + (tiny ? " · too little money for a small coin" : "") + (slept ? " · the phone was offline, may be old" : "") + (rose ? " · a pullback in a rising coin" : "") + (thinm ? " · too little money in it" : "") + (usual ? " · no more money than in its last hour" : "") + (back ? up ? " · a rebound after a drop" : " · back from a spike" : "") + (kind == 'B' && !up && pu != null && now - pu[1] < 10800000 ? " · pullback after a pump" : "");
+        String info = (Double.isNaN(b1) ? "?" : String.valueOf(Math.round(b1 / avg))) + "x " + (Double.isNaN(over) ? "" : "hour" + Math.round(over) + "x ") + conf + "/" + others + (soon ? " soon" : "") + (low ? " thin" : "") + " s" + st + " $" + Math.round(Double.isNaN(b1) ? 0 : b1 / 1000) + "k";
+        { After a = new After(); a.ex = EX[q.e]; a.coin = q.coin; a.up = up; a.at = now; a.last = now; a.p = p; after.addFirst(a); while (after.size() > 80) { after.pollLast(); } }
         out.alert(up, EX[q.e], q.coin, why, p, q.vol, Math.abs(mv), kind, conf, low, now - (ti - start), info);
     }
 
@@ -320,6 +343,7 @@ final class LiveFeed {
         double a = rise(q, 16000, ti, p); if (Double.isNaN(a) || Math.abs(a) < 1.5 || Double.isNaN(d1) || d1 * a <= 0) { return; }
         double sum = 0; int n = 0; for (int i = 8; i < q.n - 8; i++) { int x = idx(q, i), y = idx(q, i - 8); sum += Math.abs(q.rp[x] / q.rp[y] - 1) * 100; n++; }
         if (n < 20 || Math.abs(a) < 5 * sum / n) { return; }
+        if (steps(q, ti) < 3 || low && base(q) < 50000) { return; } /* 3.9.0: one blast is no start of a move */
         String ck = q.coin + (a > 0 ? "+" : "-"); Long fc = firedCoin.get(ck), ec = earlyCoin.get(ck); if (fc != null && now - fc < 600000 || ec != null && now - ec < 600000) { return; }
         q.earlyAt = now; earlyCoin.put(ck, now);
         out.alert(a > 0, EX[q.e], q.coin, String.format(Locale.US, "%+.1f%% in 15 s · early start", a), p, q.vol, Math.abs(a), 'E', 0, low, now - 16000, "");

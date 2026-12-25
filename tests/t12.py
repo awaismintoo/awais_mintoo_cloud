@@ -17,14 +17,14 @@ async def main():
         await pg.add_init_script("try{localStorage.setItem('mintoosuite_agree',JSON.stringify({v:'1',t:Date.now()}));localStorage.setItem('mintoosuite_terms','1');localStorage.setItem('mintoosuite_permdone','1');localStorage.setItem('mintoosuite_age18',JSON.stringify({t:1,adult:1}));localStorage.setItem('mw_lim546',JSON.stringify({per:10}));localStorage.setItem('mintoosuite_tmode','pm')}catch(e){}")
         await pg.goto('file://'+sys.argv[1]); await pg.wait_for_timeout(7000); await pg.evaluate("var o=document.getElementById('mwmodeov'); o&&o.remove()")
         await pg.evaluate("var b=document.createElement('button');b.setAttribute('data-act','chart:BTCUSDT');document.body.appendChild(b);b.click()"); await pg.wait_for_timeout(5000)
-        await pg.evaluate("setInterval(function(){var t=__S.tick.BTCUSDT||(__S.tick.BTCUSDT={});t.p=50000;t.at=Date.now();t.q=1e9;},200)"); await pg.wait_for_timeout(500)
-        n0=await pg.evaluate("window.__ptrade.A().pos.length")
+        await pg.evaluate("(function(){var T={o:49000,h:51000,l:48000,q:1e9,chg:2};Object.defineProperty(T,'p',{get:function(){return 50000},set:function(){}});Object.defineProperty(T,'at',{get:function(){return Date.now()},set:function(){}});Object.defineProperty(__S.tick,'BTCUSDT',{configurable:true,enumerable:true,get:function(){return T},set:function(){}})})()"); await pg.wait_for_timeout(500)
+        n0=await pg.evaluate("window.__ptrade.A().pos.length+window.__ptrade.A().hist.length")
         box=await pg.evaluate("(function(){var p=document.querySelector('[data-fab545=LONG]');if(!p)return null;var r=p.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
         if not box: bad.append('no pill')
         else:
             for i in range(6): await pg.touchscreen.tap(box[0],box[1]); await pg.wait_for_timeout(120)
             await pg.wait_for_timeout(500)
-            n1=await pg.evaluate("window.__ptrade.A().pos.length")
+            n1=await pg.evaluate("window.__ptrade.A().pos.length+window.__ptrade.A().hist.length")
             if n1-n0!=6: bad.append('6 taps opened %d'%(n1-n0)); print('LOG', await pg.evaluate("(window.__f592||[]).slice(-8)"), box, await pg.evaluate("localStorage.getItem('mintoosuite_tmode')"), await pg.evaluate("(function(){var e=document.elementFromPoint(%f,%f);return e&&e.outerHTML.slice(0,120)})()"%(box[0],box[1])))
             if await pg.evaluate("!!document.getElementById('mwAsk')"): bad.append('form opened')
         # price guard

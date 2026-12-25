@@ -688,6 +688,9 @@ final class Bridge {
     public void liveWatch(String tok, String csv) { LiveFeed f = NativeAlerts.feed; if (ok(tok) && f != null) { f.setWatch(csv); } }
     @JavascriptInterface
     public String liveStat(String tok) { LiveFeed f = NativeAlerts.feed; return ok(tok) && f != null ? f.status() : ""; }
+    /* 3.9.0: what the price did in the 10 minutes after each pump/dump signal, followed by the native feed also while the page sleeps */
+    @JavascriptInterface
+    public String liveAfters(String tok) { LiveFeed f = NativeAlerts.feed; return ok(tok) && f != null ? f.afters() : ""; }
     @JavascriptInterface
     public void liveMode(String tok, String m) { if (ok(tok)) { NativeAlerts.sp(ctx).edit().putString("stream", "always".equals(m) || "off".equals(m) ? m : "wifi").apply(); } }
 

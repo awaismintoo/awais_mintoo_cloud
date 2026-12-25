@@ -1,16 +1,20 @@
-# MintooSuite 3.8.4
+# MintooSuite 3.9.0
 
-- Pump and dump alerts keep their direction. An old check looked again after 4 seconds and could turn a dump into a pump in the lists (APR, 25 Dec)
-- A real alert is no longer thrown away because the price wobbled by 0.3%: only when a third of the move is gone
-- Bullish / bearish candle notices and bot signals are no longer mixed with pump and dump alerts: they have their own words (Candle signal, Bot signal), never ring, and a switch of their own in the Alert centre keeps them off the phone
-- In the first minutes after a restart, when the last hour of a coin is not known yet, an alert needs ten times its usual money of the day
-- A dip in a coin that has risen for an hour is listed as a pullback, not rung as a dump, until it falls below its price of an hour ago (CATI, 25 Dec)
-- Pump and dump alerts: no limit on the money of the day any more. A small coin rings when at least $20,000 comes into the move within a minute, at least ten times its usual and eight times its last hour (five for a move of 4%)
-- MSAATB and Your way take small coins too, on paper: first the live order book is read, and only when $500 can get out within 2% and for at most 1% is the coin taken
-- Your way has its own switch and goes on while MSAATB is stopped. Before, it silently got no alerts then, although its card said On
-- MSAATB says plainly when it is stopped, since when and by whom
-- By hand and MSAATB: the list of exchanges shows the true state of each one: Connected, Connecting, or No answer with the reason. Before, four of them could say Waiting for prices although they were connected, until the app was left and opened again
-- Trade a coin lists coins of every connected exchange, with the change of the day given by that exchange
-- Alerts: a busy exchange is no longer shown as connecting by mistake
-- Alerts: the long list of signals is folded under one arrow, and its texts are no longer cut
-- Save report (zip) shows if MSAATB was trading or stopped, and which small coins Your way left out
+- The chart no longer jumps when a trade opens or closes: the trade line has a fixed place, the price scale glides, and the labels of entry and stop step aside for the live trades box
+- Gold has one tested rule everywhere (Gold, Exness plan, Exness Desk, Gold practice, Gold & forex bots): a 4-hour breakout with the 100-day trend and a stop that follows. On real prices of 2012 to 2025 it won 1.34 to 1.69 dollars for each dollar lost, after costs. The old gold plan was no better than tossing a coin and turned a WAIT into a trade; it is gone
+- The gold card shows the live price of all exchanges that send one, the exact price it waits for, entry, stop, time left, your lot size with the spread in it, and the next big US news. Type your Exness price once and all levels follow it
+- No new gold signal from 30 minutes before to 60 minutes after the US jobs report, inflation and interest rate news (official dates of 2027)
+- Trend trades in Ideas: the same rule for gold and 12 big coins, with a timer and a paper record
+- UT Bot and Mbot signals are information now, not recommendations: they lost on all 11 markets we tested, also when both agreed and every strict check was passed. MSAATB no longer uses them to choose a trade
+- Currencies in Exness Desk are a chart view with a clear note: no rule we tested was reliable on 11 pairs
+- The gold practice robot follows the tested rule, moves its stop, and can use sizes below 0.01 lot like an Exness Cent account
+- Less work for the phone: about a fifth fewer jams when windows open, timers wake together, and a share scan that retried 85 times a second without an answer is fixed. A phone that struggles switches to a lighter rhythm by itself
+- Show / hide password is an eye now and answers when the finger comes down
+- Every pump and dump signal comes from one engine now. An old one still ran beside it, looked at the list only now and then, and called a coin a pump when it was already at its top (CAP). MSAATB no longer hears it either
+- Pump and dump signals check that money really comes in again and again: a real move rings as early as before, one jump that falls straight back does not ring. Small coins need a second exchange or $50,000 in the minute
+- After the phone was asleep or offline, old moves do not ring
+- Each signal is followed for 10 minutes by the phone itself, also while the app is in the background, so the report shows honestly which ones were real
+- The profit of a trade always uses the price of its own exchange, the same in the live trades box, the chart, Trades TV, the trade box and Home (a coin of the same name on another exchange once showed -$510 on a $100 trade)
+- Scrolling the chart page with a finger: the page is no longer pulled back while it moves
+- Prices that change live are never written twice side by side, in any window
+- A map, list or question of one window closes when another window opens, so a tapped alert never opens its chart behind it
