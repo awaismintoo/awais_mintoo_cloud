@@ -1,20 +1,15 @@
-# MintooSuite 3.9.0
+# MintooSuite 3.9.1
 
-- The chart no longer jumps when a trade opens or closes: the trade line has a fixed place, the price scale glides, and the labels of entry and stop step aside for the live trades box
-- Gold has one tested rule everywhere (Gold, Exness plan, Exness Desk, Gold practice, Gold & forex bots): a 4-hour breakout with the 100-day trend and a stop that follows. On real prices of 2012 to 2025 it won 1.34 to 1.69 dollars for each dollar lost, after costs. The old gold plan was no better than tossing a coin and turned a WAIT into a trade; it is gone
-- The gold card shows the live price of all exchanges that send one, the exact price it waits for, entry, stop, time left, your lot size with the spread in it, and the next big US news. Type your Exness price once and all levels follow it
-- No new gold signal from 30 minutes before to 60 minutes after the US jobs report, inflation and interest rate news (official dates of 2027)
-- Trend trades in Ideas: the same rule for gold and 12 big coins, with a timer and a paper record
-- UT Bot and Mbot signals are information now, not recommendations: they lost on all 11 markets we tested, also when both agreed and every strict check was passed. MSAATB no longer uses them to choose a trade
-- Currencies in Exness Desk are a chart view with a clear note: no rule we tested was reliable on 11 pairs
-- The gold practice robot follows the tested rule, moves its stop, and can use sizes below 0.01 lot like an Exness Cent account
-- Less work for the phone: about a fifth fewer jams when windows open, timers wake together, and a share scan that retried 85 times a second without an answer is fixed. A phone that struggles switches to a lighter rhythm by itself
-- Show / hide password is an eye now and answers when the finger comes down
-- Every pump and dump signal comes from one engine now. An old one still ran beside it, looked at the list only now and then, and called a coin a pump when it was already at its top (CAP). MSAATB no longer hears it either
-- Pump and dump signals check that money really comes in again and again: a real move rings as early as before, one jump that falls straight back does not ring. Small coins need a second exchange or $50,000 in the minute
-- After the phone was asleep or offline, old moves do not ring
-- Each signal is followed for 10 minutes by the phone itself, also while the app is in the background, so the report shows honestly which ones were real
-- The profit of a trade always uses the price of its own exchange, the same in the live trades box, the chart, Trades TV, the trade box and Home (a coin of the same name on another exchange once showed -$510 on a $100 trade)
-- Scrolling the chart page with a finger: the page is no longer pulled back while it moves
-- Prices that change live are never written twice side by side, in any window
-- A map, list or question of one window closes when another window opens, so a tapped alert never opens its chart behind it
+- Markets: “Show more” and the number of markets stand at the end of the list again. They had slipped to the top, because the list was drawn behind the old one
+- Markets: rows are only as high as what they hold, with one thin line between coins; the same dollar price no longer stands twice in a row
+- Chart tools: the box is lower and the whole chart moves above it, so you see every switch, candle style and graph work live while you tap
+- An open Chart tools box or MSAATB AI box stays in its place whatever you tap. Before, it slid up or down when “Buyers / sellers”, a graph or the buttons were switched
+- Bottom buttons: a tap shows the final colour at once, no grey shade and no shrinking before it
+- The moon button is back on the chart; coin and price make room, and long names or long prices get smaller letters instead of being cut
+- Home: the coin pictures of Bitcoin and Ethereum no longer pile up beside each other
+- Menu and Info open without a white flash, the Menu scrolls smoothly, and nothing floats over an open sheet
+- MSAATB AI on the screen is a real 3D android without a circle. His eyes turn green or red with the market, he blinks and speaks
+- Floating buttons have one switch only: Settings › Floating buttons. Old hidden switches could keep a button away for ever; they are gone, and holding a button no longer hides it
+- Trend trades in Ideas: clean rows, without old labels between the words
+- Less work for the phone: icons are painted once, resting jobs rest longer, the chart rests while a sheet covers it, and Home no longer collects more and more pictures while it runs
+- A number of the price scale no longer looks out half from behind the live price

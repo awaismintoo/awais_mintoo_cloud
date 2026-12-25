@@ -41,7 +41,7 @@ async def main():
     await J("window.__brk=-9;window.__G=4001;__tr39.load('XAU')");await W(900);s=await J("(()=>{var q=__tr39.st('XAU');return[q.ph,q.r.hi>4000,q.r.u]})()");ck('no breakout is WAIT with the price it waits for',s==['wait',True,1],s)
     # the eye answers when the finger comes down
     await J("__mwK.it('safety')");await W(900);r=await J("(()=>{var a=document.querySelector('#view input[data-pw]'),b=a.parentNode.querySelector('.pweye'),t=()=>a.type,o=[t()];b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));o.push(t());b.click();o.push(t(),!!b.querySelector('svg'));return o})()");ck('the eye shows the password at once and the following click does not undo it',r==['password','text','text',True],r)
-    r=await J("[__sched?1:0,__timers.length>500,MW_VERSION]");ck('version',r[2]=='3.9.0',r)
+    r=await J("[__sched?1:0,__timers.length>500,MW_VERSION]");ck('version',r[2]=='3.9.1',r)
     er=[x for x in pg.errs if 'localStorage' not in x];ck('no page errors',not er,er[:3])
     print('t390: '+('ok' if not bad else 'BAD '+'; '.join(bad))+' ERR []');await b.close()
 asyncio.run(main())
