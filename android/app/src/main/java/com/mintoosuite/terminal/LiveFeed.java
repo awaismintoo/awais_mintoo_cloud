@@ -27,9 +27,9 @@ final class LiveFeed {
     }
 
     static final class Q {
-        final int e; final String coin; volatile double p; double vol, bid, ask, cv; volatile long t;
+        final int e; final String coin; volatile double g = Double.NaN; /* change in 24 hours, % */ volatile double p; double vol, bid, ask, cv; volatile long t;
         final float[] rp = new float[180], rv = new float[180]; final int[] rt = new int[180]; int head = 0, n = 0;
-        final float[] hv = new float[64]; int hn = 0; long ht = 0; /* the 24-hour money once a minute, for the last hour */ long firedUp, firedDn, earlyAt, holdAt; boolean holdUp; double firedUpP, firedDnP; int tierUp, tierDn;
+        final float[] hv = new float[64], hp = new float[64]; int hn = 0; long ht = 0; /* the 24-hour money once a minute, for the last hour */ long firedUp, firedDn, earlyAt, holdAt; boolean holdUp; double firedUpP, firedDnP; int tierUp, tierDn;
         Q(int e, String c) { this.e = e; coin = c; }
     }
 
@@ -198,6 +198,9 @@ final class LiveFeed {
         String coin = s.substring(0, s.length() - 4); if (coin.isEmpty()) { return false; }
         if (names != null && e != 4 && e >= 2) { names.add(s); } else if (names != null && e < 2) { names.add(s); }
         tick(e, coin, p, v, bid, ask, System.currentTimeMillis());
+        /* 3.8.4: the change of the day, as each exchange gives it, so the lists can sort coins of every exchange */
+        String c = e == 0 ? r ? f(m, a, b, "priceChangePercent") : f(m, a, b, "o") : e == 1 ? f(m, a, b, "riseFallRate") : e == 2 ? f(m, a, b, "price24hPcnt") : e == 3 ? f(m, a, b, "change24h") : f(m, a, b, "open24h");
+        if (!c.isEmpty()) { Q q = map.get(EX[e] + ":" + coin); double x = d(c); if (q != null && q.p > 0) { if (e == 0 && !r || e == 4) { if (x > 0) { q.g = (q.p / x - 1) * 100; } } else { q.g = e == 0 ? x : x * 100; } } }
         return true;
     }
 
@@ -210,7 +213,7 @@ final class LiveFeed {
             if (v > 0) { q.vol = v; } if (bid > 0) { q.bid = bid; } if (ask > 0) { q.ask = ask; }
             if (!(p > 0)) { return; }
             if (q.p > 0 && (p / q.p > 6 || p / q.p < 1 / 6.0)) { q.n = 0; }
-            if (q.vol > 0 && now - q.ht >= 60000) { if (q.hn == 64) { System.arraycopy(q.hv, 1, q.hv, 0, 63); q.hn = 63; } q.hv[q.hn++] = (float) q.vol; q.ht = now; }
+            if (q.vol > 0 && now - q.ht >= 60000) { if (q.hn == 64) { System.arraycopy(q.hv, 1, q.hv, 0, 63); System.arraycopy(q.hp, 1, q.hp, 0, 63); q.hn = 63; } q.hp[q.hn] = (float) p; q.hv[q.hn++] = (float) q.vol; q.ht = now; }
             boolean same = p == q.p; q.p = p; q.t = now;
             int ti = (int) (now - t0), last = (q.head + 179) % 180;
             if (q.n > 0 && ti - q.rt[last] < 2000) { /* same 2-second slot: the newest price is always used for the check, the slot keeps its first price */ }
@@ -234,6 +237,8 @@ final class LiveFeed {
         for (Q o : all) { if (o == q || now - o.t > 60000 || !(o.p > 0) || o.p / p > 1.15 || o.p / p < 1 / 1.15) { continue; } others++; double x = rise(o, 60000, ti, o.p), y = rise(o, 180000, ti, o.p), best = Double.isNaN(x) ? y : Double.isNaN(y) ? x : up ? Math.max(x, y) : Math.min(x, y); if (!Double.isNaN(best) && best * sg >= 1.5) { conf++; } }
         return new int[]{others, conf};
     }
+    /* the ordinary price of the first ten minutes of the last hour (or of what was seen of it); 0 = less than 20 minutes seen */
+    private static double hourAgo(Q q) { if (q.hn < 20) { return 0; } float[] a = java.util.Arrays.copyOf(q.hp, 10); java.util.Arrays.sort(a); return a[5]; }
     /* dollars a minute in the last hour, without the last 3 minutes; 0 = not known yet (less than 10 minutes seen) */
     private static double hour(Q q, double avg) { int e = q.hn - 4; if (e < 9) { return 0; } return Math.max(avg * .5, (q.hv[e] - q.hv[0]) / (double) e); }
     /* how far the price is from the ordinary price of the last 2 to 5.5 minutes (the middle value, so one spike or one drop in between does not count) */
@@ -242,17 +247,17 @@ final class LiveFeed {
 
     private void check(Q q, double p, int ti, long now) {
         double[] pk = pumped.get(q.coin); if (pk != null && p > pk[2] && now - pk[1] < 10800000) { pk[2] = p; } /* the top of the pump */
-        if (EXCL.matcher(q.coin).matches() || q.vol < 250000) { return; }
+        if (EXCL.matcher(q.coin).matches() || q.vol < 20000) { return; } /* 3.8.4: no limit on the day any more (it was 250,000 and never proven): a small coin counts when real money comes into the move itself */
         Cfg c = cfg; double base = q.vol - (q.n > 0 && q.rv[idx(q, 0)] > 0 ? Math.max(0, q.vol - q.rv[idx(q, 0)]) : 0), avg = Math.max(base, 1) / 1440, b1 = burst(q, 60000, ti), b2 = burst(q, 120000, ti); boolean low = false;
-        if (base < c.floor) { if (Double.isNaN(b2) || b2 < 50000 || Double.isNaN(b1) || b1 < 5 * avg) { q.holdAt = 0; return; } low = true; }
+        if (base < c.floor) { if (Double.isNaN(b1) || !(b1 >= 20000 && b1 >= 10 * avg || b2 >= 50000 && b1 >= 5 * avg)) { q.holdAt = 0; return; } low = true; }
         double d1 = rise(q, 60000, ti, p), d3 = rise(q, 180000, ti, p), d5 = rise(q, 300000, ti, p);
         double[][] W = {{d1, c.t1, 1}, {d3, c.t3, 3}, {d5, c.t5, 5}}; int tier = 0; boolean up = true; double mv = 0; int wn = 1;
         for (double[] w : W) { if (Double.isNaN(w[0]) || Math.abs(w[0]) < w[1]) { continue; } int tt = Math.abs(w[0]) >= 2 * w[1] ? 2 : 1; if (tt > tier) { tier = tt; up = w[0] > 0; mv = w[0]; wn = (int) w[2]; } }
         /* 3.6.1: rings earlier when it is most likely real. Measured on 460 coins and 515 days: 2.5% in a minute with at least 10 times the normal money became a full 4% move in more than 3 of 4 cases, with 30 times in about 8 of 10 (at 1.5% only in 4 of 10). The last 20 seconds must run at 30 times */
         boolean soon = false; int[] fw = null;
-        if (tier == 0 && !low && !Double.isNaN(d1) && Math.abs(d1) >= Math.min(2.5, c.t1) && !Double.isNaN(b1) && b1 >= 10 * avg && b1 >= 20000) {
+        if (tier == 0 && !Double.isNaN(d1) && Math.abs(d1) >= Math.min(2.5, c.t1) && !Double.isNaN(b1) && b1 >= 10 * avg && b1 >= 20000) {
             /* 3.8.3: a coin that other exchanges list too rings at 2.5% as soon as one of them goes with it; a coin of one exchange alone still needs the 30 times in the last 20 seconds */
-            fw = follow(q, p, d1 > 0, ti, now); if (fw[1] > 0 || fw[0] == 0 && burst(q, 20000, ti) * 3 >= 30 * avg) { tier = 1; up = d1 > 0; mv = d1; wn = 1; soon = true; }
+            fw = follow(q, p, d1 > 0, ti, now); if (fw[1] > 0 || !low && fw[0] == 0 && burst(q, 20000, ti) * 3 >= 30 * avg) { tier = 1; up = d1 > 0; mv = d1; wn = 1; soon = true; }
         }
         /* 3.8.3: a steady move: 4% in 3 minutes, still going, ten times the usual money all the time and at least one other exchange with it. Before, it was missed until 7% */
         if (tier == 0 && !low && !Double.isNaN(d3) && Math.abs(d3) >= 4 && !Double.isNaN(d1) && d1 * d3 > 0 && Math.abs(d1) >= .8) { double b3 = burst(q, 180000, ti); if (!Double.isNaN(b3) && b3 >= 30 * avg && b3 >= 60000 && follow(q, p, d3 > 0, ti, now)[1] > 0) { tier = 1; up = d3 > 0; mv = d3; wn = 3; soon = true; } }
@@ -281,7 +286,7 @@ final class LiveFeed {
         for (int i = 0; i < q.n; i++) { int j = idx(q, i); if (ti - q.rt[j] <= wn * 60000 && Math.abs(q.rp[j] - lo) <= Math.abs(p - lo) * .15) { start = q.rt[j]; } } /* last moment before the move left its base */
         char kind = 'P'; double[] pu = pumped.get(q.coin);
         if (!up && pu != null && now - pu[1] < 10800000 && p > pu[0] + (pu[2] - pu[0]) * .25) { kind = 'B'; } /* 3.5.2: in the 3 hours after a pump a fall counts as a dump only when three quarters of the pump are gone */
-        boolean soft = false, apart = false, back = false, thinm = false, usual = false;
+        boolean soft = false, apart = false, back = false, thinm = false, usual = false, gap = false, rose = false;
         /* 3.8.3: a pump on one exchange alone rings only with real money of its own: ten times the usual and $50,000 in the minute, or thirty times and $20,000. Otherwise it is listed and watched, and rings the moment another exchange follows */
         if (up && kind == 'P' && others > 0 && conf == 0 && !(b1 >= 10 * avg && b1 >= 50000 || b1 >= 30 * avg && b1 >= 20000)) { kind = 'B'; soft = true; }
         /* 3.8.3: real money first: a move of a few hundred dollars is no pump (SOLC, 25 Dec: 6% with $2,600 in a quarter of an hour) */
@@ -290,7 +295,11 @@ final class LiveFeed {
         double far = away(q, p, ti); if (kind == 'P' && !Double.isNaN(far) && far * sg < Math.abs(mv) * .5) { kind = 'B'; soft = true; back = true; }
         /* 3.8.3: the owner's own eye: in a real pump or dump the money towers over everything this coin did in its last hour. A coin that has been busy for hours makes such steps all the time (CATI, HOME, 25 Dec) */
         double pace = hour(q, avg), over = Double.isNaN(b1) || pace <= 0 ? Double.NaN : b1 / pace;
-        if (kind == 'P' && tier < 2 && !Double.isNaN(over) && over < (soon ? 8 : 5)) { kind = 'B'; soft = true; usual = true; }
+        if (kind == 'P' && tier < 2 && (!Double.isNaN(over) && over < (soon ? 8 : 5) || pace <= 0 && !Double.isNaN(b1) && b1 < 10 * avg)) { kind = 'B'; soft = true; usual = true; }
+        /* 3.8.4: a fall that leaves the price above where it stood an hour ago only gives back a part of the rise: a pullback, no dump (CATI, 25 Dec). It rings when it falls below that */
+        double ago = hourAgo(q); if (!up && kind == 'P' && tier < 2 && ago > 0 && p > ago) { kind = 'B'; soft = true; rose = true; }
+        /* 3.8.4: a small coin whose buyers and sellers are far apart can not be left at a fair price */
+        if (kind == 'P' && low && q.e >= 2 && q.bid > 0 && q.ask > 0 && (q.ask - q.bid) / q.ask > .015) { kind = 'B'; soft = true; gap = true; }
         /* 3.8.3: only the last trade jumped, the buyers (or sellers) stayed where they were: a wide gap, not a move. Bybit, Bitget and OKX send both sides live */
         if (kind == 'P' && conf == 0 && q.e >= 2 && q.bid > 0 && q.ask > 0 && Math.abs((up ? q.bid : q.ask) / lo - 1) * 100 < Math.abs(p / lo - 1) * 50) { kind = 'B'; soft = true; apart = true; }
         if (!up && kind == 'P' && others > 0 && conf == 0) { kind = 'B'; soft = true; } /* the other exchanges do not fall with it: one thin book, not a dump */
@@ -300,7 +309,7 @@ final class LiveFeed {
             Long so = softAt.get(ck); if (so != null && now - so < 120000) { return; } softAt.put(ck, now);
         }
         if (up && kind == 'P') { pumped.put(q.coin, new double[]{lo, now, p}); } /* only a confirmed pump counts for the pullback rule */
-        String why = String.format(Locale.US, "%+.1f%% in %d min", mv, wn) + (low ? " · early low-cap" : "") + (!low && !Double.isNaN(b1) && b1 < 1.5 * avg ? " · little volume behind it" : "") + (q.bid > 0 && q.ask > 0 && (q.ask - q.bid) / q.ask > .01 ? " · wide buy/sell gap" : "") + (others > 0 ? conf > 0 ? " · confirmed on " + (conf + 1) + " exchanges" : " · only on " + EX[q.e] + " so far" : "") + (apart ? " · only on a single trade, " + (up ? "buyers" : "sellers") + " did not follow" : "") + (thinm ? " · too little money in it" : "") + (usual ? " · no more money than in its last hour" : "") + (back ? up ? " · a rebound after a drop" : " · back from a spike" : "") + (kind == 'B' && !up && pu != null && now - pu[1] < 10800000 ? " · pullback after a pump" : "");
+        String why = String.format(Locale.US, "%+.1f%% in %d min", mv, wn) + (low ? " · small coin" : "") + (!low && !Double.isNaN(b1) && b1 < 1.5 * avg ? " · little volume behind it" : "") + (q.bid > 0 && q.ask > 0 && (q.ask - q.bid) / q.ask > .01 ? " · wide buy/sell gap" : "") + (others > 0 ? conf > 0 ? " · confirmed on " + (conf + 1) + " exchanges" : " · only on " + EX[q.e] + " so far" : "") + (apart ? " · only on a single trade, " + (up ? "buyers" : "sellers") + " did not follow" : "") + (gap ? " · buyers and sellers too far apart" : "") + (rose ? " · a pullback in a rising coin" : "") + (thinm ? " · too little money in it" : "") + (usual ? " · no more money than in its last hour" : "") + (back ? up ? " · a rebound after a drop" : " · back from a spike" : "") + (kind == 'B' && !up && pu != null && now - pu[1] < 10800000 ? " · pullback after a pump" : "");
         String info = (Double.isNaN(b1) ? "?" : String.valueOf(Math.round(b1 / avg))) + "x " + (Double.isNaN(over) ? "" : "hour" + Math.round(over) + "x ") + conf + "/" + others + (soon ? " soon" : "") + (low ? " thin" : "") + " $" + Math.round(Double.isNaN(b1) ? 0 : b1 / 1000) + "k";
         out.alert(up, EX[q.e], q.coin, why, p, q.vol, Math.abs(mv), kind, conf, low, now - (ti - start), info);
     }
@@ -320,6 +329,6 @@ final class LiveFeed {
     static String num(double p) { String s = String.valueOf(p); if (s.indexOf('E') >= 0) { s = new java.math.BigDecimal(s).toPlainString(); } return s.endsWith(".0") ? s.substring(0, s.length() - 2) : s; }
     String line(String[] keys) { long n = System.currentTimeMillis(); StringBuilder b = new StringBuilder(); for (String k : keys) { Q q = map.get(k); if (q != null && q.p > 0) { if (b.length() > 0) { b.append(';'); } b.append(k).append('=').append(num(q.p)).append('@').append(n - q.t); } } return b.toString(); }
     /* every coin of every exchange, for the moment the page comes back */
-    String snapshot() { long n = System.currentTimeMillis(); Collection<Q> l = map.values(); StringBuilder b = new StringBuilder(l.size() * 34); for (Q q : l) { if (n - q.t < 60000 && q.p > 0) { b.append("BMYGO".charAt(q.e)).append(q.coin).append('=').append(num(q.p)).append(',').append(Math.round(q.vol)).append(',').append(n - q.t).append(';'); } } return b.toString(); }
-    String status() { long n = System.currentTimeMillis(); StringBuilder b = new StringBuilder("{"); int[] c = new int[5]; for (Q q : map.values()) { c[q.e]++; } for (int i = 0; i < 5; i++) { b.append(i > 0 ? "," : "").append('"').append(EX[i]).append("\":{\"live\":").append(live[i]).append(",\"age\":").append(lastAt[i] == 0 ? -1 : n - lastAt[i]).append(",\"msgs\":").append(msgs[i]).append(",\"coins\":").append(c[i]).append(",\"err\":\"").append(err[i] == null ? "" : err[i].replace("\\", "").replace("\"", "'").replace("\n", " ")).append("\"}"); } return b.append("}").toString(); }
+    String snapshot() { long n = System.currentTimeMillis(); Collection<Q> l = map.values(); StringBuilder b = new StringBuilder(l.size() * 34); for (Q q : l) { if (n - q.t < 60000 && q.p > 0) { b.append("BMYGO".charAt(q.e)).append(q.coin).append('=').append(num(q.p)).append(',').append(Math.round(q.vol)).append(',').append(n - q.t); if (!Double.isNaN(q.g)) { b.append(',').append(Math.round(q.g * 100) / 100.0); } b.append(';'); } } return b.toString(); }
+    String status() { long n = System.currentTimeMillis(); StringBuilder b = new StringBuilder("{"); int[] c = new int[5]; for (Q q : map.values()) { c[q.e]++; } for (int i = 0; i < 5; i++) { b.append(i > 0 ? "," : "").append('"').append(EX[i]).append("\":{\"live\":").append(live[i]).append(",\"age\":").append(lastAt[i] == 0 ? -1 : Math.max(0, System.currentTimeMillis() - lastAt[i])).append(",\"msgs\":").append(msgs[i]).append(",\"coins\":").append(c[i]).append(",\"err\":\"").append(err[i] == null ? "" : err[i].replace("\\", "").replace("\"", "'").replace("\n", " ")).append("\"}"); } return b.append("}").toString(); }
 }
