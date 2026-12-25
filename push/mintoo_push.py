@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Muhammad Awais. All rights reserved. Baba Signal engine and MintooSuite are original works of Muhammad Awais.
+# Copyright (c) 2026 Muhammad Awais. All rights reserved. MSAATB signal engine and MintooSuite are original works of Muhammad Awais.
 """MintooSuite closed-app alerts: runs on GitHub (free) every 15 minutes, looks at the biggest USDT futures coins,
 and sends ONE short push to every phone that switched on 'Alerts when the app is closed'.
 Rule ("UT Bot"): the UT Bot trailing stop (key 2, ATR 10) flips on the last CLOSED 15m candle AND price is on the
@@ -129,8 +129,8 @@ def _adx(h, l, c, n=14):
     return out
 
 
-def baba_signal(kl, now_ms, lb=12, vmul=1.3):
-    """Baba Signal (own engine, same rules as the app): a fresh breakout of the last `lb` candles on a strong candle with a volume
+def early_signal(kl, now_ms, lb=12, vmul=1.3):
+    """MSAATB signal (own engine, same rules as the app): a fresh breakout of the last `lb` candles on a strong candle with a volume
     surge, passing 6 checks (trend, strength, RSI, volume, momentum, candle). Returns 'BUY' / 'SELL' / None for the last closed candle."""
     if len(kl) < 80:
         return None
@@ -237,16 +237,16 @@ def main():
             r = check(kl, now)
             if r:
                 hits.append((s, r, float(kl[-2][4])))
-            b = baba_signal(kl, now)
+            b = early_signal(kl, now)
             if b:
                 bhits.append((s, b, float(kl[-2][4])))
         except Exception as e:
             print('skip', s, e)
     print('hits', hits)
-    print('baba hits', bhits)
+    print('early hits', bhits)
     for s, r, p in bhits[:2]:
         name = s[:-4]
-        send(sa, 'Baba Signal: %s %s' % (name, 'LONG' if r == 'BUY' else 'SHORT'), 'Early breakout on %s near %g with strong volume. A statistical idea, not a promise: use a stop. Open the app to check it before acting.' % (name, p), dry)
+        send(sa, 'MSAATB signal: %s %s' % (name, 'LONG' if r == 'BUY' else 'SHORT'), 'Early breakout on %s near %g with strong volume. A statistical idea, not a promise: use a stop. Open the app to check it before acting.' % (name, p), dry)
     for s, r, p in hits[:3]:
         name = s[:-4]
         send(sa, 'UT Bot: %s %s' % (name, 'LONG' if r == 'BUY' else 'SHORT'), '15m UT Bot flip on %s near %g. A statistical idea, not a promise: keep your stop. Open the app to see the plan.' % (name, p), dry)

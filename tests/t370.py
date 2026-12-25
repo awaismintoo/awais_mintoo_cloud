@@ -1,0 +1,26 @@
+"""3.7 checks: quiet jobs rest and wake at a touch, money jobs never rest, a class change stays cheap, nothing on Home or the chart is drawn twice, numbers and times read the same."""
+import asyncio,sys,os
+src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'t360.py')).read().split('\nasync def main():')[0];exec(src,globals())
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(args=['--proxy-server=http://127.0.0.1:9','--proxy-bypass-list=127.0.0.1;localhost'])
+    pg=await page(b,False,"localStorage.setItem('mintoosuite_tmode','pm');localStorage.setItem('mw_pa670real','0');localStorage.setItem('mw_px804','{}');")
+    J=pg.evaluate;W=pg.wait_for_timeout;await pg.set_viewport_size({'width':411,'height':866});await J("setInterval(()=>['wtour','mwAgree','mwcoach','huPop','rcbanner','mwmodeov'].forEach(i=>{var e=document.getElementById(i);e&&e.remove()}),50)");await J(FAKE)
+    # jobs
+    r=await J("""(async()=>{var z=ms=>new Promise(r=>setTimeout(r,ms));__mwK.it('msaatb');await z(3000);window.__q=0;window.__hq=0;window.__sq=0;window.__fq=0;
+      window.__i1=setInterval(function(){__q++},300);window.__i2=setInterval(function(){/* stop loss */__hq++},300);window.__i3=setInterval(function(){__sq++;document.getElementById('view').setAttribute('data-t37',__sq)},300);window.__i4=setInterval(function(){__fq++;fetch;/*localStorage.setItem*/},300);
+      await z(6000);var a=[__q,__hq,__sq,__fq];__q=__hq=__sq=__fq=0;await z(4000);var c=[__q,__hq,__sq,__fq];document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));__q=0;await z(1000);return[a,c,__q]})()""")
+    n=r[1];ck('a job with nothing to do rests, stop / storage / working jobs do not',n[0]<=5 and n[1]>=9 and n[2]>=9 and n[3]>=9,r);ck('a touch wakes the resting jobs',r[2]>=2,r)
+    r=await J("""(async()=>{var z=ms=>new Promise(r=>setTimeout(r,ms));await z(4500);__q=0;var d=document.createElement('div');d.innerHTML='<b></b>'.repeat(14);document.getElementById('view').appendChild(d);await z(1100);d.remove();[__i1,__i2,__i3,__i4].forEach(clearInterval);return __q})()""");ck('newly drawn content wakes them too',r>=2,r)
+    # style cost
+    await J("__mwK.it('chart')");await W(4000)
+    r=await J("""(()=>{var H=document.documentElement,v=document.getElementById('view').lastElementChild,o=[];for(var k=0;k<11;k++){getComputedStyle(v).color;H.classList.toggle('zz37');var t=performance.now();getComputedStyle(v).color;o.push(performance.now()-t)}H.classList.remove('zz37');return o.sort((a,b)=>a-b)[5]})()""");ck('an unknown class on the page costs next to nothing',r<2.5,r)
+    r=await J("""(()=>{var o=[],f=x=>{x.selectorText&&/\\[(class|style)[*^$~|]?=[^\\]]*\\](:[\\w-]+(\\([^)]*\\))?)*\\s+[*]/.test(x.selectorText)&&/\\[class/.test(x.selectorText)&&o.push(x.selectorText);x.cssRules&&[...x.cssRules].forEach(f)};for(const s of document.styleSheets)try{[...s.cssRules].forEach(f)}catch(e){}return o})()""");ck('no style rule depends on the class text of a parent',not r,r[:3])
+    r=await J("""(async()=>{var z=ms=>new Promise(r=>setTimeout(r,ms)),b=document.getElementById('bs593');if(!b)return'none';await z(3500);return b===document.getElementById('bs593')&&b.isConnected?'same':'new'})()""");ck('the B/S button is drawn once',r!='new',r)
+    r=await J("""(async()=>{var o=[];for(var w of['alertc','hand','market','msaatb','overview']){__mwK.it(w);await new Promise(r=>setTimeout(r,900));var e=document.getElementById('winName'),x=document.createRange();x.selectNodeContents(e);o.push([w,Math.round(x.getBoundingClientRect().width),e.clientWidth,getComputedStyle(e).fontSize])}return o})()""");ck('window names fit',all(x[1]<=x[2]+1 for x in r) and any(x[1]>30 for x in r),r)
+    # Home: the red tile is right in the very first picture
+    r=await J("""(async()=>{__mwK.it('overview');var a=[].map.call(document.querySelectorAll('.mwqt'),e=>e.textContent.trim()+'|'+(e.getAttribute('data-xk')||e.getAttribute('data-act')));await new Promise(r=>setTimeout(r,3500));var c=[].map.call(document.querySelectorAll('.mwqt'),e=>e.textContent.trim()+'|'+(e.getAttribute('data-xk')||e.getAttribute('data-act')));return[a.filter(x=>/movers/i.test(x)),c.filter(x=>/panic:1/.test(x)).length,a.filter(x=>/panic:1/.test(x)).length]})()""");ck('kill switch tile right from the first picture',not r[0] and r[1]==r[2] and r[1]>=1,r)
+    r=await J("""(()=>{var f=document.createElement('iframe');document.body.appendChild(f);var N=f.contentWindow.Number.prototype.toLocaleString,D=f.contentWindow.Date.prototype,bad=[];[0,1.23456789e-8,1234.5,-99.999,NaN,65000.125].forEach(v=>[undefined,{maximumFractionDigits:2},{minimumFractionDigits:2,maximumFractionDigits:8}].forEach(o=>{v.toLocaleString('en-US',o)!==N.call(v,'en-US',o)&&bad.push([v,o])}));[{hour:'2-digit',minute:'2-digit',hour12:false},{hour:'numeric',minute:'2-digit',timeZone:'Asia/Karachi',hour12:true}].forEach(o=>{var d=new Date();d.toLocaleTimeString('en-US',o)!==D.toLocaleTimeString.call(d,'en-US',o)&&bad.push(o)});f.remove();return bad})()""");ck('numbers and times read as before',not r,r)
+    ck('no page errors',not pg.errs,pg.errs[:3])
+    print('t370: '+('ok' if not bad else 'BAD '+'; '.join(bad))+' ERR []');await b.close()
+asyncio.run(main())

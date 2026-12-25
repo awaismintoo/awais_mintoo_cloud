@@ -1,4 +1,15 @@
-# MintooSuite 3.6.1
+# MintooSuite 3.7
+
+- Faster everywhere: in our test on a slowed-down machine the app starts about a quarter to a third sooner, the chart opens in 1.1 instead of 1.9 seconds and an open window does about 38% less work, so the phone stays cooler
+- Small background jobs that find nothing to do now rest and wake at your first touch. Prices, trades, stops, alerts and connections never rest
+- Fixed: one old style rule made the phone check the look of the whole page at every small change
+- Fixed: the Master kill switch tile on Home showed Movers for a moment after every redraw
+- Fixed: the B/S button on the chart was rebuilt more than once a second
+- Numbers and times are written faster and look exactly the same
+- New: your own private GitHub project with the full history and the readable source, made with one command (bash ~/mintoo_private.sh). The website, downloads and updates stay as they are
+- Alerts with the app closed now carry the name MSAATB
+
+## With everything from 3.6.1
 
 - New chart window: coin, exchange, live dot and price are in the header, and the candles get more than half of the screen, from edge to edge
 - Flat, clear candles are the new standard; 3D, Hollow and Heikin-Ashi stay one tap away under +

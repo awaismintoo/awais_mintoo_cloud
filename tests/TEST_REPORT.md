@@ -26,6 +26,7 @@
 | t361 | PASS | t361: ok ERR [] |
 | t364 | PASS | t364: ok ERR [] |
 | t365 | PASS | t365: ok ERR [] |
+| t370 | PASS | t370: ok ERR [] |
 | t360 | PASS | t360: ok ERR [] |
 
 All checks passed.

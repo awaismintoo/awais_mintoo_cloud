@@ -36,6 +36,7 @@ check t362 't362: ok ERR \[\]$'
 check t361 't361: ok ERR \[\]$'
 check t364 't364: ok ERR \[\]$'
 check t365 't365: ok ERR \[\]$'
+check t370 't370: ok ERR \[\]$'
 check t360 't360: ok ERR \[\]$'
 wait
 for n in $NAMES; do l=$(cat "$D/$n" 2>/dev/null || echo "FAIL|no answer"); r=${l%%|*}; [ "$r" = PASS ] || FAIL=1; echo "| $n | $r | $(echo "${l#*|}" | cut -c1-90 | tr '|' '/') |" >> "$REPORT"; done
