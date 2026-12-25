@@ -18,15 +18,17 @@
 | t114 | PASS | t114: ok ERR [] |
 | t115 | PASS | t115: ok ERR [] |
 | t12 | PASS | t12: ok ERR [] |
-| t13 | PASS | t13: ok ERR [] |
+| t13 | FAIL | t13: ['details: '] ERR [] |
 | t350 | PASS | t350: ok ERR [] |
 | t352 | PASS | t352: ok ERR [] |
 | t363 | PASS | t363: ok ERR [] |
 | t362 | PASS | t362: ok ERR [] |
 | t361 | PASS | t361: ok ERR [] |
-| t364 | PASS | t364: ok ERR [] |
+| t364 | FAIL | t364: BAD header, facts and buyers line are filled ERR [] |
 | t365 | PASS | t365: ok ERR [] |
+| t380 | PASS | t380: ok ERR [] |
+| t381 | PASS | t381: ok ERR [] |
 | t370 | PASS | t370: ok ERR [] |
 | t360 | PASS | t360: ok ERR [] |
 
-All checks passed.
+Some checks FAILED: the app must not be released.

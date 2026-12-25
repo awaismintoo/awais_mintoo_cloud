@@ -1,4 +1,18 @@
-# MintooSuite 3.8
+# MintooSuite 3.8.1
+
+- Chart: swipe up or down on the candles, also at the right border, and the page scrolls. The chart keeps its size and always opens with its price on the screen
+- Chart: Reset brings back normal zoom, the newest candle and the chart in its place
+- Chart: the arrow beside MSAATB AI is back; it folds Long, Short and MSAATB away and back
+- Chart: the tools button is small and dims by itself. New in it: Crosshair, Newest candle, Fit chart, Page down, and a cross to close
+- Chart: the move meter stays folded behind a small + until you open it; every explanation box has a cross
+- The Live trades box shows again after a trade with ▲L / ▼S
+- Planned trades: price, candles, order book, opening and closing now come from one and the same exchange. A coin whose price differs between exchanges is skipped, with the reason. Older paper trades are labelled Bybit, where they were priced
+- Text on cards no longer jumps to double size when you tap
+- The pump tile opens all its trades in a full window, the newest one with every detail
+- Hold the M for 3 seconds opens the private tool; it stays open until you really close the app, and has a Lock now button
+- Owner mode: 7 taps on the word Version on the INFO page
+
+## With everything from 3.8
 
 - New under chart › +: Can I get out? It reads the live order book: how many dollars can leave within 0.5%, 1% and 2%, and what closing your open trade would cost
 - New: Pump memory. Every strong hour of this coin in the last weeks: how high, how fast, and how often half of it was gone after 4 hours

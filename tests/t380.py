@@ -11,7 +11,7 @@ async def main():
     b=await p.chromium.launch(args=['--proxy-server=http://127.0.0.1:9','--proxy-bypass-list=127.0.0.1;localhost']);o=b.new_context
     async def nc(**k): k.update(has_touch=True,is_mobile=True);return await o(**k)
     b.new_context=nc
-    pg=await page(b,False,"localStorage.setItem('mintoosuite_tmode','pm');localStorage.setItem('mw_pa670real','0');localStorage.setItem('mw_px804','{}');")
+    pg=await page(b,False,"localStorage.setItem('mintoosuite_tmode','pm');localStorage.setItem('mw_pa670real','0');localStorage.setItem('mw_px804','{}');localStorage.setItem('mw_see361',JSON.stringify({v381:1,live:0,meter:1}));")
     J=pg.evaluate;W=pg.wait_for_timeout;await pg.set_viewport_size({'width':411,'height':866});await J("setInterval(()=>['wtour','mwAgree','mwcoach','huPop','rcbanner','mwmodeov'].forEach(i=>{var e=document.getElementById(i);e&&e.remove()}),50)");await J(GEN)
     # sums
     r=await J("""(()=>{var L=[];for(var i=1;i<200;i++)L.push([100-i*.01,10]);var A=[];for(i=1;i<200;i++)A.push([100+i*.01,5]);var o={b:L,a:A},w=__out38.within(o,-1,1),k=__out38.walk(o,-1,2000),z=__out38.walk(o,1,1e9);return[w.v,w.all,k.pc,k.part,z.part<1]})()""")

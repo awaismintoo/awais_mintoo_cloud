@@ -203,7 +203,7 @@ public class BotService extends Service {
 
     @Override
     public void onTaskRemoved(Intent rootIntent) {
-        try { getSharedPreferences("mw_open", 0).edit().putBoolean("closed", true).apply(); } catch (Exception ignored) { } /* 3.3.6 owner: swiping the app away from recent apps closes it, so the next open starts on Home (prices and MSAATB keep running in the background) */
+        try { getSharedPreferences("mw_open", 0).edit().remove("u38").putBoolean("closed", true).apply(); } catch (Exception ignored) { } /* 3.3.6 owner: swiping the app away from recent apps closes it, so the next open starts on Home (prices and MSAATB keep running in the background) */
         try { show(); } catch (Exception ignored) { }
         super.onTaskRemoved(rootIntent);
     }

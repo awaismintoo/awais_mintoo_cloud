@@ -90,8 +90,8 @@ public class MainActivity extends AppCompatActivity {
                         @Override
                         public void onReceiveValue(String v) {
                             if (v != null && v.indexOf('1') >= 0) { return; }
-                            if (v != null && v.indexOf('0') >= 0) { try { getSharedPreferences("mw_open", 0).edit().putBoolean("closed", true).apply(); } catch (Throwable ig2) { } try { w.evaluateJavascript("try{localStorage.setItem('mw_closedAt',String(Date.now()))}catch(e){}", null); } catch (Throwable ig) { } MainActivity.this.finish(); return; } /* 1.4: closing with Back = next open starts on Home */
-                            if (w.canGoBack()) { w.goBack(); } else { try { getSharedPreferences("mw_open", 0).edit().putBoolean("closed", true).apply(); } catch (Throwable ig2) { } try { w.evaluateJavascript("try{localStorage.setItem('mw_closedAt',String(Date.now()))}catch(e){}", null); } catch (Throwable ig) { } MainActivity.this.finish(); }
+                            if (v != null && v.indexOf('0') >= 0) { try { getSharedPreferences("mw_open", 0).edit().remove("u38").putBoolean("closed", true).apply(); } catch (Throwable ig2) { } try { w.evaluateJavascript("try{localStorage.setItem('mw_closedAt',String(Date.now()))}catch(e){}", null); } catch (Throwable ig) { } MainActivity.this.finish(); return; } /* 1.4: closing with Back = next open starts on Home */
+                            if (w.canGoBack()) { w.goBack(); } else { try { getSharedPreferences("mw_open", 0).edit().remove("u38").putBoolean("closed", true).apply(); } catch (Throwable ig2) { } try { w.evaluateJavascript("try{localStorage.setItem('mw_closedAt',String(Date.now()))}catch(e){}", null); } catch (Throwable ig) { } MainActivity.this.finish(); }
                         }
                     });
                 } catch (Throwable t) { if (w.canGoBack()) { w.goBack(); } else { finish(); } }
@@ -213,7 +213,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onDestroy() {
         final boolean mine = cur == null || cur == this; /* 3.5.2: when a new screen is already open, the old one only leaves */
         if (!mine) { super.onDestroy(); return; }
-        try { if (isFinishing() && !isChangingConfigurations()) { getSharedPreferences("mw_open", 0).edit().putBoolean("closed", true).commit(); } } catch (Throwable ignored) { } /* 3.4.0: swiped away / finished = closed, next open on Home */
+        try { if (isFinishing() && !isChangingConfigurations()) { getSharedPreferences("mw_open", 0).edit().remove("u38").putBoolean("closed", true).commit(); } } catch (Throwable ignored) { } /* 3.4.0: swiped away / finished = closed, next open on Home */
         /* 3.3.3: the "closed" mark is now set only by a deliberate exit (back on Home, Menu > Exit app) */
         try { if (isFinishing() && !isChangingConfigurations() && WebHolder.alive()) { WebHolder.js("window.__mwFresh&&window.__mwFresh()"); } } catch (Throwable ignored) { } /* 3.5.2: closed = the page goes to Home now, so the next opening finds Home ready */
         if (cur == this) { cur = null; }

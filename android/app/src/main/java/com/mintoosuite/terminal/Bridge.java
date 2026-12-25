@@ -572,7 +572,7 @@ final class Bridge {
     @JavascriptInterface
     public void exitApp(String tok) {
         if (!ok(tok)) { return; }
-        try { ctx.getSharedPreferences("mw_open", 0).edit().putBoolean("closed", true).apply(); } catch (Exception e) { } /* 3.3.3: deliberate exit, next open starts on Home */
+        try { ctx.getSharedPreferences("mw_open", 0).edit().remove("u38").putBoolean("closed", true).apply(); } catch (Exception e) { } /* 3.3.3: deliberate exit, next open starts on Home */
         final MainActivity a = MainActivity.cur;
         if (a != null) { a.runOnUiThread(new Runnable() { @Override public void run() { a.finishAffinity(); } }); }
     }
@@ -969,6 +969,36 @@ final class Bridge {
     /* 2.11: only says whether the owner closed the app last time (no data, nothing changed), so the page can start on Home before drawing */
     @JavascriptInterface
     public boolean wasClosed() { try { return ctx.getSharedPreferences("mw_open", 0).getBoolean("closed", false); } catch (Exception e) { return false; } }
+
+    /* 3.8.1: one small text stays unlocked while the app is open, also when Android had to load the page again. Encrypted with a key that never leaves this phone's Keystore; wiped when the owner closes the app */
+    private static javax.crypto.SecretKey key38() throws Exception {
+        java.security.KeyStore ks = java.security.KeyStore.getInstance("AndroidKeyStore"); ks.load(null);
+        java.security.Key k = ks.getKey("mw38", null); if (k instanceof javax.crypto.SecretKey) { return (javax.crypto.SecretKey) k; }
+        javax.crypto.KeyGenerator g = javax.crypto.KeyGenerator.getInstance("AES", "AndroidKeyStore");
+        g.init(new android.security.keystore.KeyGenParameterSpec.Builder("mw38", android.security.keystore.KeyProperties.PURPOSE_ENCRYPT | android.security.keystore.KeyProperties.PURPOSE_DECRYPT).setBlockModes("GCM").setEncryptionPaddings("NoPadding").setKeySize(256).build());
+        return g.generateKey();
+    }
+    @JavascriptInterface
+    public boolean put38(String tok, String v) {
+        if (!ok(tok)) { return false; }
+        try {
+            android.content.SharedPreferences s = ctx.getSharedPreferences("mw_open", 0);
+            if (v == null || v.length() == 0 || v.length() > 200) { s.edit().remove("u38").commit(); return true; }
+            javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding"); c.init(javax.crypto.Cipher.ENCRYPT_MODE, key38());
+            byte[] d = c.doFinal(v.getBytes("UTF-8")); String o = android.util.Base64.encodeToString(c.getIV(), 2) + ":" + android.util.Base64.encodeToString(d, 2);
+            return s.edit().putString("u38", o).commit();
+        } catch (Exception e) { return false; }
+    }
+    @JavascriptInterface
+    public String get38(String tok) {
+        if (!ok(tok)) { return ""; }
+        try {
+            String o = ctx.getSharedPreferences("mw_open", 0).getString("u38", ""); int i = o.indexOf(':'); if (i < 1) { return ""; }
+            javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+            c.init(javax.crypto.Cipher.DECRYPT_MODE, key38(), new javax.crypto.spec.GCMParameterSpec(128, android.util.Base64.decode(o.substring(0, i), 2)));
+            return new String(c.doFinal(android.util.Base64.decode(o.substring(i + 1), 2)), "UTF-8");
+        } catch (Exception e) { return ""; }
+    }
 
     @JavascriptInterface
     public boolean closedFlag(String tok) { if (!ok(tok)) { return false; } try { android.content.SharedPreferences s = ctx.getSharedPreferences("mw_open", 0); boolean c = s.getBoolean("closed", false); s.edit().putBoolean("closed", false).apply(); return c; } catch (Exception e) { return false; } }
