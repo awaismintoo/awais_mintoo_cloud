@@ -56,17 +56,7 @@ async def main():
     await J("document.documentElement.classList.remove('pm361')")
     r=await J("(async()=>{var S=()=>[__my38(),(__kx.KX.ut||'on'),(__kx.KX.bs||'on')].join(),a=S();document.getElementById('tg310').click();await new Promise(r=>setTimeout(r,300));var b=S();document.getElementById('tg310').click();return[a,b,S(),getComputedStyle(document.getElementById('tg310')).backgroundColor,getComputedStyle(document.getElementById('gd640')).backgroundColor]})()")
     ck('B|S switches the trade tags only, without a box; the bulb has no circle',r[0]!=r[1] and r[0]==r[2] and r[0].split(',')[1:]==r[1].split(',')[1:] and r[3]=='rgba(0, 0, 0, 0)' and r[4]=='rgba(0, 0, 0, 0)',r)
-    # ---- 6. MSAATB: what the coin did in the four hours before decides
-    await J("""(()=>{window.__SC={};var K1=window.__kl350;window.__kl350=(x,c,iv,n,end)=>{var s=__SC[c];if(!s)return K1(x,c,iv,n,end);var S=iv==='1h'?36e5:6e4,N=Date.now(),o=[],z=Math.floor(N/6e4)*6e4;for(var i=n-1;i>=0;i--){var t=Math.floor(N/S)*S-i*S,f=q=>{var m=(z-q)/6e4;return m<1?s.b*s.mv:m>=600?(s.d||s.a):m>=240?s.a:s.b+(s.a-s.b)*Math.min(1,(m-1)/239)};if(iv==='1h'){var a=f(t),d=f(Math.min(z-6e4,t+S));o.push({t:t,o:a,h:Math.max(a,d),l:Math.min(a,d),c:d,v:6e4})}else{var a=f(t),d=f(t+S);o.push({t:t,o:a,h:Math.max(a,d)*1.0002,l:Math.min(a,d)*.9998,c:d,v:t===z-6e4||t===z-12e4&&0?6e4:900})}}return Promise.resolve(o)};window.__fpx360=(x,s)=>Promise.resolve(__SC[s.replace('USDT','')]?__SC[s.replace('USDT','')].b*__SC[s.replace('USDT','')].mv:1);window.__exit384=()=>Promise.resolve('');window.__fit350=()=>1;__cap11&&__cap11.set({pump:1000})})()""")
-    # the three alerts in one minute, 4 to 11 seconds after a candle has closed (the rule takes a candle that closed at most 15 s before)
-    now=await J("Date.now()%60000")
-    if now>9000 or now<4000: await W(int((64500-now)%60000+100))
-    await J("L=>L.forEach(([c,a,b,mv,u,d])=>{__SC[c]={a:a,b:b,mv:mv,d:d};__P['binance:'+c]=b*mv;__spk360.take([u?'1':'0','binance',c,'test · confirmed on 2 exchanges',String(b*mv),'9000000','3'])})",[['AAL',1.2,1.0,1.03,1],['BBL',1.0,1.25,1.05,1],['CCL',1.0,1.25,.965,0],['DDL',1.0,1.02,.965,0,.85]]);await W(12000)
-    async def got(co):return await J("c=>{var a=__pa643.O().filter(a=>a.sym===c+'USDT')[0],o=__spk360.C()[c];return[a?[a.sg,a.hyp,+(Math.abs(a.stop/a.en-1)*100).toFixed(1)]:null,o&&o.why]}",co)
-    r=await got('AAL');ck('a pump after a fall of 17% is bought, stop 3%',r[0] and r[0][0]==1 and r[0][1]=='rebound long' and abs(r[0][2]-3)<.4,r)
-    r=await got('BBL');ck('a pump in a climbing coin is not sold short',r[0] is None and 'does not short a climbing coin' in (r[1] or ''),r)
-    r=await got('CCL');ck('a dump after a climb is sold short',r[0] and r[0][0]==-1 and 'dump short' in r[0][1],r)
-    r=await got('DDL');ck('a dump without a climb before is left alone',r[0] is None and 'had not climbed before' in (r[1] or ''),r)
+    # ---- 6. MSAATB's choice: see t311
     # ---- 7. every open paper trade has a live price in the background
     r=await J("(async()=>{__my382.S().o.push({c:'WWZ',x:'bybit',g:1,en:1,st:.9,b:1,t:Date.now(),l:Date.now(),k:0,w:'',v:1,n:1});await new Promise(r=>setTimeout(r,2600));return String(window.__WATCH)})()");ck('the coins of the paper records are on the live list','Bybit:WWZ' in r,r[:300])
     # ---- 7b. the daily limit and its override

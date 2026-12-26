@@ -24,13 +24,22 @@
 | t363 | PASS | t363: ok ERR [] |
 | t362 | PASS | t362: ok ERR [] |
 | t361 | PASS | t361: ok ERR [] |
-| t364 | FAIL | t364: BAD only the game pad, the pills and + float on the chart ERR [] |
+| t364 | PASS | t364: ok ERR [] |
 | t365 | PASS | t365: ok ERR [] |
 | t380 | PASS | t380: ok ERR [] |
 | t381 | PASS | t381: ok ERR [] |
 | t382 | PASS | t382: ok ERR [] |
 | t383 | PASS | t383: ok ERR [] |
+| t384 | PASS | t384: ok ERR [] |
+| t390 | PASS | t390: ok ERR [] |
+| t391 | PASS | t391: ok ERR [] |
+| t392 | PASS | t392: ok ERR [] |
+| t3100 | PASS | t3100: ok ERR [] |
+| t3101 | PASS | t3101: ok ERR [] |
+| t311 | PASS | t311: ok ERR [] |
+| tstop | PASS | tstop: ok ERR [] |
+| tturn | PASS | tturn: ok ERR [] |
 | t370 | PASS | t370: ok ERR [] |
 | t360 | PASS | t360: ok ERR [] |
 
-Some checks FAILED: the app must not be released.
+All checks passed.

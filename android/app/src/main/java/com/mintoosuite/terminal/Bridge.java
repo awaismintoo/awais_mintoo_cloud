@@ -683,6 +683,9 @@ final class Bridge {
 
     /* 3.5: live prices held by the background service */
     @JavascriptInterface
+    public String liveLine(String tok, String csv) { LiveFeed f = NativeAlerts.feed; return ok(tok) && f != null && csv != null && !csv.isEmpty() ? f.line(csv.split(",")) : ""; }
+
+    @JavascriptInterface
     public String liveSnap(String tok) { LiveFeed f = NativeAlerts.feed; return ok(tok) && f != null ? f.snapshot() : ""; }
     @JavascriptInterface
     public void liveWatch(String tok, String csv) { LiveFeed f = NativeAlerts.feed; if (ok(tok) && f != null) { f.setWatch(csv); } }
