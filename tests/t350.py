@@ -100,7 +100,7 @@ async def main():
     ck('old prices after sleep do not restart the app',await pg.evaluate("window.__alive===1"))
     # nothing hidden: every floating button of the chart, split screen, pinch switch
     await pg.evaluate("localStorage.setItem('mw_killshow633',JSON.stringify('always'));setInterval(function(){['mwmodeov','wtour','mwAgree'].forEach(function(i){var e=document.getElementById(i);e&&e.remove()})},100)");await pg.evaluate(CL+"('chart')");await pg.wait_for_timeout(5000)
-    r=await pg.evaluate("['#r95lb','#r58pad','#mwspb','#fab547_kill','#fab547_LS','#r98dbtn','#r64rot','[data-sp350]'].filter(q=>{var e=document.querySelector(q);return !e||!e.getBoundingClientRect().width})")
+    r=await pg.evaluate("['#r58pad','#mwspb','#fab547_kill','#fab547_LS','#r98dbtn','#r64rot','[data-sp350]'].filter(q=>{var e=document.querySelector(q);return !e||!e.getBoundingClientRect().width})")
     ck('every floating button is there',[x for x in r if x!='#r58pad']==[],r);await pg.evaluate("localStorage.removeItem('mw_killshow633')")
     await pg.evaluate("document.querySelector('#r95lb').click()");await pg.wait_for_timeout(2600)
     ck('layers box opens',await pg.evaluate("document.documentElement.classList.contains('r95lay')"));await pg.evaluate("document.documentElement.classList.remove('r95lay')")

@@ -1,25 +1,16 @@
-# MintooSuite 3.10.0
+# MintooSuite 3.10.1
 
-- Pumps and dumps: a stop-hunt check. Four signs that a move is a false start were taken from 89,446 past alerts. Two signs: the move must stand for 20 seconds before it rings. Three or four: a pump is only listed, with the reason; a dump too when no other exchange confirms it. This was clear for pumps, weak for dumps
-- When a move that rang comes back within three minutes, the same notification says so, without a sound, and its beep stops
-- Alerts show their true score: every alert that rang is judged after 10 minutes, and the week's result stands on top, good or bad
-- MSAATB's planned trades have one new rule: the breakdown short. In a test on 470 coins, January 2020 to May 2025, it won $1.40 for each $1 lost. The rule was chosen on the same data, so expect less, about $1.15 to $1.30. Paper first; real money after 100 paper trades with a profit factor of 1.3, and then with a quarter of the size
-- The older trend, grid and scalp ways did not pass and are off. Breakdown trades › How good is this rule? can switch them on, on paper only
-- The 12 big coins in Ideas show their trend as information, no longer as a recommendation: over the whole test the rule earned too little. Gold stays a recommendation
-- Pump trades: full size only for the strong ones (6% or more in a minute), half for the others
-- MSAATB AI answers the question you ask: exchanges, any coin with its price on every exchange, what the rules say now, how MSAATB is doing, who holds an office today. You can ask on: “and MEXC?”, “its price”
-- MSAATB AI window: languages, speech, microphone and keyboard are in one row
-- The MSAATB AI face stays where you put it
-- Chart tools opens in the same place and size as Chart layers, and the chart keeps its size
-- MSAATB window: the pump tile no longer holds the page back while you scroll, and the planned tile is complete at once
-- The live line tells the truth: on a chart it is the age of the price you see painted there. Older than 8 seconds: the line turns orange and thicker, the price goes grey and “price is old” stands beside it; over 25 seconds: red. In other windows the ticked exchange that is silent longest decides. A lost drawing turn can no longer stop the chart
-- BUY and SELL tags of UT Bot and MSAATB stand on the chart again, large enough to read, with a floating B|S button that shows or hides them. Before, only the newest signal had a tiny label
-- Chart tools › Bots opens its own part: tags on or off, the last signal of each bot for this coin, and what MSAATB's tested rules say. The button did nothing you could see before
-- The crosshair starts in the middle of the chart, where you can see it. Chart tools stays open while you switch it, and a chosen button looks pressed
-- Several phones on one Wi-Fi: the app reads how much of Binance's allowance is already used and leaves room for the others. My capital has a new setting for phones that follow the same MSAATB trades
-- Seven separate reviews of the whole app (trading and money, live prices and speed, alerts on the phone, screens, security, the maths of the rules, code). What they proved wrong is repaired; the points below come from them
-- Stop means stop: a coin MSAATB was already watching can no longer start a trade after you tap Stop. One coin holds one MSAATB trade, also when two signals come together
-- After the phone slept, a winning trade is no longer closed at an old, worse price; the stop follows candle by candle through the night
-- A trade closed on the exchange, by hand or by its stop, is closed here too. The attached stop of each real trade on MEXC, Bitget, Bybit and OKX is looked up on the exchange; without one the position is closed
-- The live line can no longer stay green while the lists stand still, or on gold, spot and currency charts with a dead price. A spot chart no longer jumps to the futures price, and an answer that came late counts with its real age
-- OKX and MEXC alerts now show the right traded money, and private windows are never written into a report
+- Menu: a tap on the picture of a button opens its window again. Since 3.9.1 only the name under it worked
+- Pumps and dumps ring earlier and far fewer are missed. Checked on 89,446 past alerts: of the moves that went on 3% or more, the old rule rang 42 of 100 pumps and 58 of 100 dumps, the new one 87 and 96. Three filters that kept good moves silent are gone; when a second exchange confirms, the alert no longer waits 8 or 20 seconds
+- Bullish is not a pump: a fast minute inside a long climb without a new high of the day is only listed, as bullish (the same for a long fall: bearish)
+- MSAATB looks at the 4 hours before. It no longer sells a climbing coin short; it sells a dump only after a climb; and it has a new way: it buys a pump after a fall of 8% or more, stop 3%, in half size. Tested on 470 coins from 2020 to May 2025 with fees. The new way starts on paper
+- Hourly and day plans say what they are worth: 142,183 plans were counted, and they earned $0.77 and $0.92 for each $1 lost. They are information, MSAATB does not trade them
+- The paper records that follow every alert now have live prices while the app is in the background
+- Chart: one box, Chart tools, holds every option, in groups. Before, they were spread over three boxes. Reset height, Reset chart and Draw tools (full screen) are gone
+- The floating B|S shows or hides the BUY / SELL tags of your trades; it is small, without a box. The signals of UT Bot and MSAATB have their own switches in Chart tools
+- Signals on the chart are small and a little transparent, the newest stands out, and two bots on one spot share one tag
+- Turning the phone: the chart stands in its place at once, without the time row moving up and down
+- Home: the small texts and the round buttons no longer change for a moment; the page scrolls also when you swipe on Word of the day
+- The bulb has no circle. The Back button closes the Move meter for this chart only
+- The daily loss limit of MSAATB is always in sight in its window. When it is reached, one tap on Override lets it go on (two taps with real money)
+- Several phones on one Wi-Fi: found automatically, the setting is gone. Live prices no longer wait when an exchange says there were too many requests
