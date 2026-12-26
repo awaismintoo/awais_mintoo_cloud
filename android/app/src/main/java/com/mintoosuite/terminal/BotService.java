@@ -80,6 +80,8 @@ public class BotService extends Service {
 
     static void stop(Context c) {
         sp(c).edit().putBoolean("on", false).apply();
+        /* 3.10: "Prices live in the background" is a switch of its own: the service stays for it */
+        if (live(c)) { try { ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).notify(NID, build(c)); } catch (Throwable ignored) { } return; }
         c.stopService(new Intent(c, BotService.class));
     }
 
@@ -161,7 +163,7 @@ public class BotService extends Service {
                     wl.setReferenceCounted(false);
                 }
                 wl.acquire(30L * 60L * 1000L);
-                try { if (wfl == null) { android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE); if (wm != null) { wfl = wm.createWifiLock(Build.VERSION.SDK_INT >= 29 ? android.net.wifi.WifiManager.WIFI_MODE_FULL_LOW_LATENCY : android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF, "MintooSuite:live"); wfl.setReferenceCounted(false); } } if (wfl != null && !wfl.isHeld()) { wfl.acquire(); } } catch (Throwable ignored) { }
+                try { if (wfl == null) { android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE); if (wm != null) { wfl = wm.createWifiLock(Build.VERSION.SDK_INT >= 34 ? android.net.wifi.WifiManager.WIFI_MODE_FULL_LOW_LATENCY : android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF, "MintooSuite:live"); wfl.setReferenceCounted(false); } } if (wfl != null && !wfl.isHeld()) { wfl.acquire(); } } catch (Throwable ignored) { }
             } else {
                 if (wl != null && wl.isHeld()) { wl.release(); }
                 try { if (wfl != null && wfl.isHeld()) { wfl.release(); } } catch (Throwable ignored) { }
@@ -177,9 +179,9 @@ public class BotService extends Service {
             /* Stop bots really stops (needed for updates); MSAATB's own on/off is kept, so it carries on when the app is opened again */
             sp(this).edit().putBoolean("on", false).putBoolean("wasOn", false).apply(); /*bots you stopped stay stopped after an update */
             WebHolder.js("try{var _a=window.__autobot&&window.__autobot.D&&window.__autobot.D();var _on=_a&&_a.on;window.__mwSvcCmd&&window.__mwSvcCmd('svcoff');if(_on){window.__autobot.D().on=1;}}catch(e){}");
-            wake(false);
+            if (!live(this)) { wake(false); }
             boolean alerts689 = false; try { alerts689 = PumpAlert.sp(this).getBoolean("on", false); } catch (Throwable ignored) { }
-            if (alerts689) { /* Stop bots stopped the pump / dump lock-screen alerts too; bots stop, alerts keep running */
+            if (alerts689 || live(this)) { /* Stop bots stopped the pump / dump lock-screen alerts too; bots stop, alerts keep running */
                 try { sp(this).edit().putString("title", "MintooSuite").putString("text", "Tap to open").putBoolean("paused", false).apply(); ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).notify(NID, build(this)); } catch (Throwable ignored) { }
                 return START_STICKY;
             }

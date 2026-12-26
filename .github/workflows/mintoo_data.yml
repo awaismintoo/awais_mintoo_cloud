@@ -20,10 +20,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install requests pdfplumber openpyxl
+      - run: pip install requests==2.32.3 pdfplumber==0.11.4 openpyxl==3.1.5
       - name: Get the last published data
         run: |
           mkdir -p old out

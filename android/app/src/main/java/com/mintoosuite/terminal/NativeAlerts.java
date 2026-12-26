@@ -53,6 +53,7 @@ final class NativeAlerts {
         final Context c = c0.getApplicationContext();
         final LiveFeed f = new LiveFeed(new LiveFeed.Out() {
             @Override public void alert(boolean up, String ex, String coin, String why, double px, double vol, double mv, char kind, int conf, boolean low, long started, String info) { try { found(c, up, ex, coin, why, px, vol, mv, kind, conf, low, started, info); } catch (Throwable e) { note(c, String.valueOf(e)); } }
+            @Override public void back(boolean up, String ex, String coin, double px, double from, int sec) { try { gone(c, up, ex, coin, px, from, sec); } catch (Throwable e) { note(c, String.valueOf(e)); } }
             @Override public void watched(String line) { WebHolder.jsLive("window.__n350&&window.__n350(" + org.json.JSONObject.quote(line) + ")"); }
             @Override public void log(String m) { note(c, m); }
         });
@@ -97,6 +98,11 @@ final class NativeAlerts {
         String title = (up ? "🟢 " : "🔴 ") + ex.toUpperCase(java.util.Locale.US) + " · " + coin + (up ? " pumping" : " dumping");
         String body = why + " · now " + LiveFeed.num(px) + " · caught " + Math.max(1, Math.round((now - started) / 1000.0)) + " s after it began · 24h volume $" + String.format(java.util.Locale.US, "%,d", Math.round(vol)) + ". Fast moves reverse fast: use a stop.";
         PumpAlert.fire(c, up, ex + ":" + coin, title, body);
+    }
+    /* 3.10: the move came back: the same notification says so, without a sound, and the app marks it */
+    private static void gone(Context c, boolean up, String ex, String coin, double px, double from, int sec) {
+        if (WebHolder.alive()) { WebHolder.js("window.__back310&&window.__back310(" + new JSONArray(java.util.Arrays.asList(up ? "1" : "0", ex, coin, LiveFeed.num(px), String.valueOf(sec))) + ");"); }
+        PumpAlert.correct(c, up, ex + ":" + coin, "↩️ " + ex.toUpperCase(java.util.Locale.US) + " · " + coin + (up ? ": the pump came back" : ": the dump came back"), "It rang at " + LiveFeed.num(from) + " and is at " + LiveFeed.num(px) + " after " + sec + " s: a false start. Leave it alone.");
     }
     private static boolean quiet(Context c) {
         SharedPreferences ps = PumpAlert.sp(c); int a = ps.getInt("qs", -1), b = ps.getInt("qe", -1); if (a < 0 || b < 0 || a == b) { return false; }

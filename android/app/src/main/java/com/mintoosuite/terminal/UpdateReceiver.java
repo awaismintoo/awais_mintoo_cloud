@@ -16,10 +16,10 @@ public class UpdateReceiver extends BroadcastReceiver {
         if (in == null) { return; }
         final Context c = c0.getApplicationContext();
         if (!PREP.equals(in.getAction())) { return; }
-        /* 3.6.0: another app could send this signal again and again to keep the trading service off: at most 4 times an hour, and the service comes back by itself after 5 minutes if no update followed */
+        /* 3.6.0: another app could send this signal again and again to keep the trading service off: at most 4 times in 6 hours, and the service comes back by itself after 5 minutes if no update followed */
         try {
             android.content.SharedPreferences sp = BotService.sp(c); long n = System.currentTimeMillis(), h = sp.getLong("updH", 0); int k = sp.getInt("updN", 0);
-            if (n - h > 3600000L || n < h) { h = n; k = 0; }
+            if (n - h > 21600000L || n < h) { h = n; k = 0; }
             if (k >= 4) { return; }
             sp.edit().putLong("updH", h).putInt("updN", k + 1).commit();
         } catch (Throwable ignored) { }

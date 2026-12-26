@@ -12,12 +12,17 @@ import android.webkit.WebView;
  broadcast's result text, which Termux prints; nothing is written to the phone's storage. Android 13 does not let Termux read
  files that another app saved in Downloads, so a file hand-over could not work. */
 public class ReportReceiver extends BroadcastReceiver {
+    private static volatile long lastAsk = 0L;
     static final String ACT = "com.mintoosuite.terminal.REPORT";
     @Override
     public void onReceive(Context c0, Intent in) {
         if (in == null || !ACT.equals(in.getAction())) { return; }
-        /* 3.6.1: only while the app is open in front of the owner, or was within the last 2 minutes: no other app can ask in secret */
+        /* 3.6.1: only while the app is open in front of the owner, or was within the last 2 minutes: he sees every request on the screen */
         if (!MainActivity.seenLately()) { try { setResultData("MWREPORT:NONE"); } catch (Throwable ignored) { } return; }
+        /* 3.10: he always sees that a report was fetched, and it can not be fetched again and again */
+        if (System.currentTimeMillis() - lastAsk < 5000L) { try { setResultData("MWREPORT:NONE"); } catch (Throwable ignored) { } return; }
+        lastAsk = System.currentTimeMillis();
+        try { android.widget.Toast.makeText(c0.getApplicationContext(), "A report was just collected from MintooSuite", android.widget.Toast.LENGTH_LONG).show(); } catch (Throwable ignored) { }
         final PendingResult pr = goAsync();
         final Context c = c0.getApplicationContext();
         final Handler h = new Handler(Looper.getMainLooper());

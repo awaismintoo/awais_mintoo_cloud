@@ -30,7 +30,7 @@ async def main():
     n=await J("(()=>{var a=__tr39.news(Date.UTC(2027,0,8,13,10)),b=__tr39.news(Date.UTC(2027,5,9,17,45)),c=__tr39.news(Date.UTC(2027,0,9));return[a.n,a.now,new Date(b.t).toISOString().slice(0,16),b.now,c.now]})()");ck('news days with New York summer time',n==['US jobs report',True,'2027-06-09T18:00',True,False],n)
     for win in('exness','exdesk','xgold','fxbots','ideas'):
         await J("__mwK.it('%s')"%win);await W(1500);t=await J("document.getElementById('view').innerText");await pg.screenshot(path=os.environ.get('SH','/tmp')+'/g_%s.png'%win)
-        if win=='ideas': ck('Ideas lists the trend trades and folds the chart signals','Trend trades' in t and 'information only' in t,t[:400])
+        if win=='ideas': ck('Ideas lists the trend trades and folds the chart signals','Gold rule and big-coin trend' in t and 'information only' in t,t[:400])
         elif win=='exdesk': pass
         else: ck(win+' gives the same gold answer','BUY' in t and 'Stop-loss' in t,t[:300])
     # practice robot: opens in a small size, the stop follows
@@ -41,7 +41,7 @@ async def main():
     await J("window.__brk=-9;window.__G=4001;__tr39.load('XAU')");await W(900);s=await J("(()=>{var q=__tr39.st('XAU');return[q.ph,q.r.hi>4000,q.r.u]})()");ck('no breakout is WAIT with the price it waits for',s==['wait',True,1],s)
     # the eye answers when the finger comes down
     await J("__mwK.it('safety')");await W(900);r=await J("(()=>{var a=document.querySelector('#view input[data-pw]'),b=a.parentNode.querySelector('.pweye'),t=()=>a.type,o=[t()];b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));o.push(t());b.click();o.push(t(),!!b.querySelector('svg'));return o})()");ck('the eye shows the password at once and the following click does not undo it',r==['password','text','text',True],r)
-    r=await J("[__sched?1:0,__timers.length>500,MW_VERSION]");ck('version',r[2]=='3.9.1',r)
+    r=await J("[__sched?1:0,__timers.length>500,MW_VERSION]");ck('version',r[2]=='3.10.0',r)
     er=[x for x in pg.errs if 'localStorage' not in x];ck('no page errors',not er,er[:3])
     print('t390: '+('ok' if not bad else 'BAD '+'; '.join(bad))+' ERR []');await b.close()
 asyncio.run(main())

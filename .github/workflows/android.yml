@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
@@ -76,7 +78,7 @@ jobs:
         env:
           TIME_BUDGET: '900'
         run: |
-          python3 -m pip install --quiet pillow requests || pip install --quiet --break-system-packages pillow requests
+          python3 -m pip install --quiet pillow==11.0.0 requests==2.32.3 || pip install --quiet --break-system-packages pillow==11.0.0 requests==2.32.3
           git clone -q --depth 1 -b media "https://github.com/${{ github.repository }}.git" /tmp/mw_media || mkdir -p /tmp/mw_media
           python3 data/pack_assets.py /tmp/mw_media android/app/src/main/assets
           du -sh android/app/src/main/assets

@@ -295,10 +295,10 @@ final class WebHolder {
     }
 
     /* live prices for the page: at most one message waiting, so a busy page is never flooded */
-    private static volatile long liveAt = 0;
+    private static volatile long liveAt = 0; private static volatile String liveNext = null; /* the newest message waits here while the page is busy; it is never lost */
     static void jsLive(final String code) {
-        long n = System.currentTimeMillis(); if (liveAt > 0 && n - liveAt < 3000) { return; } liveAt = n;
-        MAIN.post(new Runnable() { @Override public void run() { try { if (web != null) { web.evaluateJavascript(code, new ValueCallback<String>() { @Override public void onReceiveValue(String v) { liveAt = 0; } }); } else { liveAt = 0; } } catch (Throwable e) { liveAt = 0; } } });
+        long n = System.currentTimeMillis(); if (liveAt > 0 && n - liveAt < 3000) { liveNext = code; return; } liveNext = null; liveAt = n;
+        MAIN.post(new Runnable() { @Override public void run() { try { if (web != null) { web.evaluateJavascript(code, new ValueCallback<String>() { @Override public void onReceiveValue(String v) { liveAt = 0; String x = liveNext; if (x != null) { liveNext = null; jsLive(x); } } }); } else { liveAt = 0; } } catch (Throwable e) { liveAt = 0; } } });
     }
 
     static void js(final String code) {

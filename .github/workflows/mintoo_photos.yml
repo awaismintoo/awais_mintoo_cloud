@@ -18,10 +18,12 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install requests
+      - run: pip install requests==2.32.3
       - name: Get what is already mirrored
         run: |
           git clone -q --depth 1 -b media "https://github.com/${{ github.repository }}.git" media || (mkdir -p media && cd media && git init -q -b media)

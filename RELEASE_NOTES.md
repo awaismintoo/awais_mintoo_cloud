@@ -1,15 +1,25 @@
-# MintooSuite 3.9.1
+# MintooSuite 3.10.0
 
-- Markets: “Show more” and the number of markets stand at the end of the list again. They had slipped to the top, because the list was drawn behind the old one
-- Markets: rows are only as high as what they hold, with one thin line between coins; the same dollar price no longer stands twice in a row
-- Chart tools: the box is lower and the whole chart moves above it, so you see every switch, candle style and graph work live while you tap
-- An open Chart tools box or MSAATB AI box stays in its place whatever you tap. Before, it slid up or down when “Buyers / sellers”, a graph or the buttons were switched
-- Bottom buttons: a tap shows the final colour at once, no grey shade and no shrinking before it
-- The moon button is back on the chart; coin and price make room, and long names or long prices get smaller letters instead of being cut
-- Home: the coin pictures of Bitcoin and Ethereum no longer pile up beside each other
-- Menu and Info open without a white flash, the Menu scrolls smoothly, and nothing floats over an open sheet
-- MSAATB AI on the screen is a real 3D android without a circle. His eyes turn green or red with the market, he blinks and speaks
-- Floating buttons have one switch only: Settings › Floating buttons. Old hidden switches could keep a button away for ever; they are gone, and holding a button no longer hides it
-- Trend trades in Ideas: clean rows, without old labels between the words
-- Less work for the phone: icons are painted once, resting jobs rest longer, the chart rests while a sheet covers it, and Home no longer collects more and more pictures while it runs
-- A number of the price scale no longer looks out half from behind the live price
+- Pumps and dumps: a stop-hunt check. Four signs that a move is a false start were taken from 89,446 past alerts. Two signs: the move must stand for 20 seconds before it rings. Three or four: a pump is only listed, with the reason; a dump too when no other exchange confirms it. This was clear for pumps, weak for dumps
+- When a move that rang comes back within three minutes, the same notification says so, without a sound, and its beep stops
+- Alerts show their true score: every alert that rang is judged after 10 minutes, and the week's result stands on top, good or bad
+- MSAATB's planned trades have one new rule: the breakdown short. In a test on 470 coins, January 2020 to May 2025, it won $1.40 for each $1 lost. The rule was chosen on the same data, so expect less, about $1.15 to $1.30. Paper first; real money after 100 paper trades with a profit factor of 1.3, and then with a quarter of the size
+- The older trend, grid and scalp ways did not pass and are off. Breakdown trades › How good is this rule? can switch them on, on paper only
+- The 12 big coins in Ideas show their trend as information, no longer as a recommendation: over the whole test the rule earned too little. Gold stays a recommendation
+- Pump trades: full size only for the strong ones (6% or more in a minute), half for the others
+- MSAATB AI answers the question you ask: exchanges, any coin with its price on every exchange, what the rules say now, how MSAATB is doing, who holds an office today. You can ask on: “and MEXC?”, “its price”
+- MSAATB AI window: languages, speech, microphone and keyboard are in one row
+- The MSAATB AI face stays where you put it
+- Chart tools opens in the same place and size as Chart layers, and the chart keeps its size
+- MSAATB window: the pump tile no longer holds the page back while you scroll, and the planned tile is complete at once
+- The live line tells the truth: on a chart it is the age of the price you see painted there. Older than 8 seconds: the line turns orange and thicker, the price goes grey and “price is old” stands beside it; over 25 seconds: red. In other windows the ticked exchange that is silent longest decides. A lost drawing turn can no longer stop the chart
+- BUY and SELL tags of UT Bot and MSAATB stand on the chart again, large enough to read, with a floating B|S button that shows or hides them. Before, only the newest signal had a tiny label
+- Chart tools › Bots opens its own part: tags on or off, the last signal of each bot for this coin, and what MSAATB's tested rules say. The button did nothing you could see before
+- The crosshair starts in the middle of the chart, where you can see it. Chart tools stays open while you switch it, and a chosen button looks pressed
+- Several phones on one Wi-Fi: the app reads how much of Binance's allowance is already used and leaves room for the others. My capital has a new setting for phones that follow the same MSAATB trades
+- Seven separate reviews of the whole app (trading and money, live prices and speed, alerts on the phone, screens, security, the maths of the rules, code). What they proved wrong is repaired; the points below come from them
+- Stop means stop: a coin MSAATB was already watching can no longer start a trade after you tap Stop. One coin holds one MSAATB trade, also when two signals come together
+- After the phone slept, a winning trade is no longer closed at an old, worse price; the stop follows candle by candle through the night
+- A trade closed on the exchange, by hand or by its stop, is closed here too. The attached stop of each real trade on MEXC, Bitget, Bybit and OKX is looked up on the exchange; without one the position is closed
+- The live line can no longer stay green while the lists stand still, or on gold, spot and currency charts with a dead price. A spot chart no longer jumps to the futures price, and an answer that came late counts with its real age
+- OKX and MEXC alerts now show the right traded money, and private windows are never written into a report

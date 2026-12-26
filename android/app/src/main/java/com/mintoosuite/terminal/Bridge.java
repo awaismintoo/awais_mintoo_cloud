@@ -33,7 +33,7 @@ final class Bridge {
     public void homeReady() { try { MainActivity.hideSnap(); } catch (Throwable ignored) { } }
 
     @android.webkit.JavascriptInterface
-    public void snapHome() {
+    public void snapHome(String tok) { if (!ok(tok)) { return; }
         new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() {
             try {
                 if (MainActivity.snapView != null) { return; }

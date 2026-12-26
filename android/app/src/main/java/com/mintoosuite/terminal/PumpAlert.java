@@ -65,8 +65,8 @@ public class PumpAlert extends BroadcastReceiver {
         Context c = c0.getApplicationContext();
         /* the same coin came three times (Binance, Bitget, Bybit) and alerts came for the coin already open on screen */
         try { String base = key == null ? "" : (key.indexOf(':') >= 0 ? key.substring(key.indexOf(':') + 1) : key).toUpperCase().replace("USDT", "");
-            if (base.length() > 0 && base.equals(onChart626)) { return; }
-            long now = System.currentTimeMillis(); String sk = base + (up ? "+" : "-"); Long last = SEEN626.get(sk); if (last != null && now - last < 180000L) { return; } SEEN626.put(sk, now); } catch (Throwable ignored) { }
+            if (WebHolder.isFg() && base.length() > 0 && base.equals(onChart626)) { return; }
+            long now = System.currentTimeMillis(); String sk = base + (up ? "+" : "-"); synchronized (SEEN626) { Long last = SEEN626.get(sk); if (last != null && now - last < 180000L) { return; } SEEN626.put(sk, now); } } catch (Throwable ignored) { }
         try {
             channel(c);
             int id = 7000 + (key.hashCode() & 0x3ff);
@@ -81,7 +81,7 @@ public class PumpAlert extends BroadcastReceiver {
             NotificationCompat.Builder b = new NotificationCompat.Builder(c, CH).setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(body)
                     .setStyle(new NotificationCompat.BigTextStyle().bigText(body)).setPriority(NotificationCompat.PRIORITY_MAX).setCategory(NotificationCompat.CATEGORY_ALARM)
                     .setColor(up ? 0xFF16A34A : 0xFFDC2626).setColorized(true).setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setAutoCancel(true)
-                    .setContentIntent(po).addAction(0, "Dismiss", ps).addAction(0, "Open chart", po).setDeleteIntent(ps).setTimeoutAfter(60L * 60000L).setOnlyAlertOnce(true);
+                    .setContentIntent(po).addAction(0, "Dismiss", ps).addAction(0, "Open chart", po).setDeleteIntent(ps).addExtras(keyOf(key)).setTimeoutAfter(60L * 60000L).setOnlyAlertOnce(true);
             if (sp(c).getBoolean("full", true)) { b.setFullScreenIntent(full, true); }
             ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).notify("pump545", id, b.build());
             /* lock screen gave only the beep: when the phone is locked or the screen is off, open the big card directly (allowed when "Display over other apps" is on) */
@@ -95,6 +95,19 @@ public class PumpAlert extends BroadcastReceiver {
             boolean shown678 = true; try { shown678 = androidx.core.app.NotificationManagerCompat.from(c).areNotificationsEnabled(); if (shown678 && Build.VERSION.SDK_INT >= 26) { android.app.NotificationChannel ch = ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).getNotificationChannel(CH); if (ch != null && ch.getImportance() == NotificationManager.IMPORTANCE_NONE) { shown678 = false; } } } catch (Throwable ignored) { }
             sp(c).edit().putBoolean("blocked678", !shown678).apply();
             if (shown678 && sp(c).getBoolean("beep", true)) { ring(c, key); }
+        } catch (Throwable ignored) { }
+    }
+
+    static Bundle keyOf(String k) { Bundle b = new Bundle(); b.putString("mwk", k); return b; }
+    /* 3.10: puts a shown alert right: same place, no sound; its own beep stops. When he already swiped it away nothing appears again */
+    static void correct(Context c0, boolean up, final String key, String title, String body) {
+        try { Context c = c0.getApplicationContext(); int id = 7000 + (key.hashCode() & 0x3ff); if (key.equals(ringKey)) { stopRing(); }
+            H.post(new Runnable() { @Override public void run() { try { PumpActivity a = PumpActivity.card == null ? null : PumpActivity.card.get(); if (a != null && key.equals(a.key)) { a.finish(); } } catch (Throwable ignored) { } } }); /* the big card on the lock screen goes too */
+            if (Build.VERSION.SDK_INT < 23) { return; } NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE); boolean here = false;
+            for (android.service.notification.StatusBarNotification n : nm.getActiveNotifications()) { if ("pump545".equals(n.getTag()) && n.getId() == id && key.equals(n.getNotification().extras.getString("mwk"))) { here = true; } } if (!here) { return; }
+            Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("mw_t", title).putExtra("mw_b", body).putExtra("mw_k", key);
+            nm.notify("pump545", id, new NotificationCompat.Builder(c, CH).setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(body).setStyle(new NotificationCompat.BigTextStyle().bigText(body)).setPriority(NotificationCompat.PRIORITY_MAX)
+                    .setColor(0xFF64748B).setAutoCancel(true).setOnlyAlertOnce(true).addExtras(keyOf(key)).setContentIntent(PendingIntent.getActivity(c, id + 2, open, fl())).setTimeoutAfter(20L * 60000L).build());
         } catch (Throwable ignored) { }
     }
 
@@ -170,13 +183,14 @@ public class PumpAlert extends BroadcastReceiver {
 
     /* full-screen card over the lock screen */
     public static class PumpActivity extends Activity {
+        static java.lang.ref.WeakReference<PumpActivity> card = null; String key = "";
         @Override
         protected void onCreate(Bundle s) {
             super.onCreate(s);
             if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
             else { getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON); }
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-            final Intent in = getIntent(); final boolean up = in.getBooleanExtra("up", true); final String k = in.getStringExtra("k");
+            final Intent in = getIntent(); final boolean up = in.getBooleanExtra("up", true); final String k = in.getStringExtra("k"); key = k == null ? "" : k; card = new java.lang.ref.WeakReference<PumpActivity>(this);
             String t = in.getStringExtra("t"), b = in.getStringExtra("b");
             float d = getResources().getDisplayMetrics().density;
             LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setGravity(Gravity.CENTER); root.setBackgroundColor(0xF0101418);
